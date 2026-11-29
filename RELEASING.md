@@ -21,6 +21,10 @@ which builds and tests the module, then:
   `6.0.0rc1` → `6.0.0-rc.1`. It also checks that the Python version agrees
   with the native engine (`project(VERSION)` + `OPENSWMM_PRERELEASE`).
   `python3 tools/check_version.py --expect` prints the version to use.
+  The engine commits release versions only (its CI adds `.devN` to
+  development wheels), so a development build of this package may add its own
+  counter to a pin that has none: `6.0.0a4` → `6.0.0-alpha.4.dev.3`. Take the
+  next counter not yet used on npm or GitHub Packages.
 - **Dist-tags.** A dev-qualified version is published under `dev`; any other
   version containing `-` under `next`; finals under `latest`. Pre-release
   GitHub Releases are marked as such. Dev builds get their own tag because
@@ -38,8 +42,9 @@ which builds and tests the module, then:
    `npm run gen`, `tools/native_reference.sh`, `npm run check`, `npm run smoke`.
 2. Set the version the pin requires:
    `npm version "$(python3 tools/check_version.py --expect)" --no-git-tag-version`
-   (updates `package.json` and `package-lock.json`); move the `[Unreleased]`
-   entries in `CHANGELOG.md` under the new version.
+   (updates `package.json` and `package-lock.json`; a dev build appends its
+   `.dev.N`), set the same version in `src/js/version.ts`, and move the
+   `[Unreleased]` entries in `CHANGELOG.md` under the new version.
 3. Commit, push, and rehearse: Actions → Release → Run workflow with
    *Dry run* checked (full build and tests, `npm publish --dry-run` to both
    registries, no GitHub Release).

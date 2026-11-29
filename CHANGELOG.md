@@ -7,10 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 The package version carries the qualifier of the `openswmm` Python package
 built from the pinned engine (`tools/check_version.py`): Python
-`6.0.0a4.dev2` is published here as `6.0.0-alpha.4.dev.2`. Entries can be drafted with
-[git-cliff](https://git-cliff.org) (config: `cliff.toml`).
+`6.0.0a4.dev2` is published here as `6.0.0-alpha.4.dev.2`. A development build
+may add its own counter to a pin without one: `6.0.0a4` → `6.0.0-alpha.4.dev.3`.
+Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.toml`).
 
 ## [Unreleased]
+
+## [6.0.0-alpha.4.dev.3]
+
+A development build after 6.0.0-alpha.4, from the engine pinned at 38015fd9,
+whose Python bindings are still `6.0.0a4`. It is published under the npm
+dist-tag `dev`, so `next` and `latest` stay on 6.0.0-alpha.4.
+
+### Changed
+
+- The engine pin moves from fdef8d32 to 38015fd9. The C API is unchanged, so
+  the raw layer, fields and Python surface fixture are too; the engine's
+  CHANGELOG has the details of what a run sees:
+  - A 2D cell that names a `[2D_VERTICES]` vertex never defined fails the
+    open (`2D mesh validation failed: Triangle 0 has out-of-range vertex
+    index 4 (mesh has 4 vertices)`) instead of reading past the vertex arrays.
+  - `THREADS` values outside `int` are ERROR 211, and an explicit request
+    above 8 threads per logical processor (never fewer than 256) is lowered
+    to that ceiling with a warning.
+  - The profiling accumulators are written only when `OPENSWMM_PERF` is set;
+    no output changes.
+  - The engine's portable 2D math (`OPENSWMM_PORTABLE_2D_MATH`) is new and off
+    by default; this build leaves it off.
+
+### Build
+
+- `tools/check_version.py` accepts a development build's own `.dev.N` on a pin
+  whose Python version has none (the engine commits release versions only);
+  `RELEASING.md` describes it.
 
 ## [6.0.0-alpha.4]
 

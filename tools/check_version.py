@@ -10,6 +10,12 @@ SemVer:
     Python 6.0.0rc1       ->  npm 6.0.0-rc.1
     Python 6.0.0          ->  npm 6.0.0
 
+The engine commits release versions only and adds .devN to its development
+wheels in CI, so a development build of the package may add its own counter to
+a pin whose Python version has none:
+
+    Python 6.0.0a4        ->  npm 6.0.0-alpha.4.dev.3
+
 The Python version's base and pre-release must also agree with the native
 engine (CMakeLists project(VERSION) + OPENSWMM_PRERELEASE), the rule the
 engine's own scripts/check_version_sync.py enforces.
@@ -62,6 +68,18 @@ def npm_from_python(ver: str) -> tuple[str, str]:
     return native + (".dev." if phase else "-dev.") + dev, native
 
 
+def dev_prefix(expected: str) -> str:
+    """The start of a dev build of expected: 6.0.0-alpha.4.dev., 6.0.0-dev."""
+    return expected + (".dev." if "-" in expected else "-dev.")
+
+
+def own_dev_build(package: str, expected: str, py: str) -> bool:
+    """package is expected plus the package's own dev counter, on a pin without one."""
+    if ".dev" in py:
+        return False
+    return re.fullmatch(re.escape(dev_prefix(expected)) + r"\d+", package) is not None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine-root", default=str(ROOT / "extern" / "openswmm.engine"))
@@ -83,10 +101,12 @@ def main() -> int:
         errors.append(
             f"engine python/pyproject.toml {py} does not match the native engine {engine}"
         )
-    if package != expected:
+    dev_build = own_dev_build(package, expected, py)
+    if package != expected and not dev_build:
+        allowed = "" if ".dev" in py else f" (or a dev build, {dev_prefix(expected)}N)"
         errors.append(
             f"package.json version {package} must carry the Python bindings' qualifier: "
-            f"{py} -> {expected}"
+            f"{py} -> {expected}{allowed}"
         )
     stated = re.search(
         r'VERSION = "([^"]+)"', (ROOT / "src/js/version.ts").read_text(encoding="utf-8")
@@ -98,7 +118,8 @@ def main() -> int:
     for e in errors:
         print(f"check_version: {e}", file=sys.stderr)
     if not errors:
-        print(f"check_version: package {package} = Python {py} (engine {engine})")
+        relation = "is a dev build of" if dev_build else "="
+        print(f"check_version: package {package} {relation} Python {py} (engine {engine})")
     return 1 if errors else 0
 
 
