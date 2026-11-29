@@ -48,12 +48,19 @@ which builds and tests the module, then:
 3. Commit, push, and rehearse: Actions → Release → Run workflow with
    *Dry run* checked (full build and tests, `npm publish --dry-run` to both
    registries, no GitHub Release).
-4. Tag and push: `git tag v6.0.0-alpha.4.dev.2 && git push origin v6.0.0-alpha.4.dev.2`.
+4. Tag and push: `git tag v<version> && git push origin v<version>`, with
+   the `package.json` version.
 
 A failed publish can be retried with Run workflow on the tag with *Dry run*
 unchecked; from a branch, only dry runs are accepted.
 
 ## One-time setup
+
+Done for this repository: the `npm` environment exists, npm trusted
+publishing is configured, and the `NPM_TOKEN` secret has been deleted, so
+releases authenticate through OIDC and need no token
+(`6.0.0-alpha.4.dev.3` was the first). The steps below record the setup for
+a new package or a fork.
 
 ### GitHub
 
@@ -76,7 +83,9 @@ Trusted publishers are configured on an existing package, so the first
 publish needs a token:
 
 1. On npmjs.com, make sure the `hydrocouple` organization exists and you can
-   publish to it.
+   publish to it. Your account needs two-factor authentication enabled:
+   without it npm refuses every publish to the organization with E403, by
+   token or by hand.
 2. Create a **granular access token**: *Packages and scopes* → *Read and
    write*, limited to `@hydrocouple`, with *Bypass 2FA* enabled for CI. Write
    tokens expire after at most 90 days (7 by default). Store it as
