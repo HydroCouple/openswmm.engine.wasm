@@ -13,6 +13,37 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
+## [6.0.0-alpha.4.dev.5]
+
+A development build from the engine pinned at d0f2e199, whose Python bindings
+are still `6.0.0a4`. The SWMM2D workbench vendors it; it is not published to
+npm.
+
+### Added
+
+- TypeScript counterparts of the four Python entries 6.0.0-alpha.4.dev.4 listed
+  as pending, so `tools/python_surface_map.json` has none left:
+  - `Surface2D.getNodeLidState(node)` returns a node's sealed-lid state, the
+    seconds it has been blown out and the seconds until it is capped again.
+    `Surface2D.getNodeLidStates()` returns every node's state code.
+  - `Pollutant.inflowConc` reads and sets the default concentration of direct
+    FLOW inflows (the `[POLLUTANTS]` Cinflow column).
+  - `Solver.fromHandle(mod, address, { owns })` wraps an engine a host created.
+    By default it borrows the engine, as Python's `from_handle` does: the
+    lifecycle calls, the callback setters, the runoff interface,
+    `split.evaluate`, `materialSplit.bind` and `checkpoints.startSession` and
+    `restore` throw `LifecycleError`, and `close()` only lets go of it. With
+    `owns: true` the solver runs and destroys it.
+
+### Changed
+
+- The engine pin moves from ebc1dbdb to d0f2e199 on swmm6_rel. The C API is
+  unchanged. A 2D-coupled storage shaft whose head stays above its rim no
+  longer loses the pond water it books when it falls back below the rim
+  (HydroCouple/openswmm.engine#254). The Rubinato S4_1 shaft, its outfall
+  28 mm above the rim, had a 1D continuity error of 22 % at the default
+  `HEAD_TOLERANCE`; it is now 0.000 %.
+
 ## [6.0.0-alpha.4.dev.4]
 
 A development build from the engine pinned at ebc1dbdb, whose Python bindings
