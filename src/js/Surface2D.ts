@@ -1070,6 +1070,37 @@ export class Surface2D {
   }
 
   /**
+   * A node's sealed-lid state during a run, as `[state, timeBlown, remaining]`: state 0 no
+   * sealed lid, 1 sealed, 2 blown out; seconds blown out so far; seconds until a blown-out lid
+   * is capped again (-1 never, 0 in any other state). A 2D-coupled node with SurDepth > 0
+   * starts sealed; when its head reaches rim + SurDepth the lid blows out for its
+   * BLOWOUT_DURATION. Throws while the surface router is not active or for an invalid index.
+   */
+  getNodeLidState(nodeIdx: number): [number, number, number] {
+    return scratch(this.mod, 24, (p) => {
+      this.mod.setValue(p, 0, "i32");
+      this.mod.setValue(p + 8, 0, "double");
+      this.mod.setValue(p + 16, 0, "double");
+      raiseForCode(this.raw.swmm_node_get_2d_lid_state(this.handle, nodeIdx, p, p + 8, p + 16));
+      return [
+        this.mod.getValue(p, "i32"),
+        this.mod.getValue(p + 8, "double"),
+        this.mod.getValue(p + 16, "double"),
+      ];
+    });
+  }
+
+  /** The sealed-lid state code of every node (see {@link getNodeLidState}). */
+  getNodeLidStates(): Int32Array {
+    const n = this.raw.swmm_node_count(this.handle);
+    const count = Math.max(n, 1);
+    return scratch(this.mod, 4 * count, (p) => {
+      raiseForCode(this.raw.swmm_node_get_2d_lid_states_bulk(this.handle, p, count));
+      return new Int32Array(this.mod.HEAP32.buffer, p, n).slice();
+    });
+  }
+
+  /**
    * Surface-transported species in native row order: pollutants, MSX
    * species, `__WATER_AGE__`, `__TEMPERATURE__` (empty without transport).
    */

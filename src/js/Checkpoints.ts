@@ -66,6 +66,7 @@ export class Checkpoints extends SolverView {
       ownershipToken,
     }: { sourceHistory?: string; detailedSourceIntervals?: boolean; ownershipToken?: string } = {},
   ): void {
+    this._solver._refuseBorrowed("checkpoints.startSession()");
     withStruct(
       this._mod,
       "SWMM_CheckpointSessionOptions",
@@ -118,6 +119,7 @@ export class Checkpoints extends SolverView {
 
   /** Restore a matching checkpoint into a fresh session. */
   restore(path: string): void {
+    this._solver._refuseBorrowed("checkpoints.restore()");
     check(this._raw, this._raw.swmm_checkpoint_restore(this._h, text(path)));
   }
 

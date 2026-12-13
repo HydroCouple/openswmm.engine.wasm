@@ -50,10 +50,5 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {
-    "_2d.Surface2D.get_node_lid_state": "G (added by the ebc1dbdb pin)",
-    "_2d.Surface2D.get_node_lid_states": "G (added by the ebc1dbdb pin)",
-    "_pollutants.Pollutant.inflow_conc": "G (added by the ebc1dbdb pin)",
-    "_solver.Solver.from_handle": "G (added by the ebc1dbdb pin)"
-  }
+  "pending": {}
 }
