@@ -273,7 +273,8 @@ describe.skipIf(!built)(title("real module: wave F part 4 (flow tracing)"), () =
       const [nodes, links] = trace.averages;
       expect(nodes[0].volumeM3).toBeCloseTo(25, 4); // pytest.approx: relative 1e-6
       expect(links[0].netFlowM3s).toBeCloseTo(8 / 3, 5);
-      expect(links[0].travelS).toBeCloseTo(10, 5);
+      // 30 m at the flow-weighted speed, integral |Q||v| dt / integral |Q| dt = 4 m/s.
+      expect(links[0].travelS).toBeCloseTo(7.5, 5);
       const result = trace.estimate("S");
       expect(result.nodes[1].ratio).toBeCloseTo(16 / 17, 6);
       expect(result.summary.terminal[pkg.TraceTerminal.LOSS]).toBeCloseTo(1 / 17, 7);

@@ -59,7 +59,12 @@ export interface TraceNodeAverage {
   flags: number;
 }
 
-/** Hydraulic link averages in SI units. */
+/**
+ * Hydraulic link averages in SI units, over the scanned reporting periods. Flows are time means
+ * over the reporting span. `absoluteVelocityMps` is the flow-weighted mean speed, integral
+ * |Q||v| dt / integral |Q| dt (algorithm version 3), so periods without flow do not lower it and
+ * `travelS`, a conduit's length over it, does not grow with the run's length.
+ */
 export interface TraceLinkAverage {
   netFlowM3s: number;
   absoluteFlowM3s: number;

@@ -13,6 +13,42 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
+## [6.0.0-alpha.4.dev.4]
+
+A development build from the engine pinned at ebc1dbdb, whose Python bindings
+are still `6.0.0a4`. The SWMM2D workbench vendors it; it is not published to
+npm.
+
+### Added
+
+- Raw bindings for the C API the pin adds (1546 → 1555 functions; regenerated
+  with `npm run gen`): `swmm_node_get_2d_lid_state`,
+  `swmm_node_get_2d_lid_states_bulk`, `swmm_gpu_set_device`,
+  `swmm_gpu_get_device`, `swmm_gpu_device_count`, `swmm_gpu_device_info`,
+  `swmm_gpu_active_device`, `swmm_pollutant_set_inflow_conc` and
+  `swmm_pollutant_get_inflow_conc`, and the catalog field
+  `pollutant.inflow_conc`.
+
+### Changed
+
+- The engine pin moves from 38015fd9 to ebc1dbdb on swmm6_rel. Among what a
+  run sees (the engine's CHANGELOG has the rest):
+  - The 2D results file names its NetCDF-4 dimensions (`time`, `nMesh2_face`,
+    `nMesh2_node` and one per other axis) with HDF5 dimension scales, so
+    `ncdump` and xarray no longer invent `phony_dim_N`. `Output2DReader`
+    lists only the attributes it can read, and no dimension-only datasets
+    (HydroCouple/openswmm.engine#252).
+  - `[2D_OPTIONS] ORDER2_TIME_SCHEME RK2|HANCOCK` chooses the order-2 time
+    scheme; RK2 stays the default (HydroCouple/openswmm.engine#251).
+  - `FlowTracer`: a link's `absoluteVelocityMps` is the flow-weighted mean
+    speed (trace algorithm version 3), so `travelS` no longer grows with the
+    length of the run; the wave F test's 30 m conduit takes 7.5 s, not 10 s.
+- Four Python entries the pin adds have no TypeScript counterpart yet and are
+  listed as pending in `tools/python_surface_map.json`:
+  `Surface2D.get_node_lid_state`, `Surface2D.get_node_lid_states`,
+  `Pollutant.inflow_conc` and `Solver.from_handle`. Their raw bindings are
+  generated.
+
 ## [6.0.0-alpha.4.dev.3]
 
 A development build after 6.0.0-alpha.4, from the engine pinned at 38015fd9,

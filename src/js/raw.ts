@@ -291,6 +291,10 @@ export interface RawApi {
   swmm_node_get_2d_coupling_param(engine: number, node_idx: number, key: string | null, value: number, value_len: number): number;
   /** `openswmm_2d.h` */
   swmm_node_set_2d_coupling_param(engine: number, node_idx: number, key: string | null, value: string | null): number;
+  /** `openswmm_2d.h` */
+  swmm_node_get_2d_lid_state(engine: number, node_idx: number, state: number, time_blown: number, remaining: number): number;
+  /** `openswmm_2d.h` */
+  swmm_node_get_2d_lid_states_bulk(engine: number, buf: number, count: number): number;
   /** `openswmm_checkpoint.h` */
   swmm_checkpoint_start_session(engine: number, options: number): number;
   /** `openswmm_checkpoint.h` */
@@ -665,6 +669,16 @@ export interface RawApi {
   swmm_get_effective_threads(engine: number, threads_option: number, global_threads: number, dw_threads: number, twod_threads: number): number;
   /** `openswmm_engine.h` */
   swmm_backend_info(solver: number, backend: string | null, out: number): number;
+  /** `openswmm_engine.h` */
+  swmm_gpu_set_device(index: number): number;
+  /** `openswmm_engine.h` */
+  swmm_gpu_get_device(index: number): number;
+  /** `openswmm_engine.h` */
+  swmm_gpu_device_count(backend: string | null, count: number): number;
+  /** `openswmm_engine.h` */
+  swmm_gpu_device_info(backend: string | null, index: number, out: number): number;
+  /** `openswmm_engine.h` */
+  swmm_gpu_active_device(backend: string | null, index: number): number;
   /** `openswmm_engine.h` */
   swmm_fv_device_supported(engine: number, supported: number, why: number, buflen: number): number;
   /** `openswmm_engine.h` */
@@ -2240,6 +2254,10 @@ export interface RawApi {
   /** `openswmm_pollutants.h` */
   swmm_pollutant_get_dwf_conc(engine: number, idx: number, conc: number): number;
   /** `openswmm_pollutants.h` */
+  swmm_pollutant_set_inflow_conc(engine: number, idx: number, conc: number): number;
+  /** `openswmm_pollutants.h` */
+  swmm_pollutant_get_inflow_conc(engine: number, idx: number, conc: number): number;
+  /** `openswmm_pollutants.h` */
   swmm_pollutant_set_mwt(engine: number, idx: number, mwt: number): number;
   /** `openswmm_pollutants.h` */
   swmm_pollutant_get_mwt(engine: number, idx: number, mwt: number): number;
@@ -3308,6 +3326,8 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_node_reset_2d_coupling", "number", ["number", "number"]);
   bind("swmm_node_get_2d_coupling_param", "number", ["number", "number", "string", "number", "number"]);
   bind("swmm_node_set_2d_coupling_param", "number", ["number", "number", "string", "string"]);
+  bind("swmm_node_get_2d_lid_state", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_node_get_2d_lid_states_bulk", "number", ["number", "number", "number"]);
   bind("swmm_checkpoint_start_session", "number", ["number", "number"]);
   bind("swmm_checkpoint_capabilities", "number", ["number", "number"]);
   bind("swmm_checkpoint_session_status", "number", ["number", "number"]);
@@ -3495,6 +3515,11 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_get_thread_info", "number", ["number"]);
   bind("swmm_get_effective_threads", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_backend_info", "number", ["number", "string", "number"]);
+  bind("swmm_gpu_set_device", "number", ["number"]);
+  bind("swmm_gpu_get_device", "number", ["number"]);
+  bind("swmm_gpu_device_count", "number", ["string", "number"]);
+  bind("swmm_gpu_device_info", "number", ["string", "number", "number"]);
+  bind("swmm_gpu_active_device", "number", ["string", "number"]);
   bind("swmm_fv_device_supported", "number", ["number", "number", "number", "number"]);
   bind("swmm_get_transport_matrix", "number", ["number", "number"]);
   bind("swmm_preview_transport_matrix", "number", ["number", "number", "number"]);
@@ -4282,6 +4307,8 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_pollutant_get_rdii_conc", "number", ["number", "number", "number"]);
   bind("swmm_pollutant_set_dwf_conc", "number", ["number", "number", "number"]);
   bind("swmm_pollutant_get_dwf_conc", "number", ["number", "number", "number"]);
+  bind("swmm_pollutant_set_inflow_conc", "number", ["number", "number", "number"]);
+  bind("swmm_pollutant_get_inflow_conc", "number", ["number", "number", "number"]);
   bind("swmm_pollutant_set_mwt", "number", ["number", "number", "number"]);
   bind("swmm_pollutant_get_mwt", "number", ["number", "number", "number"]);
   bind("swmm_pollutant_set_co_pollutant", "number", ["number", "number", "number", "number"]);
@@ -7448,4 +7475,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1546;
+export const RAW_FUNCTION_COUNT = 1555;

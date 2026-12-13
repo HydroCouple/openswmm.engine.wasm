@@ -2641,6 +2641,50 @@
     ]
    ]
   },
+  "swmm_node_get_2d_lid_state": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "node_idx"
+    ],
+    [
+     "int*",
+     "state"
+    ],
+    [
+     "double*",
+     "time_blown"
+    ],
+    [
+     "double*",
+     "remaining"
+    ]
+   ]
+  },
+  "swmm_node_get_2d_lid_states_bulk": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int*",
+     "buf"
+    ],
+    [
+     "int",
+     "count"
+    ]
+   ]
+  },
   "swmm_checkpoint_start_session": {
    "header": "openswmm_checkpoint.h",
    "ret": "int",
@@ -6069,6 +6113,72 @@
     [
      "SWMM_BackendInfo*",
      "out"
+    ]
+   ]
+  },
+  "swmm_gpu_set_device": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "int",
+     "index"
+    ]
+   ]
+  },
+  "swmm_gpu_get_device": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "int*",
+     "index"
+    ]
+   ]
+  },
+  "swmm_gpu_device_count": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "backend"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_gpu_device_info": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "backend"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_GpuDeviceInfo*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpu_active_device": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "backend"
+    ],
+    [
+     "int*",
+     "index"
     ]
    ]
   },
@@ -21446,6 +21556,42 @@
    ]
   },
   "swmm_pollutant_get_dwf_conc": {
+   "header": "openswmm_pollutants.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "double*",
+     "conc"
+    ]
+   ]
+  },
+  "swmm_pollutant_set_inflow_conc": {
+   "header": "openswmm_pollutants.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "double",
+     "conc"
+    ]
+   ]
+  },
+  "swmm_pollutant_get_inflow_conc": {
    "header": "openswmm_pollutants.h",
    "ret": "int",
    "params": [

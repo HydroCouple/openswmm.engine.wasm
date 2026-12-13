@@ -1,5 +1,5 @@
 {
-  "$comment": "Maps the Python public surface (tests/fixtures/python_surface.json) onto the TypeScript classes for tests/parity.test.ts. Python snake_case members are checked as camelCase. 'dunders' lists the accepted TypeScript names for each Python protocol method. 'classAliases' and 'memberAliases' rename ('Class', 'Class.member' or 'module.function'). 'excluded' takes 'module', 'module.Class', 'module.Class.member' or 'module.function' keys, each with the reason it has no TypeScript counterpart. 'pending' lists the modules whose facade wave (plans: A-F) has not landed; the gate skips them and the report counts them.",
+  "$comment": "Maps the Python public surface (tests/fixtures/python_surface.json) onto the TypeScript classes for tests/parity.test.ts. Python snake_case members are checked as camelCase. 'dunders' lists the accepted TypeScript names for each Python protocol method. 'classAliases' and 'memberAliases' rename ('Class', 'Class.member' or 'module.function'). 'excluded' takes 'module', 'module.Class', 'module.Class.member' or 'module.function' keys, each with the reason it has no TypeScript counterpart. 'pending' lists the modules whose facade wave (plans: A-F) has not landed; the gate skips them and the report counts them. A 'module.Class.member', 'module.Class' or 'module.function' key in 'pending' leaves that entry out of its module's gate and the report lists it as pending.",
   "dunders": {
     "__len__": ["length"],
     "__getitem__": ["get"],
@@ -50,5 +50,10 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {}
+  "pending": {
+    "_2d.Surface2D.get_node_lid_state": "G (added by the ebc1dbdb pin)",
+    "_2d.Surface2D.get_node_lid_states": "G (added by the ebc1dbdb pin)",
+    "_pollutants.Pollutant.inflow_conc": "G (added by the ebc1dbdb pin)",
+    "_solver.Solver.from_handle": "G (added by the ebc1dbdb pin)"
+  }
 }

@@ -125,6 +125,8 @@
      "get_node_coupling_default_type": "method",
      "get_node_coupling_param": "method",
      "get_node_coupling_type": "method",
+     "get_node_lid_state": "method",
+     "get_node_lid_states": "method",
      "get_rain_volume_bulk": "method",
      "get_rainfall": "method",
      "get_rainfall_bulk": "method",
@@ -247,6 +249,7 @@
     "bases": [],
     "members": {
      "check": "method",
+     "check_thread": "method",
      "operation": "method",
      "raise_callback_error": "method",
      "require_idle": "method"
@@ -2792,6 +2795,7 @@
      "gw_conc": "property",
      "id": "property",
      "index": "property",
+     "inflow_conc": "property",
      "init_conc": "property",
      "kdecay": "property",
      "mwt": "property",
@@ -3400,6 +3404,7 @@
      "events": "property",
      "flow_units": "property",
      "forcing": "property",
+     "from_handle": "method",
      "frozen_ground_rows": "method",
      "fv_device_supported": "method",
      "gages": "property",

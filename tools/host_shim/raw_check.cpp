@@ -191,6 +191,8 @@ static_assert(std::is_same_v<decltype(&swmm_node_set_2d_coupling_type), int (*)(
 static_assert(std::is_same_v<decltype(&swmm_node_reset_2d_coupling), int (*)(SWMM_Engine, int)>, "swmm_node_reset_2d_coupling: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_node_get_2d_coupling_param), int (*)(SWMM_Engine, int, const char*, char*, int)>, "swmm_node_get_2d_coupling_param: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_node_set_2d_coupling_param), int (*)(SWMM_Engine, int, const char*, const char*)>, "swmm_node_set_2d_coupling_param: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_node_get_2d_lid_state), int (*)(SWMM_Engine, int, int*, double*, double*)>, "swmm_node_get_2d_lid_state: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_node_get_2d_lid_states_bulk), int (*)(SWMM_Engine, int*, int)>, "swmm_node_get_2d_lid_states_bulk: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_checkpoint_start_session), int (*)(SWMM_Engine, const SWMM_CheckpointSessionOptions*)>, "swmm_checkpoint_start_session: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_checkpoint_capabilities), int (*)(SWMM_Engine, unsigned long*)>, "swmm_checkpoint_capabilities: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_checkpoint_session_status), int (*)(SWMM_Engine, unsigned long*)>, "swmm_checkpoint_session_status: prototype drift");
@@ -378,6 +380,11 @@ static_assert(std::is_same_v<decltype(&swmm_get_warning_at), const char* (*)(SWM
 static_assert(std::is_same_v<decltype(&swmm_get_thread_info), int (*)(SWMM_ThreadInfo*)>, "swmm_get_thread_info: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_get_effective_threads), int (*)(SWMM_Engine, int, int*, int*, int*)>, "swmm_get_effective_threads: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_backend_info), int (*)(int, const char*, SWMM_BackendInfo*)>, "swmm_backend_info: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpu_set_device), int (*)(int)>, "swmm_gpu_set_device: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpu_get_device), int (*)(int*)>, "swmm_gpu_get_device: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpu_device_count), int (*)(const char*, int*)>, "swmm_gpu_device_count: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpu_device_info), int (*)(const char*, int, SWMM_GpuDeviceInfo*)>, "swmm_gpu_device_info: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpu_active_device), int (*)(const char*, int*)>, "swmm_gpu_active_device: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_fv_device_supported), int (*)(SWMM_Engine, int*, char*, int)>, "swmm_fv_device_supported: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_get_transport_matrix), int (*)(SWMM_Engine, SWMM_TransportMatrix*)>, "swmm_get_transport_matrix: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_preview_transport_matrix), int (*)(SWMM_Engine, const SWMM_TransportDraft*, SWMM_TransportMatrix*)>, "swmm_preview_transport_matrix: prototype drift");
@@ -1165,6 +1172,8 @@ static_assert(std::is_same_v<decltype(&swmm_pollutant_set_rdii_conc), int (*)(SW
 static_assert(std::is_same_v<decltype(&swmm_pollutant_get_rdii_conc), int (*)(SWMM_Engine, int, double*)>, "swmm_pollutant_get_rdii_conc: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_pollutant_set_dwf_conc), int (*)(SWMM_Engine, int, double)>, "swmm_pollutant_set_dwf_conc: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_pollutant_get_dwf_conc), int (*)(SWMM_Engine, int, double*)>, "swmm_pollutant_get_dwf_conc: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_pollutant_set_inflow_conc), int (*)(SWMM_Engine, int, double)>, "swmm_pollutant_set_inflow_conc: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_pollutant_get_inflow_conc), int (*)(SWMM_Engine, int, double*)>, "swmm_pollutant_get_inflow_conc: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_pollutant_set_mwt), int (*)(SWMM_Engine, int, double)>, "swmm_pollutant_set_mwt: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_pollutant_get_mwt), int (*)(SWMM_Engine, int, double*)>, "swmm_pollutant_get_mwt: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_pollutant_set_co_pollutant), int (*)(SWMM_Engine, int, int, double)>, "swmm_pollutant_set_co_pollutant: prototype drift");
