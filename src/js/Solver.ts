@@ -76,6 +76,7 @@ import { CALLBACK_SIGNATURES, type RawApi } from "./raw.js";
 import {
   checkedAlloc,
   rawOf,
+  scratch,
   withCString,
   withCStrings,
   withDouble,
@@ -407,6 +408,27 @@ export class Solver {
   setLenientOpen(on: boolean): void {
     this._refuseBorrowed("setLenientOpen()");
     this._raw.swmm_engine_set_lenient_open(this.handle, on ? 1 : 0);
+  }
+
+  /**
+   * Name the person, and any agent session acting for them, who starts this
+   * run. A GeoPackage results file stores them with the run and in its
+   * PROV-JSON.
+   *
+   * Call after {@link open} and before {@link start}; opening a model forgets
+   * them, so each run names its own.
+   *
+   * @param author       Person responsible for the run; `""` records no one.
+   * @param agentSession Script or AI agent session acting for them, if any.
+   * @param app          Client that started the run, for example `"SWMM2D 2.1"`.
+   * @throws {@link LifecycleError} before open, or once the run has started.
+   */
+  setRunActor(author: string, agentSession = "", app = ""): void {
+    this._refuseBorrowed("setRunActor()");
+    this._requireIdle();
+    const h = this.handle;
+    const rc = this._raw.swmm_engine_set_run_actor(h, author, agentSession, app);
+    raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
   }
 
   // -------------------------------------------------------------------------
@@ -1121,6 +1143,22 @@ export class Solver {
     return Array.from({ length: n }, (_, i) => this._raw.swmm_get_error_at(h, i) ?? "");
   }
 
+  /**
+   * {@link openErrors} with the input row each was raised at. An error found
+   * while reading an .inp file carries its section and 1-based file line;
+   * another has the section `""` and line 0.
+   */
+  get openErrorLocations(): InputError[] {
+    const h = this.handle;
+    return this.openErrors.map((message, i) =>
+      scratch(this._mod, 4, (p) => {
+        this._mod.HEAP32[p >> 2] = 0;
+        const section = this._raw.swmm_get_error_location_at(h, i, p) ?? "";
+        return { message, section, line: this._mod.HEAP32[p >> 2] };
+      }),
+    );
+  }
+
   /** Warnings recorded while opening or writing the model. */
   get openWarnings(): string[] {
     const h = this.handle;
@@ -1435,6 +1473,15 @@ export class Solver {
 // =============================================================================
 // Module-level functions (Python `abi_tag`, `run`, `run_with_callback`)
 // =============================================================================
+
+/** One entry of {@link Solver.openErrorLocations}. */
+export interface InputError {
+  readonly message: string;
+  /** Section name without brackets, such as `"XSECTIONS"`; `""` when the error has no row. */
+  readonly section: string;
+  /** 1-based line of the input file, or 0 when the error has no row. */
+  readonly line: number;
+}
 
 /** Whether a compute backend is installed and usable (Python `backend_info`). */
 export interface BackendInfo {

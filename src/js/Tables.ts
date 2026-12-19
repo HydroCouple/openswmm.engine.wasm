@@ -16,16 +16,19 @@
  * @license  Apache-2.0
  */
 
-import { PatternType, TableType } from "./enums.js";
+import { PatternType, type SeriesQuantity, TableType } from "./enums.js";
 import { ElementNotFoundError, LifecycleError, StaleObjectError, raiseForCode } from "./errors.js";
 import { datetimeToOadate, oadateToDatetime } from "./dates.js";
-import { checkedAlloc, guardedRaw, withDouble, withDoubleInput, withInt } from "./mem.js";
+import { checkedAlloc, guardedRaw, scratch, withDouble, withDoubleInput, withInt } from "./mem.js";
 import type { RawApi } from "./raw.js";
 import type { Solver } from "./Solver.js";
 import type { OpenSwmmWasmModule } from "./types.js";
 
 /** One point of a table: `[x, y]`. */
 export type TablePoint = [number, number];
+
+/** One vertex of an `XPOLYGON` curve: `[x, y, bulge]`. */
+export type CurveVertex = [x: number, y: number, bulge: number];
 
 /** Rows for {@link PointTable.replacePoints} / {@link PointTable.validatePoints}. */
 export interface PointRows {
@@ -70,7 +73,7 @@ export class PointTable<P = TablePoint> {
   /** @internal */
   private readonly _generation: number;
   /** @internal */
-  private readonly _capturedId: string;
+  protected readonly _capturedId: string;
 
   /** Zero-based index in {@link Tables}. */
   readonly index: number;
@@ -229,6 +232,17 @@ export class TimeSeries extends PointTable<[Date, number]> {
     raiseForCode(o.raw.swmm_timeseries_set_relative_info(o.engine, this.index, count, anchor));
   }
 
+  /**
+   * What the values are, as the inputs that use the series read them
+   * ({@link SeriesQuantity}). A series that is unused, or used as different
+   * quantities, reads `UNUSED` or `MIXED`; a flow-units change leaves such a
+   * series unchanged.
+   */
+  get quantity(): SeriesQuantity {
+    const o = this._o;
+    return withInt(o.mod, (p) => o.raw.swmm_timeseries_get_quantity(o.engine, this.index, p));
+  }
+
   /** `[time, value]` rows; times are whole seconds, as Python's `datetime64[s]`. */
   override get points(): [Date, number][] {
     return this._rawPoints().map(([x, y]) => {
@@ -245,7 +259,64 @@ export class TimeSeries extends PointTable<[Date, number]> {
 }
 
 /** A SWMM curve: x and y are plain numbers. */
-export class Curve extends PointTable<TablePoint> {}
+export class Curve extends PointTable<TablePoint> {
+  /**
+   * `[x, y, bulge]` rows. The bulge carries an `XPOLYGON` boundary's arcs
+   * (`tan(sweep / 4)` per vertex, for the element leaving it); every other
+   * curve type reads back zeros there.
+   */
+  get vertices(): CurveVertex[] {
+    const o = this._o;
+    const n = this.length;
+    return scratch(o.mod, 24, (p) =>
+      Array.from({ length: n }, (_, i): CurveVertex => {
+        raiseForCode(o.raw.swmm_curve_get_vertex(o.engine, this.index, i, p, p + 8, p + 16));
+        const f = o.mod.HEAPF64;
+        return [f[p >> 3], f[(p >> 3) + 1], f[(p >> 3) + 2]];
+      }),
+    );
+  }
+
+  /**
+   * Append an `[x, y, bulge]` vertex to an `XPOLYGON` curve.
+   * @throws BadParamError when the curve is not an `XPOLYGON`, a value is not
+   *         finite or the bulge lies outside [-1, 1].
+   */
+  addVertex(x: number, y: number, bulge = 0): void {
+    const o = this._o;
+    raiseForCode(o.raw.swmm_curve_add_vertex(o.engine, this.index, x, y, bulge));
+  }
+
+  /**
+   * Replace an `XPOLYGON` curve's chain with rows that are all `[x, y]` or all
+   * `[x, y, bulge]`. A chain that cannot form a section is refused and the
+   * curve keeps its vertices.
+   * @throws GeometryError when the chain is not a valid simple boundary.
+   * @throws BadParamError when the curve is not an `XPOLYGON`.
+   */
+  setVertices(vertices: Iterable<TablePoint | CurveVertex>): void {
+    const rows: readonly (readonly number[])[] = Array.from(vertices);
+    const width = rows[0]?.length ?? 2;
+    if ((width !== 2 && width !== 3) || rows.some((r) => r.length !== width)) {
+      throw new RangeError("vertices must contain [x, y] or [x, y, bulge] rows");
+    }
+    if (this.id !== this._capturedId) {
+      throw new StaleObjectError("Table changed; reacquire it before replacing vertices");
+    }
+    const o = this._o;
+    const n = rows.length;
+    scratch(o.mod, 24 * n, (p) => {
+      for (let k = 0; k < width; k++) {
+        o.mod.HEAPF64.set(
+          rows.map((r) => r[k]),
+          (p + 8 * n * k) >> 3,
+        );
+      }
+      const bulge = width === 3 ? p + 16 * n : 0;
+      raiseForCode(o.raw.swmm_curve_set_vertices(o.engine, this.index, p, p + 8 * n, bulge, n));
+    });
+  }
+}
 
 // =============================================================================
 // Tables

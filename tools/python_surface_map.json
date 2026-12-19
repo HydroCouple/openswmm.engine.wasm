@@ -50,15 +50,5 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {
-    "_tables.Curve.vertices": "T (added by the 6d1a6f9e pin)",
-    "_tables.Curve.add_vertex": "T (added by the 6d1a6f9e pin)",
-    "_tables.Curve.set_vertices": "T (added by the 6d1a6f9e pin)",
-    "_tables.TimeSeries.quantity": "T (added by the 6d1a6f9e pin)",
-    "_spatial.Spatial.storage_polygon": "T (added by the 6d1a6f9e pin)",
-    "_spatial.Spatial.set_storage_polygon": "T (added by the 6d1a6f9e pin)",
-    "_edit.ModelEditor.change_flow_units": "T (added by the 6d1a6f9e pin)",
-    "_edit.UnitsChange": "T (added by the 6d1a6f9e pin)",
-    "_solver.Solver.set_run_actor": "T (added by the 6d1a6f9e pin)"
-  }
+  "pending": {}
 }

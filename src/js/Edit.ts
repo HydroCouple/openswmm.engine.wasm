@@ -1,8 +1,8 @@
 /**
  * @file Edit.ts
  * @brief `ModelEditor`: delete objects with their references, undo recorded
- *        deletes, convert node/link types, split and fuse conduits (Python
- *        `openswmm.engine._edit`).
+ *        deletes, convert node/link types, split and fuse conduits, change the
+ *        flow units (Python `openswmm.engine._edit`).
  *
  * The editor works on a {@link Solver} (`solver.editor`, OPENED) or a
  * {@link ModelBuilder} (BUILDING). Mutations invalidate the owner's element
@@ -12,10 +12,11 @@
  */
 
 import { datetimeToOadate, oadateToDatetime } from "./dates.js";
-import { BadHandleError, ElementNotFoundError, raiseForCode } from "./errors.js";
-import { checkedAlloc, rawOf, withDouble } from "./mem.js";
+import { ErrorCode, FlowUnits } from "./enums.js";
+import { BadHandleError, BadParamError, ElementNotFoundError, raiseForCode } from "./errors.js";
+import { checkedAlloc, rawOf, scratch, withDouble } from "./mem.js";
 import { STRUCTS, type RawApi } from "./raw.js";
-import { readStruct } from "./structs.js";
+import { readStruct, withStruct } from "./structs.js";
 import type { OpenSwmmWasmModule } from "./types.js";
 
 /** What the editor needs from a {@link Solver} or {@link ModelBuilder}. */
@@ -87,6 +88,32 @@ export class TypeChange {
     readonly dependencyNode: number,
     readonly details: ConversionResult,
   ) {}
+}
+
+/** Outcome of {@link ModelEditor.changeFlowUnits}: a dry run or an applied change. */
+export interface UnitsChange {
+  /**
+   * 0, or `ErrorCode.BADPARAM` when the change was refused and the model left
+   * as it was: a 2D mesh stored in feet blocks a change of unit system
+   * ({@link blocked}), or keep was asked of a model not opened from an .inp
+   * file (one review item named `KEEP`).
+   */
+  readonly status: number;
+  /** A mesh stored in feet blocked the change. */
+  readonly blocked: boolean;
+  /** Numbers restated (convert) or re-read (keep). */
+  readonly valuesChanged: number;
+  /** Sections holding at least one such number. */
+  readonly sectionsChanged: number;
+  /** Control rules with a converted threshold. */
+  readonly rulesChanged: number;
+  /** Items left unchanged for the user to review. */
+  readonly reviewItems: number;
+  /** Keep wrote and reopened the model: object indices may differ. */
+  readonly reloaded: boolean;
+  readonly sections: readonly (readonly [section: string, values: number])[];
+  readonly rules: readonly (readonly [rule: string, before: string, after: string])[];
+  readonly reviews: readonly (readonly [item: string, text: string, reason: string])[];
 }
 
 const records = new FinalizationRegistry<{ raw: RawApi; record: number }>(({ raw, record }) =>
@@ -745,6 +772,103 @@ export class ModelEditor {
       return mod.HEAP32[p >> 2];
     } finally {
       mod._free(p);
+    }
+  }
+
+  // ---- flow units ------------------------------------------------------------------
+
+  /**
+   * Change the model's flow units.
+   *
+   * Converting restates each stored number in the new units, so the physical
+   * model is unchanged; control-rule thresholds follow their attribute. With
+   * `convert: false` the numbers were already in the new units: only the option
+   * changes, the model is written and reopened, and object indices may move.
+   * Items without a proven rule are left unchanged and listed in
+   * {@link UnitsChange.reviews}.
+   *
+   * A refused change is returned with a nonzero {@link UnitsChange.status};
+   * a bad state or units code, or a rewrite that fails, throws.
+   *
+   * @param options.dryRun Report what would change, changing nothing.
+   */
+  changeFlowUnits(
+    newUnits: FlowUnits,
+    { convert = true, dryRun = false }: { convert?: boolean; dryRun?: boolean } = {},
+  ): UnitsChange {
+    const mod = this._mod;
+    const raw = this._raw;
+    const h = this._h;
+    // The engine refuses an unknown code with the status of a blocked change
+    // and keeps the detail rows of the call before.
+    if (FlowUnits[newUnits] === undefined) {
+      throw new BadParamError(`${newUnits} is not a flow units code`);
+    }
+    if (!dryRun) this._owner._bumpGeneration();
+    return withStruct(mod, "SWMM_UnitsChangeSummary", (p) => {
+      const status = raw.swmm_model_change_flow_units(
+        h,
+        newUnits,
+        convert ? 1 : 0,
+        dryRun ? 1 : 0,
+        p,
+      );
+      const s = readStruct(mod, "SWMM_UnitsChangeSummary", p) as Record<string, number>;
+      const n = raw.swmm_model_units_change_detail_count(h);
+      if (status !== ErrorCode.BADPARAM || !(s.blocked || n > 0)) raiseForCode(status);
+      const sections: [string, number][] = [];
+      const rules: [string, string, string][] = [];
+      const reviews: [string, string, string][] = [];
+      for (let i = 0; i < n; i++) {
+        const [kind, count, subject, before, after] = this._unitsDetail(i);
+        if (kind === 0) sections.push([subject, count]);
+        else (kind === 1 ? rules : reviews).push([subject, before, after]);
+      }
+      return {
+        status,
+        blocked: s.blocked !== 0,
+        valuesChanged: s.values_changed,
+        sectionsChanged: s.sections_changed,
+        rulesChanged: s.rules_changed,
+        reviewItems: s.review_items,
+        reloaded: s.reloaded !== 0,
+        sections,
+        rules,
+        reviews,
+      };
+    });
+  }
+
+  /** @internal One detail row of the last units change; a long rule is read again in a larger buffer. */
+  private _unitsDetail(i: number): [number, number, string, string, string] {
+    const mod = this._mod;
+    for (let cap = 4096; ; cap *= 4) {
+      const row = scratch(mod, 8 + 3 * cap, (p) => {
+        const text = [p + 8, p + 8 + cap, p + 8 + 2 * cap];
+        const rc = this._raw.swmm_model_units_change_detail(
+          this._h,
+          i,
+          p,
+          p + 4,
+          text[0],
+          cap,
+          text[1],
+          cap,
+          text[2],
+          cap,
+        );
+        if (rc === ErrorCode.BUFSIZE) return null;
+        raiseForCode(rc);
+        const [subject, before, after] = text.map((at) => mod.UTF8ToString(at, cap));
+        return [mod.HEAP32[p >> 2], mod.HEAP32[(p + 4) >> 2], subject, before, after] as [
+          number,
+          number,
+          string,
+          string,
+          string,
+        ];
+      });
+      if (row) return row;
     }
   }
 

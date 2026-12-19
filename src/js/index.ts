@@ -35,7 +35,7 @@
 // Solver (main lifecycle controller)
 // ---------------------------------------------------------------------------
 export { Solver, abiTag, backendInfo, run, runWithCallback } from "./Solver.js";
-export type { BackendInfo } from "./Solver.js";
+export type { BackendInfo, InputError } from "./Solver.js";
 
 // ---------------------------------------------------------------------------
 // Model builder (programmatic model construction)
@@ -96,7 +96,7 @@ export {
 export type { ResultMesh, ResultReadOptions, ResultSelection, Selector } from "./Results.js";
 export { ELLIPSIS, slice } from "./ndarray.js";
 export { ModelEditor, DeleteRecord, ImpactEntry, ConversionResult, TypeChange } from "./Edit.js";
-export type { ConvertTypesOptions, EditorOwner } from "./Edit.js";
+export type { ConvertTypesOptions, EditorOwner, UnitsChange } from "./Edit.js";
 export { Spatial } from "./Spatial.js";
 export { Infrastructure, Transects, Streets, Inlets, InletUsages, LIDs } from "./Infrastructure.js";
 export type {
@@ -234,7 +234,7 @@ export {
 } from "./datetime.js";
 export { BoundaryCheck, CrossSection, SectionBoundary } from "./geometry.js";
 export { PointTable, TimeSeries, Curve, Tables, Pattern, Patterns } from "./Tables.js";
-export type { TablePoint, PointRows } from "./Tables.js";
+export type { CurveVertex, TablePoint, PointRows } from "./Tables.js";
 export {
   XSectionGeometry,
   boundaryErrorName,

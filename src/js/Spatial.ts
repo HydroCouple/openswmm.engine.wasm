@@ -277,6 +277,34 @@ export class Spatial extends SolverView {
     );
   }
 
+  // ---- storage nodes -------------------------------------------------------------
+
+  /**
+   * A storage node's footprint, shape `[n, 2]`: rings as
+   * {@link subcatchmentPolygon} returns them, empty when the node has none.
+   */
+  storagePolygon(node: number | string): NDArray<Float64Array> {
+    const i = this._index("node", node);
+    const h = this._h;
+    const n = withInt(this._mod, (p) => this._raw.swmm_spatial_get_storage_polygon_count(h, i, p));
+    if (n === 0) return { shape: [0, 2], data: new Float64Array(0) };
+    return this._points(n, (x, y) => this._raw.swmm_spatial_get_storage_polygon(h, i, x, y, n));
+  }
+
+  /**
+   * Set a storage node's footprint: rings as {@link setSubcatchmentPolygon}
+   * takes them; an empty list removes it. A node that is not a storage is
+   * refused.
+   */
+  setStoragePolygon(node: number | string, polygon: XYArray): void {
+    const i = this._index("node", node);
+    const h = this._h;
+    const [xs, ys] = columns(polygon, "polygon");
+    this._write(xs, ys, (x, y) =>
+      this._raw.swmm_spatial_set_storage_polygon(h, i, x, y, xs.length),
+    );
+  }
+
   // ---- gages -------------------------------------------------------------------
 
   gageCoord(gage: number | string): [number, number] {
