@@ -51,10 +51,6 @@
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
   "pending": {
-    "_geopackage.History": "S (added by the 6d1a6f9e pin)",
-    "_geopackage.HistoryError": "S (added by the 6d1a6f9e pin)",
-    "_geopackage.apply_patch_to_inp": "S (added by the 6d1a6f9e pin)",
-    "_geopackage.inspect_patch": "S (added by the 6d1a6f9e pin)",
     "_2d.RefinementForest": "R (added by the 6d1a6f9e pin)",
     "_2d.ForestNode": "R (added by the 6d1a6f9e pin)",
     "_2d.ForestClosure": "R (added by the 6d1a6f9e pin)",

@@ -244,6 +244,24 @@ export function camelStruct(name: StructName | string, row: StructValue): Struct
 }
 
 /**
+ * The struct `name` at `ptr` as a camelCase record whose absent text is
+ * `null`: {@link readStruct} reads a NULL `const char*` as `""`, the same as
+ * an empty string.
+ */
+export function readRecord(
+  mod: OpenSwmmWasmModule,
+  name: StructName | string,
+  ptr: number,
+): Record<string, StructField | null> {
+  const out: Record<string, StructField | null> = camelStruct(name, readStruct(mod, name, ptr));
+  for (const [field, f] of Object.entries(layoutOf(name).fields)) {
+    if (f.type === "const char*" && !mod.HEAPU32[(ptr + f.offset) >> 2])
+      out[camelName(field)] = null;
+  }
+  return out;
+}
+
+/**
  * camelCase values of struct `name` keyed by its C field names (nested
  * structs too), for {@link writeStruct}. The names come from the layout, so
  * they need not round-trip through a naming rule.

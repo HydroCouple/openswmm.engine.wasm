@@ -146,6 +146,39 @@ export class GeoPackageError extends EngineError {
   }
 }
 
+/** Why a history call failed, as one word (see {@link HistoryError.reason}). */
+export type HistoryReason =
+  | "error"
+  | "not_found"
+  | "ambiguous"
+  | "dirty"
+  | "no_working_copy"
+  | "exists"
+  | "invalid"
+  | "corrupt"
+  | "conflict"
+  | "model";
+
+/** A {@link History} or patch call failed. */
+export class HistoryError extends GeoPackageError {
+  /**
+   * `not_found` (a ref names nothing), `ambiguous` (a revision prefix matches
+   * several), `dirty` (uncommitted changes and `onDirty: "refuse"`),
+   * `no_working_copy`, `exists` (a scenario or milestone of that name),
+   * `invalid` (an argument), `corrupt` (a snapshot lost its hash), `conflict`
+   * (a patch's conflict has no answer), `model` (a patched model does not
+   * load) or `error`.
+   */
+  readonly reason: HistoryReason;
+
+  constructor(reason: HistoryReason, message?: string) {
+    super(message ?? "History operation failed");
+    this.name = "HistoryError";
+    this.reason = reason;
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
 /**
  * Input file parse error (`SWMM_ERR_PARSE`).
  */
