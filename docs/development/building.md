@@ -64,7 +64,9 @@ system.
 | `npm run check` | typecheck, lint, format, Ruff and unit tests together | No |
 
 The CI runs these in `.github/workflows/build.yml` (Node 20, 22 and 24, and the emsdk container)
-and `lint.yml`.
+and `lint.yml`. Once a week `tip-drift.yml` runs the three generator checks against the tip of the
+engine's `swmm6_rel` branch; a red run there says that the next pin move has work, and blocks
+nothing.
 
 ## After advancing the engine submodule
 
@@ -95,7 +97,8 @@ memory and fails when a committed file differs, which is the first step of the C
 ## Releases
 
 Pushing a tag `v<version>` runs `.github/workflows/release.yml`: it checks the tag against
-`package.json` and the pinned engine's Python version, builds and tests the module in the emsdk
+`package.json` and the pinned engine's Python version, checks the generated files and their
+signatures against the pin, builds the module and runs every test tier in the emsdk
 container, creates the GitHub Release (tarball, browser archive, `SHA256SUMS`) and publishes the
 tarball to npm and GitHub Packages. The rules, the steps and the one-time registry setup are in
 [RELEASING.md](https://github.com/HydroCouple/openswmm.engine.wasm/blob/dev/RELEASING.md).

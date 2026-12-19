@@ -1,0 +1,46 @@
+name: Engine tip drift
+
+# Once a week, run the generator gates against the tip of the engine's
+# swmm6_rel branch instead of the pinned submodule. Advisory: no other workflow
+# depends on it. A red run means the engine's API has moved past the pin, so the
+# next pin move regenerates files and may need facade work; nothing is wrong
+# with the published package.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Generated files vs swmm6_rel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: HydroCouple/openswmm.engine
+          ref: swmm6_rel
+          path: engine-tip
+
+      - name: Name the tip
+        run: |
+          pin=$(git rev-parse HEAD:extern/openswmm.engine)
+          tip=$(git -C engine-tip rev-parse HEAD)
+          echo "Pinned at \`${pin:0:8}\`, tip at \`${tip:0:8}\`" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Every gate reports, also when an earlier one found drift.
+      - name: Raw layer, enums and struct layouts
+        run: python3 tools/gen_bindings.py --check --engine-root engine-tip
+
+      - name: Catalog fields
+        if: ${{ !cancelled() }}
+        run: python3 tools/gen_fields.py --check --engine-root engine-tip
+
+      - name: Python surface
+        if: ${{ !cancelled() }}
+        run: python3 tools/gen_python_surface.py --check --engine-root engine-tip

@@ -95,6 +95,11 @@ jobs:
         with:
           submodules: recursive
 
+      # checkout trusts the workspace only under its own temporary HOME; without
+      # this, git refuses it in the container and the submodule guard fails.
+      - name: Trust the workspace in the container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Generated binding drift
         run: python3 tools/check_submodule.py && python3 tools/gen_bindings.py --check && python3 tools/gen_fields.py --check && python3 tools/gen_python_surface.py --check
 

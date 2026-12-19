@@ -38,11 +38,30 @@ concurrency:
 
 jobs:
   # ---------------------------------------------------------------------------
+  # The generated files match the pinned engine, and the submodule is at its
+  # pin. These gates need no emsdk, so they fail before anything is compiled.
+  # ---------------------------------------------------------------------------
+  gates:
+    name: Generated files match the pin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Generated binding drift
+        run: python3 tools/check_submodule.py && python3 tools/gen_bindings.py --check && python3 tools/gen_fields.py --check && python3 tools/gen_python_surface.py --check
+
+      - name: Binding signature check (host compile)
+        run: npm run check:bindings
+
+  # ---------------------------------------------------------------------------
   # Build the WASM module and the TypeScript layer, run every test tier, and
   # pack the exact files that will be published.
   # ---------------------------------------------------------------------------
   build:
     name: Build, test and pack
+    needs: gates
     runs-on: ubuntu-latest
     container:
       # Same toolchain as build.yml.
@@ -94,9 +113,6 @@ jobs:
             echo "dry_run=$dry_run"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Generated binding drift
-        run: python3 tools/gen_bindings.py --check && python3 tools/gen_fields.py --check
-
       - name: Struct layouts under the wasm32 ABI
         run: |
           E=extern/openswmm.engine
@@ -124,6 +140,9 @@ jobs:
 
       - name: Smoke tests (1D and 2D, Node)
         run: npm run smoke
+
+      - name: Real-module tests (tests/wasm)
+        run: npx vitest run tests/wasm
 
       - name: Pack
         id: pack

@@ -711,10 +711,10 @@ Pushing a tag `v<version>` runs [`release.yml`](.github/workflows/release.yml):
 it checks that the tag matches `package.json` and that the version tracks the
 pinned engine's Python bindings (`tools/check_version.py`), builds the
 module in the pinned `emscripten/emsdk` image, runs the generated-binding,
-struct-layout, lint, unit and 1D/2D smoke checks, then creates the GitHub
-Release (tarball, browser zip, `SHA256SUMS`) and publishes the tarball to npm
-and GitHub Packages — under `dev` for dev-qualified versions, `next` for other
-pre-releases, otherwise `latest`.
+struct-layout, lint, unit, 1D/2D smoke and real-module checks, then creates the
+GitHub Release (tarball, browser zip, `SHA256SUMS`) and publishes the tarball to
+npm and GitHub Packages — under `dev` for dev-qualified versions, `next` for
+other pre-releases, otherwise `latest`.
 Run the workflow by hand with *Dry run* checked to rehearse a release.
 
 The rules, the release steps and the one-time npm/GitHub setup (environment

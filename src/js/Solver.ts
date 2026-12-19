@@ -1214,7 +1214,10 @@ export class Solver {
     );
   }
 
-  /** True while the current time falls between `[EVENTS]` periods. */
+  /**
+   * True when the model has `[EVENTS]` periods. Despite the name, the engine
+   * does not compare the clock with them.
+   */
   get isBetweenEvents(): boolean {
     return withInt(this._mod, (p) => this._raw.swmm_is_between_events(this.handle, p)) !== 0;
   }
