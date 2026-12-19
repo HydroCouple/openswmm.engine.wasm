@@ -268,6 +268,10 @@ The main lifecycle controller.
 | `advanceTo(s)`, `until(Date \| s)`, `steps()`, `elapsed` | Step to a time; iterate steps; elapsed seconds. |
 | `write`, `writeWithPlugin`, `writeCompat`, `writeStaged` | Save the model (native, plugin, EPA SWMM 5, staged). |
 | `setProgressCallback`, `setWarningCallback`, `setStepBeginCallback`, `setStepEndCallback`, `setPhaseCallback` | JavaScript callbacks; an error a callback throws is rethrown when the engine call returns. |
+| `openErrorLocations` | Each open error as `{ message, section, line }`. |
+| `setRunActor(author, agentSession?, app?)` | Name who starts the run, for the provenance of its GeoPackage results. |
+| `editor` | `ModelEditor` — deletes with impact reports and undo, type conversion, conduit split and fuse, `changeFlowUnits`. |
+| `spatial` | `Spatial` — coordinates, link vertices, subcatchment and storage polygons, `[MAP]`, CRS. |
 | `openErrors`, `openWarnings`, `crs`, `unitSystem`, `eventCount`, `isBetweenEvents`, `steadyStateSkip`, `generation` | Diagnostics and model facts. |
 | `openRunoffInterfaceWrite/Read`, `saveRunoffStep`, `readRunoffStep`, `closeRunoffInterface` | Runoff interface files. |
 
@@ -363,8 +367,12 @@ links.capacities    // Float64Array
 | `controlSetting` | `number` | Gate opening fraction (0–1). Settable. |
 | `targetSetting` | `number` | Target gate opening. Settable. |
 | `isClosed` | `boolean` | Whether the link is closed. Settable. |
+| `xsect` | `XSection` | Cross-section. Settable as `[shape, geom1..geom4]`; `setPolygon`, `setBoundary`, `polygon()` and `boundary()` for `POLYGON` sections. |
 | `fromNodeIndex` | `number` | Upstream node index. |
 | `toNodeIndex` | `number` | Downstream node index. |
+
+A setter refuses a link of another type: `length`, `roughness` and `seepRate` throw
+`BadParamError` on a link that is not a conduit.
 
 ### Subcatchments / Subcatchment
 
@@ -455,6 +463,7 @@ if (mesh.isActive) {
 | Infiltration | `surface2d.infiltration`: `infilStep`, `defaults` (a live `Infil2DDefaults` mapping), `setDefault`, `cell`, `setCell`, `setCells`, `authoredRows`/`replaceAuthoredRows`, `ownership`/`ownershipBulk`, `rate()`, `cumulative()`, `totalVolume` |
 | Quality and edges | `species`, `concentrations(i)`, initial, initial-bed and boundary quality rows, `setEdgeBcConcentrations`, `clearEdgeBc`/`clearBoundary`, `boundaryFlow`, `edgeIsExterior`, `setEdgeBcGroup`, wall drag, initial HGL |
 | Coupling, owners, output | node coupling type/parameters (`validateNodeCoupling`, `replaceNodeCoupling`, ...), surface owners (`getSurfaceOwners`, `previewSurfaceOwners`, `replaceSurfaceOwners`), `setResultsFile`, `setAutoBackendCpu`, `geometryScaleToSi`, `getReportRainfallBulk`, and the `snow` and `quality` sub-views |
+| Refinement | `refinementRows()`, `setRefinement(base, split)`, `refinementCheck()`, `getNodeSpillWithheldBulk()`; a mesher builds the rows with `RefinementForest` (below) |
 | Runtime exchange | `sources` (a `DomainSources`), `setWaterSource`, `setHeatSource`, `setSpeciesSource`, `clearSource`, `sourceReceipt`, `setHeadBoundary`, `setFlowBoundary`, `boundaryReceipt`, `speciesLedger`; see [Coupling](#coupling-native-peers-and-flow-tracing) |
 
 Notes:
@@ -481,6 +490,21 @@ Notes:
 - **Size.** 2D adds about 0.6 MB to the `.wasm`. Configure with
   `-DOPENSWMM_WASM_2D=OFF` for a 1D-only module; the 2D raw functions then
   throw "export … is not available".
+
+### RefinementForest (adaptive 2D meshes)
+
+```ts
+using forest = new RefinementForest(mod, x, y, z, triangles); // no model needed
+forest.refine([0, 3]);              // each listed leaf becomes four
+const mesh = forest.closure();      // ForestClosure: the triangles to simulate, green cells flagged
+const section = forest.section();   // "[2D_REFINEMENT]..." to write next to the mesh
+```
+
+| Group | Members |
+|---|---|
+| Tree | `vertexCount`, `nodeCount`, `leafCount`, `leaves()`, `node(i)` (a `ForestNode`), `refine(leaves)` |
+| Terrain | `vertex(i)`, `vertices()`, `setVertexZ`, `setVertexZBulk`, `terrainError(node)` |
+| Output | `closure()`, `rows()`, `section()`, `destroy()` |
 
 ### Coupling, native peers and flow tracing
 
@@ -590,10 +614,55 @@ pipe.area(0.5);                     // m²
 pipe.area([0.1, 0.5, 0.9]);         // Float64Array, one C call
 ```
 
+A `POLYGON` section is a boundary of straight sides and arcs. The policy says
+what a change during an FV run keeps; the call returns the water volume removed.
+
+```ts
+validateBoundary(mod, x, y, { bulge }).describe();  // "OK (6 of 24 pieces)"
+link.xsect.setBoundary(x, y, GeomChangePolicy.CONSERVE_DEPTH, { bulge, isOpen: false });
+link.xsect.boundary();                              // SectionBoundary { x, y, bulge, isOpen }
+XSectionGeometry.fromBoundary(mod, x, y, { bulge, units: "SI" });
+const curve = solver.tables.addCurve("Arch", TableType.CURVE_XPOLYGON);
+curve.setVertices([[-1, 0, 0], [1, 0, 0], [1, 1, 1], [-1, 1, 0]]); // [x, y, bulge]
+```
+
+`timeseries.quantity` (`SeriesQuantity`) is what the inputs that use a series
+take its values for, and `solver.editor.changeFlowUnits(units, { convert, dryRun })`
+restates the whole model in other flow units and returns a `UnitsChange`.
+`solver.editor.deleteTable` throws `DependencyError` for a curve that is still in use.
+
 SWMM DateTimes are days since 1899-12-30. `oadateToDatetime` /
 `datetimeToOadate` convert to and from `Date` (UTC, to the millisecond);
 `encodeDate`, `decodeTime`, `addSeconds`, `timeDiff`, ... call the engine and
 take the module first: `encodeDate(mod, 2026, 11, 17)`.
+
+### Scenario history and patches
+
+`History` keeps revisions, scenarios and milestones inside a GeoPackage project,
+and patches carry the difference between two revisions as a text file.
+
+```ts
+const project = new GeoPackage(mod, "/project.gpkg"); // from solver.writeGeopackage()
+const history = new History(project);
+const first = history.commit("Imported the model", "Ada Modeler");
+history.create("Option B");
+history.switch("Option B");
+history.compare(first, "Option B");                   // HistoryChange[]
+history.patchCreate("/b.swmmpatch", first, "Option B");
+applyPatchToInp(mod, "/model.inp", "/b.swmmpatch");   // PatchReport; keeps model.inp.orig
+```
+
+| Group | Members |
+|---|---|
+| Revisions | `enable`, `adopt`, `status`, `commit`, `revert`, `switch`, `log`, `compare`, `runRevision` |
+| Names | `create` (scenario), `tag` (milestone), `refs` |
+| Journal | `journalAppend`, `journalUndo`, `journalRedo`, `journalDraft` |
+| Patches | `patchText`, `patchCreate`, `checkPatch`, `applyPatch`; module functions `inspectPatch(mod, path)`, `applyPatchToInp(mod, inp, patch, out?, options?)` |
+| Export | `exportInp(path, ref?)`, `exportProv(path, simulationId?)` (W3C PROV-JSON) |
+
+Records are plain objects with camelCase keys. A patch that conflicts comes back
+in the report (`refused: "conflict"`); any other refusal throws `HistoryError`
+with its `reason`.
 
 ### Enumerations
 
@@ -611,7 +680,7 @@ constants for disabled features do not imply that those features are available.
 | `RouteModel` | `STEADY=0`, `KINWAVE=1`, `DYNWAVE=2` |
 | `ForcingMode` | `REPLACE=1`, `ADD=2` |
 | `ForcingTarget` | `NODE=0` … `CLIMATE=4` |
-| `XSectShape` | `CIRCULAR=0` … `DUMMY=25` |
+| `XSectShape` | `CIRCULAR=0` … `POLYGON=26` |
 | `GageDataSource` | `TIMESERIES=0`, `FILE=1` |
 | `GageRainType` | `INTENSITY=0`, `VOLUME=1`, `CUMULATIVE=2` |
 | `InfilModel` | `HORTON=0` … `CURVE_NUMBER=4` |
@@ -633,6 +702,9 @@ EngineError (base — code, codeEnum, message)
 ├── HotStartError       SWMM_ERR_HOTSTART  (12)
 ├── PluginError         SWMM_ERR_PLUGIN    (10)
 ├── FileError           SWMM_ERR_INPFILE/RPTFILE/OUTFILE/IO
+├── GeoPackageError     SWMM_ERR_IO        (11)
+│   └── HistoryError           (a refused History or patch call; reason)
+├── GeometryError       SWMM_ERR_GEOMETRY  (18)
 ├── ParseError          SWMM_ERR_PARSE     (5)
 ├── NumericalError      SWMM_ERR_NUMERICAL (14)
 ├── CRSError            SWMM_ERR_CRS       (13)
@@ -776,7 +848,7 @@ the submodule, and rebuild the binary as well as TypeScript.
 |---|---|---|
 | Raw C API | `bindRaw(mod)` / package `/raw`; signatures, export list and struct layouts generated from the engine headers; 64-bit integers passed by value are `bigint`, and strings over 16,384 characters are copied to the heap rather than the 1 MB stack | Heap allocation, pointer lifetimes, return codes and callback registration remain the caller’s responsibility. This is not the Python object API. |
 | Enums | All numeric Python enum classes, including transport and capability selectors | Disabled-feature selectors are constants only. |
-| Solver, builder and element views | Lifecycle, options, user flags, events and callbacks; nodes, links, subcatchments and gages with their sub-views (storage, outfall, divider, xsect, pump, weir, orifice, outlet, infiltration, coverage, loadings, stats), aquifers, snowpacks, snow, tables, patterns, controls and forcing, `solver.spatial` (coordinates, polylines, polygons, `[MAP]`, CRS) and `solver.editor` / `ModelEditor` (deletes with impact reports and undo records, type conversion, conduit split and fuse), `solver.infrastructure` (transects, streets, inlet designs and placements, LID controls, storage-node LID stacks and subcatchment placements), member for member with Python (`tests/_work/python_parity_report.json`); destroyed owners and transferred builder owners reject view access | Mutations made through raw calls bypass wrapper invalidation. Reacquire views after such mutations. |
+| Solver, builder and element views | Lifecycle, options, user flags, events and callbacks; nodes, links, subcatchments and gages with their sub-views (storage, outfall, divider, xsect, pump, weir, orifice, outlet, infiltration, coverage, loadings, stats), aquifers, snowpacks, snow, tables, patterns, controls and forcing, `solver.spatial` (coordinates, polylines, polygons, `[MAP]`, CRS) and `solver.editor` / `ModelEditor` (deletes with impact reports and undo records, type conversion, conduit split and fuse, flow-units change), `solver.infrastructure` (transects, streets, inlet designs and placements, LID controls, storage-node LID stacks and subcatchment placements), member for member with Python (`tests/_work/python_parity_report.json`); destroyed owners and transferred builder owners reject view access | Mutations made through raw calls bypass wrapper invalidation. Reacquire views after such mutations. |
 | ARD transport | `solver.transport` and `builder.transport`: configuration, conduit overrides, boundary/source rows, detailed output, `previewMatrix`; `solver.transportMatrix`, `threadInfo`, `effectiveThreads()` | Persistence needs a process-component registration and config-file path. Boundary and source rows need a configured species. |
 | Runtime forcing | Existing flow/rainfall controls plus `nodeTemperature`, `nodeAge`, `linkSeepage` | Use native field units: temperature REPLACE is °C, age REPLACE is hours; ADD uses °C·ft³/s or hours·ft³/s. Both require the corresponding model option. |
 | 2D surface routing | `solver.surface2d` (`Surface2D`) and `surface2d.infiltration`, mirroring Python; all five 2D headers in the raw layer; the `OUTPUT_FILE` results file through `Output2DReader` and `Results.surface` | Runtime sources are total SI m³/s per cell; the FULL_SWE momentum equation reports no runtime capabilities (`coupling.capabilities`) and refuses them. |
@@ -786,6 +858,7 @@ the submodule, and rebuild the binary as well as TypeScript.
 | Catalog | `catalog` (Python `openswmm.engine.catalog`: `lookup`, `members`, `targets`, `resolve`, `canonical`, `unitLabel`, revisions), embedded from the engine's `catalog.json` | Paths stay the Python names; `resolve` walks them on a TypeScript solver in camelCase. Targets of facade waves not yet shipped do not resolve. |
 | Catalog field paths | `solver.fields`: 186 of 408 catalog properties by path (`"node.max_depth"`, `"link.stats.max_flow"`, `"climate.elevation"`), generated by `tools/gen_fields.py` and checked against the native engine by `tools/verify_fields_native.py`; coverage per target in `tests/fixtures/facade_coverage.json` | Properties that need unit conversion, tuples or records, and all methods, stay hand-written. No Gymnasium/MCP runtime is supplied. |
 | Simulation services and results | Pollutants, quality, inflows, climate, statistics, mass balance, report snapshot, hot starts, the save schedule and checkpoint sessions; `OutputReader`, `Output2DReader` and `Results` for saved results; `GeoPackage` and `solver.writeGeopackage()`, mirroring Python | Checkpoints are saved only to new destinations (an existing file or folder is never replaced). Bundle export needs a file-backed checkpoint (a `FILES` session). |
+| Scenario history and patches | `History` on a `GeoPackage` project, `inspectPatch`, `applyPatchToInp`, `solver.setRunActor`, mirroring Python | Edit in a `Solver` and save over the project with `writeGeopackage`, with the `GeoPackage` closed meanwhile. |
 | Coupling family | `solver.coupling` (`Coupling`, `DomainSources`: sources, boundaries, forcing, provider frames, receipts, species ledger), `solver.split` (`SplitParticipant`, `SplitFrame`: two peers in one module), `solver.passiveExchange` (V1 snapshots), `solver.materialSplit` and `FlowTracer` (with its HDF5 cache), mirroring Python | The material peer and the split packet codec need an engine built with HydroCouple: in WASM they raise `PluginError`. |
 
 ```ts
@@ -836,9 +909,8 @@ to `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts`
 requires a TypeScript counterpart (camelCase) for every entry of each module that
 `tools/python_surface_map.json` neither excludes (with a reason) nor lists as
 pending. Each run writes per-module coverage, pending modules included, to
-`tests/_work/python_parity_report.json`. Of the 2,616 Python members, 2,514 have
-a TypeScript counterpart or a recorded exclusion; the 102 the 6d1a6f9e pin added
-are pending, each with the facade wave (S, R, X or T) that will bind it.
+`tests/_work/python_parity_report.json`. All 2,616 Python members have a
+TypeScript counterpart or a recorded exclusion, and none is pending.
 
 ### Groundwater clock and source authoring
 

@@ -363,16 +363,22 @@ const REASONS: Record<number, HistoryReason> = {
   [-9]: "conflict",
   [-10]: "model",
 };
-const ON_DIRTY = { refuse: 0, park: 1, discard: 2 } as const;
-const PATCH_MODES = { strict: 0, interactive: 1, three_way: 2, force: 3 } as const;
-const CHOICES = { keep: 0, take: 1 } as const;
-
 /** Uncommitted changes on {@link History.switch}: refuse, keep as a loose revision, or drop. */
-export type OnDirty = keyof typeof ON_DIRTY;
+export type OnDirty = "refuse" | "park" | "discard";
 /** How a patch's conflicts are handled: stop, ask ({@link PatchOptions.resolutions}) or overwrite. */
-export type PatchMode = keyof typeof PATCH_MODES;
+export type PatchMode = "strict" | "interactive" | "three_way" | "force";
 /** The answer to one conflict: the model's value, the patch's, or another text. */
-export type PatchResolution = keyof typeof CHOICES | readonly ["value", string];
+export type PatchResolution = "keep" | "take" | readonly ["value", string];
+
+const ON_DIRTY: Record<OnDirty, number> = { refuse: 0, park: 1, discard: 2 };
+const PATCH_MODES: Record<PatchMode, number> = {
+  strict: 0,
+  interactive: 1,
+  three_way: 2,
+  force: 3,
+};
+const CHOICES: Record<"keep" | "take", number> = { keep: 0, take: 1 };
+
 /** `[minX, minY, maxX, maxY]` */
 export type Extent = [number, number, number, number];
 

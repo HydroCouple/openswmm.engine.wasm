@@ -10,9 +10,11 @@ model (`examples/trivial_2d.inp`); each page shows the output.
 concepts
 running
 model-data
+cross-sections
 forcing-controls
 surface-2d
 results
+scenarios
 errors
 raw-layer
 compatibility

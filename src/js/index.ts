@@ -217,6 +217,7 @@ export {
   HistoryError,
   raiseForCode,
 } from "./errors.js";
+export type { HistoryReason } from "./errors.js";
 
 // ---------------------------------------------------------------------------
 // Utility types and helpers

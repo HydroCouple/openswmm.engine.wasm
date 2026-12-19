@@ -13,6 +13,38 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
+Every Python member of the 6d1a6f9e pin now has a TypeScript counterpart or a
+recorded exclusion; none is pending.
+
+### Added
+
+- Scenario history and patches: `History` on a `GeoPackage` project (revisions,
+  scenarios, milestones, the edit journal, patches, `.inp` and PROV-JSON
+  export), `inspectPatch`, `applyPatchToInp`, and `HistoryError` with its
+  `reason`.
+- 2D mesh refinement: `RefinementForest` for meshers, and
+  `refinementRows`, `setRefinement`, `refinementCheck` and
+  `getNodeSpillWithheldBulk` on `Surface2D`.
+- POLYGON cross-sections: `setPolygon`, `setBoundary`, `polygon` and `boundary`
+  on `link.xsect`, `XSectionGeometry.fromBoundary`, `validateBoundary`,
+  `boundaryErrorName`, `SectionBoundary`, `BoundaryCheck` and `GeometryError`.
+- `Curve.vertices`, `addVertex` and `setVertices` for `XPOLYGON` curves, and
+  `TimeSeries.quantity`.
+- `Spatial.storagePolygon` and `setStoragePolygon`.
+- `ModelEditor.changeFlowUnits`, which returns a `UnitsChange`.
+- `Solver.setRunActor` and `Solver.openErrorLocations`.
+- Guide pages for scenarios and patches and for cross-sections, and sections on
+  mesh refinement and flow units, each with a script that runs.
+
+### Changed
+
+- `SWMM_ERR_GEOMETRY` throws `GeometryError`, a subclass of `EngineError`,
+  instead of `EngineError` itself, and `CrossSection.geomLabels` names the
+  parameters of a `POLYGON` section.
+- Releases also check the submodule pin, the Python surface and the host-compiled
+  signatures, and run the real-module tests. A weekly workflow reports when the
+  engine's API has moved past the pin.
+
 ## [6.0.0-alpha.4.dev.6]
 
 A development build from the engine pinned at 6d1a6f9e, whose Python bindings

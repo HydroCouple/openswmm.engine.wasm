@@ -35,6 +35,43 @@ continuity error 9.08e-13 %
 The forced step replaced the deck's 50 mm/h on both cells for 5 seconds, which adds 0.306 m³ to
 the 250 m³ of the storm.
 
+## Refining a mesh
+
+`RefinementForest` splits the triangles of a mesh into four, any number of times, and returns the
+mesh to simulate. It needs no model: a mesher runs it, samples the terrain at the new vertices and
+writes the result into the `.inp` file.
+
+```{literalinclude} ../examples/refinement.mjs
+:language: js
+```
+
+`node docs/examples/refinement.mjs` prints:
+
+```text
+2 leaves
+5 leaves, 7 vertices
+terrain error of cell 0: 0.025
+6 triangles to simulate, 2 of them green
+[2D_REFINEMENT]
+;;BASE   V1       V2       V3
+;;SPLIT  Node     M12      M23      M31
+BASE     0        1        2
+BASE     0        2        3
+SPLIT    0        4        5        6
+```
+
+`closure()` closes the edges where a split triangle meets an unsplit one by halving the unsplit
+one; those halves are the **green** triangles. They are not part of the tree: the next `refine()`
+splits leaves, never green halves.
+`section()` is the `[2D_REFINEMENT]` section, which records the original triangles and their
+splits so that a later session can refine or coarsen the same tree; write it next to
+`[2D_VERTICES]` and `[2D_TRIANGLES]`. The forest owns native memory: `destroy()` it, or use it
+with `using`.
+
+On an open model, `surface2d.refinementRows()` and `setRefinement(base, split)` read and replace
+those rows, and `refinementCheck()` tells whether they still produce the model's triangles, with
+the reason when they do not.
+
 ## The results file
 
 With `[2D_OPTIONS] OUTPUT_FILE`, the engine writes the 2D results as CF/UGRID HDF5 to the module's

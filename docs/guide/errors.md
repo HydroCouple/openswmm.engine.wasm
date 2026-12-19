@@ -15,6 +15,8 @@ EngineError                code, codeEnum (ErrorCode), message
 ├── PluginError            PLUGIN (10)
 ├── FileError              INPFILE (2), RPTFILE (3), OUTFILE (4), IO (11)
 ├── GeoPackageError        IO (11), from GeoPackage opens, queries and writes
+│   └── HistoryError           a refused History or patch call; reason
+├── GeometryError          GEOMETRY (18), a section boundary or a change of section
 ├── ParseError             PARSE (5)
 ├── NumericalError         NUMERICAL (14)
 ├── CRSError               CRS (13)
@@ -40,7 +42,6 @@ callback error: RangeError: stop here
 open(bad.inp): ParseError, code 5 (PARSE)
   ParseError: true
   ERROR 209: undefined object J1.
-  ERROR 209: undefined object O1.
 ```
 
 ## What to know
@@ -52,7 +53,11 @@ open(bad.inp): ParseError, code 5 (PARSE)
   last error message; other calls may give only `SWMM error <code>`. `solver.lastErrorCode`,
   `solver.lastErrorMessage` and `solver.errorMessage(code)` read the engine's values directly.
 - **Parse errors are listed.** After a failed `open()`, `solver.openErrors` lists every error the
-  parser recorded and `solver.openWarnings` its warnings. `setLenientOpen(true)` lets the parser
-  continue past errors it can recover from.
+  parser recorded and `solver.openWarnings` its warnings. `solver.openErrorLocations` gives each
+  error as `{ message, section, line }`, where `line` is the line of the `.inp` file, or 0 when the
+  error has no row. `setLenientOpen(true)` lets the parser continue past errors it can recover
+  from.
+- **Some refusals are results.** A patch that conflicts with the model ({doc}`scenarios`) and a
+  flow-units change that the model blocks ({doc}`model-data`) come back as a record to inspect.
 - **Callback errors are rethrown.** An error thrown inside a callback is kept and rethrown, as
   is, when the engine call that ran the callback returns.

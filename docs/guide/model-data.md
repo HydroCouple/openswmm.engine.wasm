@@ -58,6 +58,53 @@ Edits go after `open()` and before `initialize()`: properties with a setter (`li
 records, type conversion, and splitting or joining conduits. After a structural edit, element
 views taken before it raise `StaleObjectError`; take them again.
 
+```{note}
+A setter refuses an object of another type. `length`, `roughness` and `seepRate` throw
+`BadParamError` on a link that is not a conduit; earlier builds stored nothing and said nothing.
+The type-specific parts (`link.weir`, `link.orifice`, `link.outlet`, `node.storage`, ...) throw
+`TypeError` as soon as they are used on an object of another type, and the same fields written
+through `solver.fields` or the raw layer are refused by the engine with `BADPARAM`.
+```
+
+`solver.editor.deleteTable` throws `DependencyError` and changes nothing while a link, divider or
+storage node still uses the curve; `solver.editor.analyzeTableImpact` lists what uses it.
+
+## Flow units
+
+`solver.editor.changeFlowUnits(units, { convert, dryRun })` changes the model's flow units and
+returns a `UnitsChange` that lists what changed.
+
+```{literalinclude} ../examples/units.mjs
+:language: js
+```
+
+`node docs/examples/units.mjs` prints:
+
+```text
+CFS: invert of J1 96
+would restate 22 values in 7 sections
+  OPTIONS: 3
+  XSECTIONS: 3
+  SUBCATCHMENTS: 2
+CMS: invert of J1 29.2608
+```
+
+Converting restates every stored number, including the thresholds of control rules. With
+`convert: false` the numbers were already in the new units and only the option changes; the model
+is then written and read again, so object indices may move (`reloaded`). Values that no rule
+covers are left as they were and listed in `reviews`. A change the engine refuses, such as one
+that a 2D mesh stored in feet blocks, is returned with a nonzero `status` rather than thrown.
+
+`timeseries.quantity` (`SeriesQuantity`) says what the inputs that use a series take its values
+for. A series that nothing uses, or that is used as two different quantities, is one of those left
+for review.
+
+## Map geometry
+
+`solver.spatial` holds coordinates, link vertices and polygons. `storagePolygon(node)` and
+`setStoragePolygon(node, points)` do for a storage node's footprint what `subcatchmentPolygon` and
+`setSubcatchmentPolygon` do for a subcatchment; an empty list removes it.
+
 ## Fields by catalog path
 
 `solver.fields` reads and writes engine values by the dotted paths of the engine's API catalog,
@@ -66,7 +113,7 @@ Gymnasium environments use. `fields.paths()` lists them, `fields.describe(path)`
 functions, type and unit kind, `fields.get(path, element?)` and `fields.set(path, element,
 value)` take an id or an index, and `fields.getAll(path)` reads every element.
 
-This build reaches 182 catalog properties this way: those backed by exactly one simple C getter
+This build reaches 186 catalog properties this way: those backed by exactly one simple C getter
 (and setter). Properties that need unit conversion, tuples or records, and all methods, are only
 available through the classes. Enumerations come back as numbers and Boolean fields as `true` or
 `false`.

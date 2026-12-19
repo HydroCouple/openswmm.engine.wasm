@@ -88,6 +88,8 @@ describe.skipIf(!built)(title("real module: wave T (tables, units, run actor)"),
       expect(xsect.info().geomLabels).toEqual({ scale: 1, is_open: 0, curve_index: curve.index });
       using geometry = xsect.geometry();
       expect(geometry.fullArea).toBeCloseTo(4 * Math.PI, 6);
+      expect(() => solver.editor.deleteTable("PCIRC")).toThrow(pkg.DependencyError);
+      expect(solver.tables.asCurve("PCIRC").vertices.length).toBe(4); // refused: still there
 
       // Bulges belong to XPOLYGON curves alone.
       const storage = tables.addCurve("STORE");

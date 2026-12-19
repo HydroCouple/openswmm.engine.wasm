@@ -8,10 +8,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { built, fixtures, load, title } from "./load.js";
 
-async function opened() {
+async function opened(extra = "") {
   const { mod, pkg } = await load();
   const solver = new pkg.Solver(mod);
-  solver.writeFile("/smoke.inp", readFileSync(resolve(fixtures, "smoke.inp"), "utf8"));
+  solver.writeFile("/smoke.inp", readFileSync(resolve(fixtures, "smoke.inp"), "utf8") + extra);
   solver.open("/smoke.inp", "/smoke.rpt", "/smoke.out");
   return { mod, pkg, solver };
 }
@@ -119,6 +119,26 @@ describe.skipIf(!built)(title("real module: links (wave B)"), () => {
       expect(stats.volFlow).toBeGreaterThan(0);
       expect(stats.maxFilling).toBeGreaterThan(0);
       expect(stats.pumpCycles).toBe(0); // the engine reads pump columns for any link
+    } finally {
+      solver.destroy();
+    }
+  });
+
+  it("refuses to set a conduit's properties on a weir, and a weir's on a conduit", async () => {
+    const { pkg, solver } = await opened(
+      "\n[WEIRS]\nW9 J1 O1 TRANSVERSE 0 3.33 NO 0 0 YES\n[XSECTIONS]\nW9 RECT_OPEN 1 2 0 0\n",
+    );
+    try {
+      const weir = solver.links.get("W9");
+      expect(() => (weir.length = 5)).toThrow(pkg.BadParamError);
+      expect(() => (weir.roughness = 0.01)).toThrow(pkg.BadParamError);
+      expect(() => (weir.seepRate = 1)).toThrow(pkg.BadParamError);
+      // The typed sub-views refuse first; a field path reaches the engine.
+      expect(() => (solver.links.get("C1").weir.crestHeight = 1)).toThrow(TypeError);
+      for (const path of ["crest_height", "discharge_coeff", "end_contractions"]) {
+        expect(() => solver.fields.set(`link.weir.${path}`, "C1", 1)).toThrow(pkg.BadParamError);
+      }
+      expect(() => solver.fields.set("node.storage.seep_rate", "J1", 1)).toThrow(pkg.BadParamError);
     } finally {
       solver.destroy();
     }

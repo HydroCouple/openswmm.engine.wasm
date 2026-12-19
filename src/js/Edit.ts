@@ -790,7 +790,7 @@ export class ModelEditor {
    * A refused change is returned with a nonzero {@link UnitsChange.status};
    * a bad state or units code, or a rewrite that fails, throws.
    *
-   * @param options.dryRun Report what would change, changing nothing.
+   * @param options Set `dryRun` to report what would change, changing nothing.
    */
   changeFlowUnits(
     newUnits: FlowUnits,

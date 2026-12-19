@@ -6,7 +6,7 @@ The TypeScript classes are tracked against the engine's Python bindings. The gen
 `tools/gen_python_surface.py` writes the pinned engine's public Python surface to
 `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts` requires a camelCase
 counterpart for every member that `tools/python_surface_map.json` does not exclude, with a reason.
-For the pinned engine, all 2,489 members have a counterpart or a recorded exclusion, and no module
+For the pinned engine, all 2,616 members have a counterpart or a recorded exclusion, and no module
 is pending.
 
 Names change case and some Python idioms change form:
@@ -33,7 +33,7 @@ Python's `openswmm.engine.capabilities()`, so a service can publish either uncha
 | HydroCouple component libraries | Not loadable: `solver.processComponents.libraries` is empty and `addSearchPath` throws |
 | Material split peer, split packet codec | Raise `PluginError`; they need an engine built with HydroCouple |
 | HDF5 compression | None (like the native vcpkg build): files are written uncompressed and native builds read them |
-| Catalog fields | 182 catalog properties by path; the rest through the classes ({doc}`model-data`) |
+| Catalog fields | 186 catalog properties by path; the rest through the classes ({doc}`model-data`) |
 
 ## Other boundaries
 

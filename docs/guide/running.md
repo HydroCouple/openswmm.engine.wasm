@@ -27,7 +27,7 @@ named (`"org.hydrocouple.openswmm.plugins.hdf5"`); without one the built-in `.in
 `node docs/examples/running.mjs` prints:
 
 ```text
-run(): report has 8899 chars
+run(): report has 9371 chars
 after solver.run(): CLOSED
 advanceTo(3600) reached 3600 s
 until(02:00 UTC) reached 7224.917999999997 s
@@ -46,6 +46,9 @@ state: ENDED elapsed: 21600 s
   one.
 - `solver.elapsed` and `solver.currentDatetime` give the current simulation time;
   `startDatetime`, `endDatetime` and `reportStartDatetime` read and write the `[OPTIONS]` dates.
+
+`setRunActor(author, agentSession?, app?)` before `start()` names who starts the run, for the
+provenance of a GeoPackage results file ({doc}`scenarios`).
 
 ## Callbacks
 
