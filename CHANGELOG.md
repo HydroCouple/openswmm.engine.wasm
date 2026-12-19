@@ -81,6 +81,17 @@ npm.
   `Solver.set_run_actor` and `GeometryError` (wave T). Their raw bindings are
   generated.
 
+### Build
+
+- `npm run gen`, `npm run check` and the CI drift gates fail when the engine
+  submodule is not checked out at the recorded pin
+  (`tools/check_submodule.py`). The generators read the checkout, not the pin,
+  so a checkout behind or ahead of it would regenerate the raw layer, the field
+  tables and the Python surface fixture for the wrong engine.
+- `-DOPENSWMM_WASM_GEOPACKAGE=OFF` is documented as not a supported build: the
+  export lists name the `swmm_gpkg_*` and, since this pin, the `swmm_scn_*`
+  functions, and the link fails without them.
+
 ## [6.0.0-alpha.4.dev.5]
 
 A development build from the engine pinned at d0f2e199, whose Python bindings

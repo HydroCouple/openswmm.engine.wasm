@@ -676,7 +676,9 @@ npm run check:bindings        # native signature checks against engine headers (
 
 The engine is built with the 2D module (`-DOPENSWMM_WASM_2D=ON`) and GeoPackage
 support (`-DOPENSWMM_WASM_GEOPACKAGE=ON`, SQLite compiled from the pinned
-amalgamation). HDF5 2.1.1, the native engine's vcpkg release, is downloaded
+amalgamation). `-DOPENSWMM_WASM_GEOPACKAGE=OFF` is not a supported build: the
+export lists name the `swmm_gpkg_*` and `swmm_scn_*` functions, and the link
+fails without them. HDF5 2.1.1, the native engine's vcpkg release, is downloaded
 (SHA-512 checked) and built during configure (`-DOPENSWMM_WASM_HDF5=ON`, once
 per build directory; about 3.3 MB of `.wasm`). It gives the 2D results file,
 `.h5` model I/O and HDF5 checkpoints. Like the native vcpkg build it has no

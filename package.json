@@ -49,7 +49,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "gen": "python3 tools/gen_bindings.py && python3 tools/gen_fields.py && python3 tools/gen_python_surface.py",
+    "gen": "python3 tools/check_submodule.py && python3 tools/gen_bindings.py && python3 tools/gen_fields.py && python3 tools/gen_python_surface.py",
     "configure:wasm": "emcmake cmake -B build -DCMAKE_BUILD_TYPE=Release",
     "build:wasm": "cmake --build build --parallel",
     "build:ts": "tsc --project tsconfig.json",
@@ -66,7 +66,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:py": "ruff check tools && ruff format --check tools",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run lint:py && npm test",
+    "check": "python3 tools/check_submodule.py && npm run typecheck && npm run lint && npm run format:check && npm run lint:py && npm test",
     "docs:api": "typedoc --options docs/typedoc.config.mjs"
   },
   "publishConfig": {
