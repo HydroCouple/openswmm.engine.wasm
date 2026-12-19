@@ -51,13 +51,6 @@
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
   "pending": {
-    "_2d.RefinementForest": "R (added by the 6d1a6f9e pin)",
-    "_2d.ForestNode": "R (added by the 6d1a6f9e pin)",
-    "_2d.ForestClosure": "R (added by the 6d1a6f9e pin)",
-    "_2d.Surface2D.refinement_rows": "R (added by the 6d1a6f9e pin)",
-    "_2d.Surface2D.set_refinement": "R (added by the 6d1a6f9e pin)",
-    "_2d.Surface2D.refinement_check": "R (added by the 6d1a6f9e pin)",
-    "_2d.Surface2D.get_node_spill_withheld_bulk": "R (added by the 6d1a6f9e pin)",
     "_geometry.BoundaryCheck": "X (added by the 6d1a6f9e pin)",
     "_geometry.SectionBoundary": "X (added by the 6d1a6f9e pin)",
     "_links.XSection.polygon": "X (added by the 6d1a6f9e pin)",

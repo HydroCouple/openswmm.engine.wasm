@@ -32,6 +32,16 @@ export function checkedAlloc(mod: OpenSwmmWasmModule, bytes: number): number {
   return ptr;
 }
 
+/** Scratch block for C out-parameters; freed after `use` returns. */
+export function scratch<T>(mod: OpenSwmmWasmModule, bytes: number, use: (p: number) => T): T {
+  const p = checkedAlloc(mod, Math.max(bytes, 8));
+  try {
+    return use(p);
+  } finally {
+    mod._free(p);
+  }
+}
+
 /**
  * Call a C function that fills a caller-provided `char* buf, int buflen` and
  * return the string. Throws the mapped `EngineError` on a non-zero code.

@@ -340,6 +340,8 @@ export type { Catalog, CatalogEntry } from "./catalog.js";
 // ---------------------------------------------------------------------------
 // 2D surface routing (solver.surface2d)
 // ---------------------------------------------------------------------------
+export { RefinementForest } from "./RefinementForest.js";
+export type { ForestClosure, ForestNode, IntRows } from "./RefinementForest.js";
 export { Surface2D, Infiltration2D, Infil2DDefaults } from "./Surface2D.js";
 export type {
   SurfaceForcingOptions,

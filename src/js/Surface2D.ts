@@ -55,12 +55,15 @@ import {
 import { Groundwater } from "./Groundwater.js";
 import { BadParamError, ElementNotFoundError, raiseForCode } from "./errors.js";
 import { datetimeToOadate } from "./dates.js";
+import type { NDArray } from "./ndarray.js";
+import { intRows, type IntRows, readRefinementRows } from "./RefinementForest.js";
 import { readStruct, withStructs } from "./structs.js";
 import type { OpenSwmmWasmModule } from "./types.js";
 import { STRUCTS, type RawApi } from "./raw.js";
 import {
   checkedAlloc,
   guardedRaw,
+  scratch,
   withCString,
   withCStrings,
   withDouble,
@@ -155,16 +158,6 @@ export interface Infil2DCell {
 
 const MOMENTUM = ["LOCAL_INERTIAL", "FULL_SWE", "DIFFUSIVE_WAVE"] as const;
 const TAG_BYTES = 256;
-
-/** Scratch block for C out-parameters; freed after `use` returns. */
-function scratch<T>(mod: OpenSwmmWasmModule, bytes: number, use: (p: number) => T): T {
-  const p = checkedAlloc(mod, Math.max(bytes, 8));
-  try {
-    return use(p);
-  } finally {
-    mod._free(p);
-  }
-}
 
 // =============================================================================
 // Surface2D
@@ -1097,6 +1090,61 @@ export class Surface2D {
     return scratch(this.mod, 4 * count, (p) => {
       raiseForCode(this.raw.swmm_node_get_2d_lid_states_bulk(this.handle, p, count));
       return new Int32Array(this.mod.HEAP32.buffer, p, n).slice();
+    });
+  }
+
+  /**
+   * Per node, the 1D-to-2D spill volume (m³) the per-step pond budget has
+   * withheld so far; 0 for a node that is not coupled.
+   */
+  getNodeSpillWithheldBulk(): Float64Array {
+    const n = this.raw.swmm_node_count(this.handle);
+    return scratch(this.mod, 8 * n, (p) => {
+      raiseForCode(this.raw.swmm_2d_get_node_spill_withheld_bulk(this.handle, p));
+      return new Float64Array(this.mod.HEAPF64.buffer, p, n).slice();
+    });
+  }
+
+  /**
+   * The mesh's `[2D_REFINEMENT]` rows: base `[n, 3]` (vertex ids of each base
+   * triangle) and split `[m, 4]` (node, M12, M23, M31). Both are empty when
+   * the mesh carries no tree.
+   */
+  refinementRows(): [base: NDArray<Int32Array>, split: NDArray<Int32Array>] {
+    return readRefinementRows(
+      this.mod,
+      (nb, ns) => this.raw.swmm_2d_refinement_count(this.handle, nb, ns),
+      (base, nb, split, ns) => this.raw.swmm_2d_refinement_get(this.handle, base, nb, split, ns),
+    );
+  }
+
+  /**
+   * Replace the `[2D_REFINEMENT]` rows (see {@link RefinementForest.rows}). An
+   * empty `base` clears the tree. The rows are checked against the cells at
+   * initialize; {@link refinementCheck} does it now.
+   */
+  setRefinement(base: IntRows, split: IntRows): void {
+    const b = intRows(base, 3, "base");
+    const s = intRows(split, 4, "split");
+    scratch(this.mod, 4 * (b.length + s.length), (p) => {
+      const at = p + 4 * b.length;
+      this.mod.HEAP32.set(b, p >> 2);
+      this.mod.HEAP32.set(s, at >> 2);
+      raiseForCode(this.raw.swmm_2d_refinement_set(this.handle, p, b.length / 3, at, s.length / 4));
+    });
+  }
+
+  /**
+   * Attach the rows and compare their closure to the cells, as initialize does.
+   * @returns `[valid, why]`; `why` is empty when valid and names the first
+   *          difference otherwise, also when the mesh carries no rows.
+   */
+  refinementCheck(): [valid: boolean, why: string] {
+    return scratch(this.mod, 4, (valid) => {
+      const why = withCString(this.mod, 512, (buf, len) =>
+        this.raw.swmm_2d_refinement_check(this.handle, valid, buf, len),
+      );
+      return [this.mod.HEAP32[valid >> 2] !== 0, why];
     });
   }
 
