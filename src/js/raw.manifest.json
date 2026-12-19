@@ -1110,6 +1110,20 @@
     ]
    ]
   },
+  "swmm_2d_get_node_spill_withheld_bulk": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "double*",
+     "volumes"
+    ]
+   ]
+  },
   "swmm_2d_get_edge_flux_bulk": {
    "header": "openswmm_2d.h",
    "ret": "int",
@@ -2682,6 +2696,489 @@
     [
      "int",
      "count"
+    ]
+   ]
+  },
+  "swmm_2d_refinement_count": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int*",
+     "n_base"
+    ],
+    [
+     "int*",
+     "n_split"
+    ]
+   ]
+  },
+  "swmm_2d_refinement_get": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int*",
+     "base"
+    ],
+    [
+     "int",
+     "base_cap"
+    ],
+    [
+     "int*",
+     "split"
+    ],
+    [
+     "int",
+     "split_cap"
+    ]
+   ]
+  },
+  "swmm_2d_refinement_set": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const int*",
+     "base"
+    ],
+    [
+     "int",
+     "n_base"
+    ],
+    [
+     "const int*",
+     "split"
+    ],
+    [
+     "int",
+     "n_split"
+    ]
+   ]
+  },
+  "swmm_2d_refinement_check": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int*",
+     "valid"
+    ],
+    [
+     "char*",
+     "msg"
+    ],
+    [
+     "int",
+     "msg_len"
+    ]
+   ]
+  },
+  "swmm_2d_forest_create": {
+   "header": "openswmm_2d.h",
+   "ret": "SWMM_2DForest",
+   "params": [
+    [
+     "int",
+     "n_vertices"
+    ],
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "const double*",
+     "z"
+    ],
+    [
+     "int",
+     "n_triangles"
+    ],
+    [
+     "const int*",
+     "tri"
+    ]
+   ]
+  },
+  "swmm_2d_forest_last_error": {
+   "header": "openswmm_2d.h",
+   "ret": "const char*",
+   "params": []
+  },
+  "swmm_2d_forest_destroy": {
+   "header": "openswmm_2d.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ]
+   ]
+  },
+  "swmm_2d_forest_counts": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "vertices"
+    ],
+    [
+     "int*",
+     "nodes"
+    ],
+    [
+     "int*",
+     "leaves"
+    ]
+   ]
+  },
+  "swmm_2d_forest_leaves": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "nodes"
+    ],
+    [
+     "int",
+     "cap"
+    ]
+   ]
+  },
+  "swmm_2d_forest_node": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int",
+     "node"
+    ],
+    [
+     "int*",
+     "v1"
+    ],
+    [
+     "int*",
+     "v2"
+    ],
+    [
+     "int*",
+     "v3"
+    ],
+    [
+     "int*",
+     "level"
+    ],
+    [
+     "int*",
+     "is_leaf"
+    ]
+   ]
+  },
+  "swmm_2d_forest_refine": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "const int*",
+     "nodes"
+    ],
+    [
+     "int",
+     "count"
+    ],
+    [
+     "int*",
+     "splits"
+    ]
+   ]
+  },
+  "swmm_2d_forest_vertex_get_xyz": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int",
+     "vertex"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "double*",
+     "z"
+    ]
+   ]
+  },
+  "swmm_2d_forest_vertices": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "double*",
+     "z"
+    ],
+    [
+     "int",
+     "cap"
+    ]
+   ]
+  },
+  "swmm_2d_forest_set_vertex_z": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int",
+     "vertex"
+    ],
+    [
+     "double",
+     "z"
+    ]
+   ]
+  },
+  "swmm_2d_forest_set_vertex_z_bulk": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "const int*",
+     "vertices"
+    ],
+    [
+     "const double*",
+     "z"
+    ],
+    [
+     "int",
+     "count"
+    ]
+   ]
+  },
+  "swmm_2d_forest_terrain_error": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int",
+     "node"
+    ],
+    [
+     "double*",
+     "error"
+    ]
+   ]
+  },
+  "swmm_2d_forest_closure_counts": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "vertices"
+    ],
+    [
+     "int*",
+     "cells"
+    ]
+   ]
+  },
+  "swmm_2d_forest_closure_vertices": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "double*",
+     "z"
+    ],
+    [
+     "int",
+     "cap"
+    ]
+   ]
+  },
+  "swmm_2d_forest_closure_cells": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "tri"
+    ],
+    [
+     "int*",
+     "node"
+    ],
+    [
+     "int*",
+     "level"
+    ],
+    [
+     "int*",
+     "green"
+    ],
+    [
+     "int",
+     "cap"
+    ]
+   ]
+  },
+  "swmm_2d_forest_rows_counts": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "n_base"
+    ],
+    [
+     "int*",
+     "n_split"
+    ]
+   ]
+  },
+  "swmm_2d_forest_rows": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "int*",
+     "base"
+    ],
+    [
+     "int",
+     "base_cap"
+    ],
+    [
+     "int*",
+     "split"
+    ],
+    [
+     "int",
+     "split_cap"
+    ]
+   ]
+  },
+  "swmm_2d_forest_section": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_2DForest",
+     "forest"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "cap"
+    ],
+    [
+     "int*",
+     "needed"
     ]
    ]
   },
@@ -5710,6 +6207,28 @@
     ]
    ]
   },
+  "swmm_engine_set_run_actor": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const char*",
+     "author"
+    ],
+    [
+     "const char*",
+     "agent_session"
+    ],
+    [
+     "const char*",
+     "app"
+    ]
+   ]
+  },
   "swmm_engine_advance_to": {
    "header": "openswmm_engine.h",
    "ret": "int",
@@ -6035,6 +6554,24 @@
     [
      "int",
      "index"
+    ]
+   ]
+  },
+  "swmm_get_error_location_at": {
+   "header": "openswmm_engine.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int*",
+     "line"
     ]
    ]
   },
@@ -17448,6 +17985,142 @@
     ]
    ]
   },
+  "swmm_link_set_section_boundary": {
+   "header": "openswmm_links.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "link"
+    ],
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "const double*",
+     "bulge"
+    ],
+    [
+     "int",
+     "n"
+    ],
+    [
+     "int",
+     "is_open"
+    ],
+    [
+     "int",
+     "policy"
+    ],
+    [
+     "double*",
+     "displaced_volume_out"
+    ]
+   ]
+  },
+  "swmm_link_get_section_boundary": {
+   "header": "openswmm_links.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "link"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "double*",
+     "bulge"
+    ],
+    [
+     "int*",
+     "n"
+    ],
+    [
+     "int*",
+     "is_open"
+    ]
+   ]
+  },
+  "swmm_link_set_polygon": {
+   "header": "openswmm_links.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "link"
+    ],
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "int",
+     "n"
+    ],
+    [
+     "int",
+     "policy"
+    ],
+    [
+     "double*",
+     "displaced_volume_out"
+    ]
+   ]
+  },
+  "swmm_link_get_polygon": {
+   "header": "openswmm_links.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "link"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "int*",
+     "n"
+    ]
+   ]
+  },
   "swmm_get_runoff_continuity_error": {
    "header": "openswmm_massbalance.h",
    "ret": "int",
@@ -18012,6 +18685,88 @@
     [
      "const char*",
      "value"
+    ]
+   ]
+  },
+  "swmm_model_change_flow_units": {
+   "header": "openswmm_model.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "new_flow_units"
+    ],
+    [
+     "int",
+     "mode"
+    ],
+    [
+     "int",
+     "dry_run"
+    ],
+    [
+     "SWMM_UnitsChangeSummary*",
+     "summary"
+    ]
+   ]
+  },
+  "swmm_model_units_change_detail_count": {
+   "header": "openswmm_model.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ]
+   ]
+  },
+  "swmm_model_units_change_detail": {
+   "header": "openswmm_model.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int*",
+     "kind"
+    ],
+    [
+     "int*",
+     "count"
+    ],
+    [
+     "char*",
+     "subject"
+    ],
+    [
+     "int",
+     "subject_len"
+    ],
+    [
+     "char*",
+     "before"
+    ],
+    [
+     "int",
+     "before_len"
+    ],
+    [
+     "char*",
+     "after"
+    ],
+    [
+     "int",
+     "after_len"
     ]
    ]
   },
@@ -23230,6 +23985,738 @@
    "ret": "const char*",
    "params": []
   },
+  "swmm_scn_enable": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ]
+   ]
+  },
+  "swmm_scn_adopt_history": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ]
+   ]
+  },
+  "swmm_scn_status": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "SWMM_ScnStatus*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_commit": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "message"
+    ],
+    [
+     "const SWMM_ScnActor*",
+     "who"
+    ],
+    [
+     "char*",
+     "revision_id"
+    ],
+    [
+     "int",
+     "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_switch": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "int",
+     "on_dirty"
+    ]
+   ]
+  },
+  "swmm_scn_revert": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "const char*",
+     "message"
+    ],
+    [
+     "const SWMM_ScnActor*",
+     "who"
+    ],
+    [
+     "char*",
+     "revision_id"
+    ],
+    [
+     "int",
+     "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_create": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "name"
+    ],
+    [
+     "const char*",
+     "from_ref"
+    ],
+    [
+     "const char*",
+     "description"
+    ]
+   ]
+  },
+  "swmm_scn_tag": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "name"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "const char*",
+     "note"
+    ]
+   ]
+  },
+  "swmm_scn_refs": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "SWMM_ScnRefs*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_refs_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnRefs",
+     "refs"
+    ]
+   ]
+  },
+  "swmm_scn_refs_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnRefs",
+     "refs"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnRef*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_refs_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnRefs",
+     "refs"
+    ]
+   ]
+  },
+  "swmm_scn_compare": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "from_ref"
+    ],
+    [
+     "const char*",
+     "to_ref"
+    ],
+    [
+     "SWMM_ScnChanges*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_changes_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnChanges",
+     "changes"
+    ]
+   ]
+  },
+  "swmm_scn_changes_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnChanges",
+     "changes"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnChange*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_changes_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnChanges",
+     "changes"
+    ]
+   ]
+  },
+  "swmm_scn_log": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "SWMM_ScnLog*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_log_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ]
+   ]
+  },
+  "swmm_scn_log_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnRevision*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_log_parent": {
+   "header": "openswmm_scenario.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int",
+     "k"
+    ]
+   ]
+  },
+  "swmm_scn_log_scenario": {
+   "header": "openswmm_scenario.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int",
+     "k"
+    ]
+   ]
+  },
+  "swmm_scn_log_milestone": {
+   "header": "openswmm_scenario.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int",
+     "k"
+    ]
+   ]
+  },
+  "swmm_scn_log_run": {
+   "header": "openswmm_scenario.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int",
+     "k"
+    ]
+   ]
+  },
+  "swmm_scn_log_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnLog",
+     "log"
+    ]
+   ]
+  },
+  "swmm_scn_run_revision": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "char*",
+     "revision_id"
+    ],
+    [
+     "int",
+     "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_journal_append": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "session"
+    ],
+    [
+     "const char*",
+     "description"
+    ],
+    [
+     "const char*",
+     "object_refs_json"
+    ],
+    [
+     "const SWMM_ScnActor*",
+     "who"
+    ]
+   ]
+  },
+  "swmm_scn_journal_undo": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "session"
+    ]
+   ]
+  },
+  "swmm_scn_journal_redo": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "session"
+    ]
+   ]
+  },
+  "swmm_scn_journal_draft": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_patch_create": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "from_ref"
+    ],
+    [
+     "const char*",
+     "to_ref"
+    ],
+    [
+     "const SWMM_ScnPatchFilter*",
+     "filter"
+    ],
+    [
+     "const char*",
+     "path"
+    ]
+   ]
+  },
+  "swmm_scn_patch_text": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "from_ref"
+    ],
+    [
+     "const char*",
+     "to_ref"
+    ],
+    [
+     "const SWMM_ScnPatchFilter*",
+     "filter"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_patch_inspect": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "path"
+    ],
+    [
+     "SWMM_ScnPatchInfo*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_patch_check": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "path"
+    ],
+    [
+     "const SWMM_ScnApplyOptions*",
+     "options"
+    ],
+    [
+     "SWMM_ScnApplyReport*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_patch_apply": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "path"
+    ],
+    [
+     "const SWMM_ScnApplyOptions*",
+     "options"
+    ],
+    [
+     "SWMM_ScnApplyReport*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_patch_apply_inp": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "inp_in"
+    ],
+    [
+     "const char*",
+     "path"
+    ],
+    [
+     "const char*",
+     "inp_out"
+    ],
+    [
+     "const SWMM_ScnApplyOptions*",
+     "options"
+    ],
+    [
+     "SWMM_ScnApplyReport*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_apply_summary": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnApplyReport",
+     "report"
+    ],
+    [
+     "SWMM_ScnApplySummary*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_apply_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnApplyReport",
+     "report"
+    ]
+   ]
+  },
+  "swmm_scn_apply_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnApplyReport",
+     "report"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnApplyChange*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_apply_message": {
+   "header": "openswmm_scenario.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "SWMM_ScnApplyReport",
+     "report"
+    ],
+    [
+     "int",
+     "which"
+    ],
+    [
+     "int",
+     "index"
+    ]
+   ]
+  },
+  "swmm_scn_apply_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnApplyReport",
+     "report"
+    ]
+   ]
+  },
+  "swmm_scn_export_inp": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "const char*",
+     "inp_path"
+    ]
+   ]
+  },
+  "swmm_scn_export_prov": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "path"
+    ]
+   ]
+  },
   "swmm_snow_get_model": {
    "header": "openswmm_snow.h",
    "ret": "int",
@@ -24171,6 +25658,76 @@
    ]
   },
   "swmm_spatial_get_subcatch_polygon": {
+   "header": "openswmm_spatial.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "int",
+     "max_count"
+    ]
+   ]
+  },
+  "swmm_spatial_set_storage_polygon": {
+   "header": "openswmm_spatial.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "int",
+     "count"
+    ]
+   ]
+  },
+  "swmm_spatial_get_storage_polygon_count": {
+   "header": "openswmm_spatial.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_spatial_get_storage_polygon": {
    "header": "openswmm_spatial.h",
    "ret": "int",
    "params": [
@@ -28590,6 +30147,92 @@
     ]
    ]
   },
+  "swmm_curve_add_vertex": {
+   "header": "openswmm_tables.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "double",
+     "x"
+    ],
+    [
+     "double",
+     "y"
+    ],
+    [
+     "double",
+     "bulge"
+    ]
+   ]
+  },
+  "swmm_curve_get_vertex": {
+   "header": "openswmm_tables.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "int",
+     "pt_idx"
+    ],
+    [
+     "double*",
+     "x"
+    ],
+    [
+     "double*",
+     "y"
+    ],
+    [
+     "double*",
+     "bulge"
+    ]
+   ]
+  },
+  "swmm_curve_set_vertices": {
+   "header": "openswmm_tables.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "const double*",
+     "bulge"
+    ],
+    [
+     "int",
+     "n"
+    ]
+   ]
+  },
   "swmm_table_get_point_count": {
    "header": "openswmm_tables.h",
    "ret": "int",
@@ -28761,6 +30404,24 @@
     [
      "double",
      "anchor"
+    ]
+   ]
+  },
+  "swmm_timeseries_get_quantity": {
+   "header": "openswmm_tables.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "idx"
+    ],
+    [
+     "int*",
+     "quantity"
     ]
    ]
   },
@@ -29987,6 +31648,100 @@
     [
      "SWMM_XSect*",
      "out"
+    ]
+   ]
+  },
+  "swmm_xsect_create_polygon": {
+   "header": "openswmm_xsect.h",
+   "ret": "int",
+   "params": [
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "const double*",
+     "bulge"
+    ],
+    [
+     "int",
+     "n"
+    ],
+    [
+     "double",
+     "scale"
+    ],
+    [
+     "int",
+     "is_open"
+    ],
+    [
+     "int",
+     "unit_system"
+    ],
+    [
+     "SWMM_XSect*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_xsect_validate_boundary": {
+   "header": "openswmm_xsect.h",
+   "ret": "int",
+   "params": [
+    [
+     "const double*",
+     "x"
+    ],
+    [
+     "const double*",
+     "y"
+    ],
+    [
+     "const double*",
+     "bulge"
+    ],
+    [
+     "int",
+     "n"
+    ],
+    [
+     "int",
+     "is_open"
+    ],
+    [
+     "int*",
+     "code"
+    ],
+    [
+     "int*",
+     "element"
+    ],
+    [
+     "int*",
+     "partner"
+    ],
+    [
+     "int*",
+     "pieces_used"
+    ],
+    [
+     "int*",
+     "pieces_max"
+    ]
+   ]
+  },
+  "swmm_xsect_boundary_error_name": {
+   "header": "openswmm_xsect.h",
+   "ret": "const char*",
+   "params": [
+    [
+     "int",
+     "code"
     ]
    ]
   },
@@ -32752,6 +34507,49 @@
     }
    ]
   },
+  "SWMM_UnitsChangeSummary": {
+   "header": "openswmm_model.h",
+   "size": 24,
+   "align": 4,
+   "fields": [
+    {
+     "name": "blocked",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "values_changed",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "sections_changed",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "rules_changed",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "review_items",
+     "type": "int",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "reloaded",
+     "type": "int",
+     "offset": 20,
+     "size": 4
+    }
+   ]
+  },
   "SWMM_OutfallExportReceipt": {
    "header": "openswmm_nodes.h",
    "size": 32,
@@ -33331,6 +35129,858 @@
      "offset": 1872,
      "size": 1024,
      "count": 1024
+    }
+   ]
+  },
+  "SWMM_ScnActor": {
+   "header": "openswmm_scenario.h",
+   "size": 12,
+   "align": 4,
+   "fields": [
+    {
+     "name": "author",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "agent_session",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "app",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnStatus": {
+   "header": "openswmm_scenario.h",
+   "size": 484,
+   "align": 4,
+   "fields": [
+    {
+     "name": "scenario",
+     "type": "char[256]",
+     "offset": 0,
+     "size": 256,
+     "count": 256
+    },
+    {
+     "name": "base_revision_id",
+     "type": "char[65]",
+     "offset": 256,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "base_model_hash",
+     "type": "char[65]",
+     "offset": 321,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "model_hash",
+     "type": "char[65]",
+     "offset": 386,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "has_working_copy",
+     "type": "int",
+     "offset": 452,
+     "size": 4
+    },
+    {
+     "name": "dirty",
+     "type": "int",
+     "offset": 456,
+     "size": 4
+    },
+    {
+     "name": "objects",
+     "type": "int",
+     "offset": 460,
+     "size": 4
+    },
+    {
+     "name": "added",
+     "type": "int",
+     "offset": 464,
+     "size": 4
+    },
+    {
+     "name": "removed",
+     "type": "int",
+     "offset": 468,
+     "size": 4
+    },
+    {
+     "name": "modified",
+     "type": "int",
+     "offset": 472,
+     "size": 4
+    },
+    {
+     "name": "moved",
+     "type": "int",
+     "offset": 476,
+     "size": 4
+    },
+    {
+     "name": "renamed",
+     "type": "int",
+     "offset": 480,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnChange": {
+   "header": "openswmm_scenario.h",
+   "size": 80,
+   "align": 8,
+   "fields": [
+    {
+     "name": "object_kind",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "object_id",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "change",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "table_name",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "column_name",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "old_value",
+     "type": "const char*",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "new_value",
+     "type": "const char*",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "renamed_from",
+     "type": "const char*",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "has_extent",
+     "type": "int",
+     "offset": 32,
+     "size": 4
+    },
+    {
+     "name": "min_x",
+     "type": "double",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "min_y",
+     "type": "double",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "max_x",
+     "type": "double",
+     "offset": 56,
+     "size": 8
+    },
+    {
+     "name": "max_y",
+     "type": "double",
+     "offset": 64,
+     "size": 8
+    },
+    {
+     "name": "display_units",
+     "type": "int",
+     "offset": 72,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnRevision": {
+   "header": "openswmm_scenario.h",
+   "size": 56,
+   "align": 4,
+   "fields": [
+    {
+     "name": "revision_id",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "snapshot_id",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "model_hash",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "kind",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "message",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "author",
+     "type": "const char*",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "agent_session",
+     "type": "const char*",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "app",
+     "type": "const char*",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "created_at",
+     "type": "const char*",
+     "offset": 32,
+     "size": 4
+    },
+    {
+     "name": "rebased_from",
+     "type": "const char*",
+     "offset": 36,
+     "size": 4
+    },
+    {
+     "name": "parent_count",
+     "type": "int",
+     "offset": 40,
+     "size": 4
+    },
+    {
+     "name": "scenario_count",
+     "type": "int",
+     "offset": 44,
+     "size": 4
+    },
+    {
+     "name": "milestone_count",
+     "type": "int",
+     "offset": 48,
+     "size": 4
+    },
+    {
+     "name": "run_count",
+     "type": "int",
+     "offset": 52,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnRef": {
+   "header": "openswmm_scenario.h",
+   "size": 24,
+   "align": 4,
+   "fields": [
+    {
+     "name": "name",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "kind",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "revision_id",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "description",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "created_at",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "updated_at",
+     "type": "const char*",
+     "offset": 20,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnPatchFilter": {
+   "header": "openswmm_scenario.h",
+   "size": 20,
+   "align": 4,
+   "fields": [
+    {
+     "name": "kinds",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "ids",
+     "type": "const char* const*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "id_count",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "title",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "who",
+     "type": "const SWMM_ScnActor*",
+     "offset": 16,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnPatchInfo": {
+   "header": "openswmm_scenario.h",
+   "size": 1828,
+   "align": 4,
+   "fields": [
+    {
+     "name": "patch_id",
+     "type": "char[65]",
+     "offset": 0,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "verified",
+     "type": "int",
+     "offset": 68,
+     "size": 4
+    },
+    {
+     "name": "title",
+     "type": "char[256]",
+     "offset": 72,
+     "size": 256,
+     "count": 256
+    },
+    {
+     "name": "author",
+     "type": "char[256]",
+     "offset": 328,
+     "size": 256,
+     "count": 256
+    },
+    {
+     "name": "agent",
+     "type": "char[256]",
+     "offset": 584,
+     "size": 256,
+     "count": 256
+    },
+    {
+     "name": "created",
+     "type": "char[32]",
+     "offset": 840,
+     "size": 32,
+     "count": 32
+    },
+    {
+     "name": "source",
+     "type": "char[256]",
+     "offset": 872,
+     "size": 256,
+     "count": 256
+    },
+    {
+     "name": "from_revision",
+     "type": "char[65]",
+     "offset": 1128,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "from_model",
+     "type": "char[65]",
+     "offset": 1193,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "to_revision",
+     "type": "char[65]",
+     "offset": 1258,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "to_model",
+     "type": "char[65]",
+     "offset": 1323,
+     "size": 65,
+     "count": 65
+    },
+    {
+     "name": "schema",
+     "type": "char[16]",
+     "offset": 1388,
+     "size": 16,
+     "count": 16
+    },
+    {
+     "name": "hash_version",
+     "type": "int",
+     "offset": 1404,
+     "size": 4
+    },
+    {
+     "name": "units",
+     "type": "char[8]",
+     "offset": 1408,
+     "size": 8,
+     "count": 8
+    },
+    {
+     "name": "crs",
+     "type": "char[64]",
+     "offset": 1416,
+     "size": 64,
+     "count": 64
+    },
+    {
+     "name": "omitted",
+     "type": "char[64]",
+     "offset": 1480,
+     "size": 64,
+     "count": 64
+    },
+    {
+     "name": "changes",
+     "type": "int",
+     "offset": 1544,
+     "size": 4
+    },
+    {
+     "name": "added",
+     "type": "int",
+     "offset": 1548,
+     "size": 4
+    },
+    {
+     "name": "removed",
+     "type": "int",
+     "offset": 1552,
+     "size": 4
+    },
+    {
+     "name": "modified",
+     "type": "int",
+     "offset": 1556,
+     "size": 4
+    },
+    {
+     "name": "renamed",
+     "type": "int",
+     "offset": 1560,
+     "size": 4
+    },
+    {
+     "name": "moved",
+     "type": "int",
+     "offset": 1564,
+     "size": 4
+    },
+    {
+     "name": "replaced",
+     "type": "int",
+     "offset": 1568,
+     "size": 4
+    },
+    {
+     "name": "error",
+     "type": "char[256]",
+     "offset": 1572,
+     "size": 256,
+     "count": 256
+    }
+   ]
+  },
+  "SWMM_ScnResolution": {
+   "header": "openswmm_scenario.h",
+   "size": 12,
+   "align": 4,
+   "fields": [
+    {
+     "name": "change",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "choice",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "value",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnApplyOptions": {
+   "header": "openswmm_scenario.h",
+   "size": 32,
+   "align": 4,
+   "fields": [
+    {
+     "name": "mode",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "reverse",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "id_map_path",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "commit",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "message",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "who",
+     "type": "const SWMM_ScnActor*",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "resolutions",
+     "type": "const SWMM_ScnResolution*",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "resolution_count",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnApplySummary": {
+   "header": "openswmm_scenario.h",
+   "size": 68,
+   "align": 4,
+   "fields": [
+    {
+     "name": "patch_id",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "title",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "clean",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "already",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "conflicts",
+     "type": "int",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "skipped",
+     "type": "int",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "resolved",
+     "type": "int",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "overwritten",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "written",
+     "type": "int",
+     "offset": 32,
+     "size": 4
+    },
+    {
+     "name": "applied",
+     "type": "int",
+     "offset": 36,
+     "size": 4
+    },
+    {
+     "name": "refused",
+     "type": "const char*",
+     "offset": 40,
+     "size": 4
+    },
+    {
+     "name": "applied_in",
+     "type": "const char*",
+     "offset": 44,
+     "size": 4
+    },
+    {
+     "name": "revision_id",
+     "type": "const char*",
+     "offset": 48,
+     "size": 4
+    },
+    {
+     "name": "warning_count",
+     "type": "int",
+     "offset": 52,
+     "size": 4
+    },
+    {
+     "name": "model_error_count",
+     "type": "int",
+     "offset": 56,
+     "size": 4
+    },
+    {
+     "name": "model_warning_count",
+     "type": "int",
+     "offset": 60,
+     "size": 4
+    },
+    {
+     "name": "error",
+     "type": "const char*",
+     "offset": 64,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnApplyChange": {
+   "header": "openswmm_scenario.h",
+   "size": 96,
+   "align": 8,
+   "fields": [
+    {
+     "name": "block",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "object_kind",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "object_id",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "target_id",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "change",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "table_name",
+     "type": "const char*",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "column_name",
+     "type": "const char*",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "key",
+     "type": "const char*",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "expected",
+     "type": "const char*",
+     "offset": 32,
+     "size": 4
+    },
+    {
+     "name": "target",
+     "type": "const char*",
+     "offset": 36,
+     "size": 4
+    },
+    {
+     "name": "patch",
+     "type": "const char*",
+     "offset": 40,
+     "size": 4
+    },
+    {
+     "name": "status",
+     "type": "const char*",
+     "offset": 44,
+     "size": 4
+    },
+    {
+     "name": "reason",
+     "type": "const char*",
+     "offset": 48,
+     "size": 4
+    },
+    {
+     "name": "action",
+     "type": "const char*",
+     "offset": 52,
+     "size": 4
+    },
+    {
+     "name": "written",
+     "type": "const char*",
+     "offset": 56,
+     "size": 4
+    },
+    {
+     "name": "has_extent",
+     "type": "int",
+     "offset": 60,
+     "size": 4
+    },
+    {
+     "name": "min_x",
+     "type": "double",
+     "offset": 64,
+     "size": 8
+    },
+    {
+     "name": "min_y",
+     "type": "double",
+     "offset": 72,
+     "size": 8
+    },
+    {
+     "name": "max_x",
+     "type": "double",
+     "offset": 80,
+     "size": 8
+    },
+    {
+     "name": "max_y",
+     "type": "double",
+     "offset": 88,
+     "size": 8
     }
    ]
   },

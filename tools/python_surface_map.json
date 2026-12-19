@@ -50,5 +50,36 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {}
+  "pending": {
+    "_geopackage.History": "S (added by the 6d1a6f9e pin)",
+    "_geopackage.HistoryError": "S (added by the 6d1a6f9e pin)",
+    "_geopackage.apply_patch_to_inp": "S (added by the 6d1a6f9e pin)",
+    "_geopackage.inspect_patch": "S (added by the 6d1a6f9e pin)",
+    "_2d.RefinementForest": "R (added by the 6d1a6f9e pin)",
+    "_2d.ForestNode": "R (added by the 6d1a6f9e pin)",
+    "_2d.ForestClosure": "R (added by the 6d1a6f9e pin)",
+    "_2d.Surface2D.refinement_rows": "R (added by the 6d1a6f9e pin)",
+    "_2d.Surface2D.set_refinement": "R (added by the 6d1a6f9e pin)",
+    "_2d.Surface2D.refinement_check": "R (added by the 6d1a6f9e pin)",
+    "_2d.Surface2D.get_node_spill_withheld_bulk": "R (added by the 6d1a6f9e pin)",
+    "_geometry.BoundaryCheck": "X (added by the 6d1a6f9e pin)",
+    "_geometry.SectionBoundary": "X (added by the 6d1a6f9e pin)",
+    "_links.XSection.polygon": "X (added by the 6d1a6f9e pin)",
+    "_links.XSection.boundary": "X (added by the 6d1a6f9e pin)",
+    "_links.XSection.set_polygon": "X (added by the 6d1a6f9e pin)",
+    "_links.XSection.set_boundary": "X (added by the 6d1a6f9e pin)",
+    "_xsect.XSectionGeometry.from_boundary": "X (added by the 6d1a6f9e pin)",
+    "_xsect.validate_boundary": "X (added by the 6d1a6f9e pin)",
+    "_xsect.boundary_error_name": "X (added by the 6d1a6f9e pin)",
+    "_tables.Curve.vertices": "T (added by the 6d1a6f9e pin)",
+    "_tables.Curve.add_vertex": "T (added by the 6d1a6f9e pin)",
+    "_tables.Curve.set_vertices": "T (added by the 6d1a6f9e pin)",
+    "_tables.TimeSeries.quantity": "T (added by the 6d1a6f9e pin)",
+    "_spatial.Spatial.storage_polygon": "T (added by the 6d1a6f9e pin)",
+    "_spatial.Spatial.set_storage_polygon": "T (added by the 6d1a6f9e pin)",
+    "_edit.ModelEditor.change_flow_units": "T (added by the 6d1a6f9e pin)",
+    "_edit.UnitsChange": "T (added by the 6d1a6f9e pin)",
+    "_solver.Solver.set_run_actor": "T (added by the 6d1a6f9e pin)",
+    "_exceptions.GeometryError": "T (added by the 6d1a6f9e pin)"
+  }
 }

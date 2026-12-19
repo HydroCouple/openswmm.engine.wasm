@@ -20,6 +20,7 @@ export enum ErrorCode {
   DEPENDENCY = 15,
   CANCELLED = 16,
   BUFSIZE = 17,
+  GEOMETRY = 18,
   INTERNAL = 99,
 }
 
@@ -162,6 +163,12 @@ export enum XSectShape {
   FORCE_MAIN = 23,
   STREET_XSECT = 24,
   DUMMY = 25,
+  POLYGON = 26,
+}
+
+export enum GeomChangePolicy {
+  CONSERVE_DEPTH = 0,
+  CONSERVE_VOLUME = 1,
 }
 
 export enum InfilModel {
@@ -454,6 +461,34 @@ export enum TableType {
   CURVE_PUMP3 = 9,
   CURVE_PUMP4 = 10,
   CURVE_PUMP5 = 11,
+  CURVE_WEIR = 12,
+  CURVE_XPOLYGON = 13,
+}
+
+export enum SeriesQuantity {
+  UNUSED = -2,
+  MIXED = -1,
+  NO_PROJECT_UNIT = 0,
+  RAINFALL = 1,
+  RAIN_DEPTH = 2,
+  FLOW = 3,
+  LENGTH = 4,
+  EVAPORATION = 5,
+  TEMPERATURE = 6,
+  FLOW_PER_LENGTH = 7,
+}
+
+export enum BoundaryCode {
+  OK = 0,
+  TOO_FEW_POINTS = 1,
+  SELF_INTERSECTING = 2,
+  ZERO_AREA = 3,
+  NON_FINITE = 4,
+  PIECES_EXHAUSTED = 5,
+  NOT_MONOTONE = 6,
+  BULGE_TOO_LARGE = 7,
+  MALFORMED_CURVE_ROW = 8,
+  POOL_EXHAUSTED = 9,
 }
 
 export enum FilePathRole {

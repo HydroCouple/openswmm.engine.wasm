@@ -12,6 +12,32 @@
      "species": "property"
     }
    },
+   "ForestClosure": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "green": "property",
+     "level": "property",
+     "node": "property",
+     "triangles": "property",
+     "x": "property",
+     "y": "property",
+     "z": "property"
+    }
+   },
+   "ForestNode": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "is_leaf": "property",
+     "level": "property",
+     "v1": "property",
+     "v2": "property",
+     "v3": "property"
+    }
+   },
    "Infil2DCell": {
     "bases": [
      "NamedTuple"
@@ -73,6 +99,25 @@
      "tag": "property"
     }
    },
+   "RefinementForest": {
+    "bases": [],
+    "members": {
+     "closure": "method",
+     "leaf_count": "property",
+     "leaves": "method",
+     "node": "method",
+     "node_count": "property",
+     "refine": "method",
+     "rows": "method",
+     "section": "method",
+     "set_vertex_z": "method",
+     "set_vertex_z_bulk": "method",
+     "terrain_error": "method",
+     "vertex": "method",
+     "vertex_count": "property",
+     "vertices": "method"
+    }
+   },
    "Surface2D": {
     "bases": [],
     "members": {
@@ -127,6 +172,7 @@
      "get_node_coupling_type": "method",
      "get_node_lid_state": "method",
      "get_node_lid_states": "method",
+     "get_node_spill_withheld_bulk": "method",
      "get_rain_volume_bulk": "method",
      "get_rainfall": "method",
      "get_rainfall_bulk": "method",
@@ -173,6 +219,8 @@
      "preview_surface_owners": "method",
      "quality": "property",
      "rainfall_weights": "method",
+     "refinement_check": "method",
+     "refinement_rows": "method",
      "remove_boundary_quality": "method",
      "remove_initial_bed_quality": "method",
      "remove_initial_quality": "method",
@@ -201,6 +249,7 @@
      "set_initial_quality": "method",
      "set_node_coupling_param": "method",
      "set_node_coupling_type": "method",
+     "set_refinement": "method",
      "set_results_file": "method",
      "set_species_source": "method",
      "set_triangle_init_depth": "method",
@@ -543,6 +592,7 @@
      "analyze_subcatch_impact": "method",
      "analyze_table_impact": "method",
      "analyze_transect_impact": "method",
+     "change_flow_units": "method",
      "convert_link": "method",
      "convert_node": "method",
      "convert_types": "method",
@@ -597,6 +647,21 @@
      "source_type": "property",
      "status": "property"
     }
+   },
+   "UnitsChange": {
+    "bases": [],
+    "members": {
+     "blocked": "property",
+     "reloaded": "property",
+     "review_items": "property",
+     "reviews": "property",
+     "rules": "property",
+     "rules_changed": "property",
+     "sections": "property",
+     "sections_changed": "property",
+     "status": "property",
+     "values_changed": "property"
+    }
    }
   },
   "functions": []
@@ -610,6 +675,12 @@
     "members": {}
    },
    "BackendSolver": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "BoundaryCode": {
     "bases": [
      "IntEnum"
     ],
@@ -712,6 +783,12 @@
     "members": {}
    },
    "GageRainType": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "GeomChangePolicy": {
     "bases": [
      "IntEnum"
     ],
@@ -1017,6 +1094,12 @@
     ],
     "members": {}
    },
+   "SeriesQuantity": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
    "SplitPhase": {
     "bases": [
      "IntEnum"
@@ -1255,6 +1338,13 @@
     ],
     "members": {}
    },
+   "GeometryError": {
+    "bases": [
+     "EngineError",
+     "ValueError"
+    ],
+    "members": {}
+   },
    "HotStartError": {
     "bases": [
      "EngineError",
@@ -1382,6 +1472,19 @@
  },
  "_geometry": {
   "classes": {
+   "BoundaryCheck": {
+    "bases": [],
+    "members": {
+     "code": "property",
+     "describe": "method",
+     "element": "property",
+     "name": "property",
+     "ok": "property",
+     "partner": "property",
+     "pieces_max": "property",
+     "pieces_used": "property"
+    }
+   },
    "CrossSection": {
     "bases": [],
     "members": {
@@ -1393,6 +1496,16 @@
      "geom_labels": "property",
      "shape": "property",
      "shape_name": "property"
+    }
+   },
+   "SectionBoundary": {
+    "bases": [],
+    "members": {
+     "__len__": "dunder",
+     "bulge": "property",
+     "is_open": "property",
+     "x": "property",
+     "y": "property"
     }
    }
   },
@@ -1427,9 +1540,46 @@
      "write_observed_value": "method",
      "write_observed_values": "method"
     }
+   },
+   "History": {
+    "bases": [],
+    "members": {
+     "adopt": "method",
+     "apply_patch": "method",
+     "check_patch": "method",
+     "commit": "method",
+     "compare": "method",
+     "create": "method",
+     "enable": "method",
+     "export_inp": "method",
+     "export_prov": "method",
+     "journal_append": "method",
+     "journal_draft": "method",
+     "journal_redo": "method",
+     "journal_undo": "method",
+     "log": "method",
+     "patch_create": "method",
+     "patch_text": "method",
+     "refs": "method",
+     "revert": "method",
+     "run_revision": "method",
+     "status": "method",
+     "switch": "method",
+     "tag": "method"
+    }
+   },
+   "HistoryError": {
+    "bases": [
+     "GeoPackageError"
+    ],
+    "members": {
+     "reason": "property"
+    }
    }
   },
   "functions": [
+   "apply_patch_to_inp",
+   "inspect_patch",
    "is_registered",
    "register"
   ]
@@ -2387,12 +2537,16 @@
     "members": {
      "__iter__": "dunder",
      "as_tuple": "method",
+     "boundary": "method",
      "g1": "property",
      "g2": "property",
      "g3": "property",
      "g4": "property",
      "geometry": "method",
      "info": "method",
+     "polygon": "method",
+     "set_boundary": "method",
+     "set_polygon": "method",
      "shape": "property"
     }
    }
@@ -3449,6 +3603,7 @@
      "set_lenient_open": "method",
      "set_phase_callback": "method",
      "set_progress_callback": "method",
+     "set_run_actor": "method",
      "set_step_begin_callback": "method",
      "set_step_end_callback": "method",
      "set_warning_callback": "method",
@@ -3553,8 +3708,10 @@
      "set_link_vertices": "method",
      "set_node_coord": "method",
      "set_node_coords": "method",
+     "set_storage_polygon": "method",
      "set_subcatchment_coord": "method",
      "set_subcatchment_polygon": "method",
+     "storage_polygon": "method",
      "subcatchment_coord": "method",
      "subcatchment_polygon": "method"
     }
@@ -3917,7 +4074,10 @@
      "_PointTable"
     ],
     "members": {
-     "points": "property"
+     "add_vertex": "method",
+     "points": "property",
+     "set_vertices": "method",
+     "vertices": "property"
     }
    },
    "Pattern": {
@@ -3969,6 +4129,7 @@
     "members": {
      "add": "method",
      "points": "property",
+     "quantity": "property",
      "relative_info": "property",
      "set_relative_info": "method"
     }
@@ -4270,6 +4431,7 @@
      "depth_from_area": "method",
      "dsda": "method",
      "flow_units": "property",
+     "from_boundary": "method",
      "from_curve": "method",
      "from_link": "method",
      "from_street": "method",
@@ -4291,7 +4453,9 @@
    }
   },
   "functions": [
-   "shape_name"
+   "boundary_error_name",
+   "shape_name",
+   "validate_boundary"
   ]
  },
  "catalog": {

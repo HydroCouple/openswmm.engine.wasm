@@ -140,6 +140,8 @@ export interface RawApi {
   /** `openswmm_2d.h` */
   swmm_2d_get_coupling_volume_bulk(engine: number, volumes: number): number;
   /** `openswmm_2d.h` */
+  swmm_2d_get_node_spill_withheld_bulk(engine: number, volumes: number): number;
+  /** `openswmm_2d.h` */
   swmm_2d_get_edge_flux_bulk(engine: number, flux: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_species_count(engine: number, count: number): number;
@@ -295,6 +297,50 @@ export interface RawApi {
   swmm_node_get_2d_lid_state(engine: number, node_idx: number, state: number, time_blown: number, remaining: number): number;
   /** `openswmm_2d.h` */
   swmm_node_get_2d_lid_states_bulk(engine: number, buf: number, count: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_refinement_count(engine: number, n_base: number, n_split: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_refinement_get(engine: number, base: number, base_cap: number, split: number, split_cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_refinement_set(engine: number, base: number, n_base: number, split: number, n_split: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_refinement_check(engine: number, valid: number, msg: number, msg_len: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_create(n_vertices: number, x: number, y: number, z: number, n_triangles: number, tri: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_last_error(): string;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_destroy(forest: number): void;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_counts(forest: number, vertices: number, nodes: number, leaves: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_leaves(forest: number, nodes: number, cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_node(forest: number, node: number, v1: number, v2: number, v3: number, level: number, is_leaf: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_refine(forest: number, nodes: number, count: number, splits: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_vertex_get_xyz(forest: number, vertex: number, x: number, y: number, z: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_vertices(forest: number, x: number, y: number, z: number, cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_set_vertex_z(forest: number, vertex: number, z: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_set_vertex_z_bulk(forest: number, vertices: number, z: number, count: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_terrain_error(forest: number, node: number, error: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_closure_counts(forest: number, vertices: number, cells: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_closure_vertices(forest: number, x: number, y: number, z: number, cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_closure_cells(forest: number, tri: number, node: number, level: number, green: number, cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_rows_counts(forest: number, n_base: number, n_split: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_rows(forest: number, base: number, base_cap: number, split: number, split_cap: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_forest_section(forest: number, buf: number, cap: number, needed: number): number;
   /** `openswmm_checkpoint.h` */
   swmm_checkpoint_start_session(engine: number, options: number): number;
   /** `openswmm_checkpoint.h` */
@@ -616,6 +662,8 @@ export interface RawApi {
   /** `openswmm_engine.h` */
   swmm_engine_start(engine: number, save_results: number): number;
   /** `openswmm_engine.h` */
+  swmm_engine_set_run_actor(engine: number, author: string | null, agent_session: string | null, app: string | null): number;
+  /** `openswmm_engine.h` */
   swmm_engine_advance_to(engine: number, target_seconds: number, actual_seconds: number): number;
   /** `openswmm_engine.h` */
   swmm_engine_get_elapsed_seconds(engine: number, seconds: number): number;
@@ -659,6 +707,8 @@ export interface RawApi {
   swmm_get_error_count(engine: number): number;
   /** `openswmm_engine.h` */
   swmm_get_error_at(engine: number, index: number): string;
+  /** `openswmm_engine.h` */
+  swmm_get_error_location_at(engine: number, index: number, line: number): string;
   /** `openswmm_engine.h` */
   swmm_get_warning_count(engine: number): number;
   /** `openswmm_engine.h` */
@@ -1799,6 +1849,14 @@ export interface RawApi {
   swmm_link_get_tag(engine: number, idx: number, buf: number, buflen: number): number;
   /** `openswmm_links.h` */
   swmm_link_set_tag(engine: number, idx: number, tag: string | null): number;
+  /** `openswmm_links.h` */
+  swmm_link_set_section_boundary(engine: number, link: number, x: number, y: number, bulge: number, n: number, is_open: number, policy: number, displaced_volume_out: number): number;
+  /** `openswmm_links.h` */
+  swmm_link_get_section_boundary(engine: number, link: number, x: number, y: number, bulge: number, n: number, is_open: number): number;
+  /** `openswmm_links.h` */
+  swmm_link_set_polygon(engine: number, link: number, x: number, y: number, n: number, policy: number, displaced_volume_out: number): number;
+  /** `openswmm_links.h` */
+  swmm_link_get_polygon(engine: number, link: number, x: number, y: number, n: number): number;
   /** `openswmm_massbalance.h` */
   swmm_get_runoff_continuity_error(engine: number, error: number): number;
   /** `openswmm_massbalance.h` */
@@ -1863,6 +1921,12 @@ export interface RawApi {
   swmm_options_get(engine: number, key: string | null, buf: number, buflen: number): number;
   /** `openswmm_model.h` */
   swmm_options_set(engine: number, key: string | null, value: string | null): number;
+  /** `openswmm_model.h` */
+  swmm_model_change_flow_units(engine: number, new_flow_units: number, mode: number, dry_run: number, summary: number): number;
+  /** `openswmm_model.h` */
+  swmm_model_units_change_detail_count(engine: number): number;
+  /** `openswmm_model.h` */
+  swmm_model_units_change_detail(engine: number, index: number, kind: number, count: number, subject: number, subject_len: number, before: number, before_len: number, after: number, after_len: number): number;
   /** `openswmm_model.h` */
   swmm_options_get_ext(engine: number, key: string | null, buf: number, buflen: number): number;
   /** `openswmm_model.h` */
@@ -2423,6 +2487,90 @@ export interface RawApi {
   swmm_restart_inspect_json(path: string | null, utf8: number, capacity: number, required: number): number;
   /** `openswmm_restart.h` */
   swmm_restart_last_error(): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_enable(g: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_adopt_history(g: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_status(g: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_commit(g: number, message: string | null, who: number, revision_id: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_switch(g: number, ref: string | null, on_dirty: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_revert(g: number, ref: string | null, message: string | null, who: number, revision_id: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_create(g: number, name: string | null, from_ref: string | null, description: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_tag(g: number, name: string | null, ref: string | null, note: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_refs(g: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_refs_count(refs: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_refs_get(refs: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_refs_free(refs: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_compare(g: number, from_ref: string | null, to_ref: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_changes_count(changes: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_changes_get(changes: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_changes_free(changes: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log(g: number, ref: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_count(log: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_get(log: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_parent(log: number, index: number, k: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_scenario(log: number, index: number, k: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_milestone(log: number, index: number, k: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_run(log: number, index: number, k: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_free(log: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_run_revision(g: number, simulation_id: string | null, revision_id: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_append(g: number, session: string | null, description: string | null, object_refs_json: string | null, who: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_undo(g: number, session: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_redo(g: number, session: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_draft(g: number, buf: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_create(g: number, from_ref: string | null, to_ref: string | null, filter: number, path: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_text(g: number, from_ref: string | null, to_ref: string | null, filter: number, buf: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_inspect(path: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_check(g: number, path: string | null, options: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_apply(g: number, path: string | null, options: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_apply_inp(inp_in: string | null, path: string | null, inp_out: string | null, options: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_summary(report: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_message(report: number, which: number, index: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_free(report: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_inp(g: number, ref: string | null, inp_path: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_prov(g: number, simulation_id: string | null, path: string | null): number;
   /** `openswmm_snow.h` */
   swmm_snow_get_model(engine: number, model: number): number;
   /** `openswmm_snow.h` */
@@ -2517,6 +2665,12 @@ export interface RawApi {
   swmm_spatial_get_subcatch_polygon_count(engine: number, idx: number, count: number): number;
   /** `openswmm_spatial.h` */
   swmm_spatial_get_subcatch_polygon(engine: number, idx: number, x: number, y: number, max_count: number): number;
+  /** `openswmm_spatial.h` */
+  swmm_spatial_set_storage_polygon(engine: number, idx: number, x: number, y: number, count: number): number;
+  /** `openswmm_spatial.h` */
+  swmm_spatial_get_storage_polygon_count(engine: number, idx: number, count: number): number;
+  /** `openswmm_spatial.h` */
+  swmm_spatial_get_storage_polygon(engine: number, idx: number, x: number, y: number, max_count: number): number;
   /** `openswmm_spatial.h` */
   swmm_spatial_set_gage_coord(engine: number, idx: number, x: number, y: number): number;
   /** `openswmm_spatial.h` */
@@ -2946,6 +3100,12 @@ export interface RawApi {
   /** `openswmm_tables.h` */
   swmm_table_add_point(engine: number, idx: number, x: number, y: number): number;
   /** `openswmm_tables.h` */
+  swmm_curve_add_vertex(engine: number, idx: number, x: number, y: number, bulge: number): number;
+  /** `openswmm_tables.h` */
+  swmm_curve_get_vertex(engine: number, idx: number, pt_idx: number, x: number, y: number, bulge: number): number;
+  /** `openswmm_tables.h` */
+  swmm_curve_set_vertices(engine: number, idx: number, x: number, y: number, bulge: number, n: number): number;
+  /** `openswmm_tables.h` */
   swmm_table_get_point_count(engine: number, idx: number, count: number): number;
   /** `openswmm_tables.h` */
   swmm_table_get_point(engine: number, idx: number, pt_idx: number, x: number, y: number): number;
@@ -2959,6 +3119,8 @@ export interface RawApi {
   swmm_timeseries_get_relative_info(engine: number, idx: number, n_relative: number, anchor: number): number;
   /** `openswmm_tables.h` */
   swmm_timeseries_set_relative_info(engine: number, idx: number, n_relative: number, anchor: number): number;
+  /** `openswmm_tables.h` */
+  swmm_timeseries_get_quantity(engine: number, idx: number, quantity: number): number;
   /** `openswmm_tables.h` */
   swmm_table_lookup(engine: number, idx: number, x: number, y: number): number;
   /** `openswmm_tables.h` */
@@ -3077,6 +3239,12 @@ export interface RawApi {
   swmm_xsect_create_custom(y_full: number, curve_depths: number, curve_widths: number, n_pts: number, unit_system: number, out: number): number;
   /** `openswmm_xsect.h` */
   swmm_xsect_create_street(width: number, curb_height: number, slope: number, roughness: number, gutter_depression: number, gutter_width: number, sides: number, back_width: number, back_slope: number, back_roughness: number, unit_system: number, out: number): number;
+  /** `openswmm_xsect.h` */
+  swmm_xsect_create_polygon(x: number, y: number, bulge: number, n: number, scale: number, is_open: number, unit_system: number, out: number): number;
+  /** `openswmm_xsect.h` */
+  swmm_xsect_validate_boundary(x: number, y: number, bulge: number, n: number, is_open: number, code: number, element: number, partner: number, pieces_used: number, pieces_max: number): number;
+  /** `openswmm_xsect.h` */
+  swmm_xsect_boundary_error_name(code: number): string;
   /** `openswmm_xsect.h` */
   swmm_link_create_xsect(engine: number, link_idx: number, out: number): number;
   /** `openswmm_xsect.h` */
@@ -3250,6 +3418,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_2d_get_report_rainfall_bulk", "number", ["number", "number", "number"]);
   bind("swmm_2d_get_rain_volume_bulk", "number", ["number", "number"]);
   bind("swmm_2d_get_coupling_volume_bulk", "number", ["number", "number"]);
+  bind("swmm_2d_get_node_spill_withheld_bulk", "number", ["number", "number"]);
   bind("swmm_2d_get_edge_flux_bulk", "number", ["number", "number"]);
   bind("swmm_2d_species_count", "number", ["number", "number"]);
   bind("swmm_2d_species_name", "number", ["number", "number", "number", "number"]);
@@ -3328,6 +3497,28 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_node_set_2d_coupling_param", "number", ["number", "number", "string", "string"]);
   bind("swmm_node_get_2d_lid_state", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_node_get_2d_lid_states_bulk", "number", ["number", "number", "number"]);
+  bind("swmm_2d_refinement_count", "number", ["number", "number", "number"]);
+  bind("swmm_2d_refinement_get", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_refinement_set", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_refinement_check", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_forest_create", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_last_error", "string", []);
+  bind("swmm_2d_forest_destroy", null, ["number"]);
+  bind("swmm_2d_forest_counts", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_forest_leaves", "number", ["number", "number", "number"]);
+  bind("swmm_2d_forest_node", "number", ["number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_refine", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_forest_vertex_get_xyz", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_vertices", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_set_vertex_z", "number", ["number", "number", "number"]);
+  bind("swmm_2d_forest_set_vertex_z_bulk", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_forest_terrain_error", "number", ["number", "number", "number"]);
+  bind("swmm_2d_forest_closure_counts", "number", ["number", "number", "number"]);
+  bind("swmm_2d_forest_closure_vertices", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_closure_cells", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_rows_counts", "number", ["number", "number", "number"]);
+  bind("swmm_2d_forest_rows", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_forest_section", "number", ["number", "number", "number", "number"]);
   bind("swmm_checkpoint_start_session", "number", ["number", "number"]);
   bind("swmm_checkpoint_capabilities", "number", ["number", "number"]);
   bind("swmm_checkpoint_session_status", "number", ["number", "number"]);
@@ -3488,6 +3679,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_engine_open_simulation_period", "number", ["number", "string"]);
   bind("swmm_engine_initialize", "number", ["number"]);
   bind("swmm_engine_start", "number", ["number", "number"]);
+  bind("swmm_engine_set_run_actor", "number", ["number", "string", "string", "string"]);
   bind("swmm_engine_advance_to", "number", ["number", "number", "number"]);
   bind("swmm_engine_get_elapsed_seconds", "number", ["number", "number"]);
   bind("swmm_engine_step", "number", ["number", "number"]);
@@ -3510,6 +3702,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_engine_set_lenient_open", null, ["number", "number"]);
   bind("swmm_get_error_count", "number", ["number"]);
   bind("swmm_get_error_at", "string", ["number", "number"]);
+  bind("swmm_get_error_location_at", "string", ["number", "number", "number"]);
   bind("swmm_get_warning_count", "number", ["number"]);
   bind("swmm_get_warning_at", "string", ["number", "number"]);
   bind("swmm_get_thread_info", "number", ["number"]);
@@ -4080,6 +4273,10 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_link_rename", "number", ["number", "number", "string"]);
   bind("swmm_link_get_tag", "number", ["number", "number", "number", "number"]);
   bind("swmm_link_set_tag", "number", ["number", "number", "string"]);
+  bind("swmm_link_set_section_boundary", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_link_get_section_boundary", "number", ["number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_link_set_polygon", "number", ["number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_link_get_polygon", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_get_runoff_continuity_error", "number", ["number", "number"]);
   bind("swmm_get_routing_continuity_error", "number", ["number", "number"]);
   bind("swmm_get_routing_report_continuity_error", "number", ["number", "number"]);
@@ -4112,6 +4309,9 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_title_clear", "number", ["number"]);
   bind("swmm_options_get", "number", ["number", "string", "number", "number"]);
   bind("swmm_options_set", "number", ["number", "string", "string"]);
+  bind("swmm_model_change_flow_units", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_model_units_change_detail_count", "number", ["number"]);
+  bind("swmm_model_units_change_detail", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
   bind("swmm_options_get_ext", "number", ["number", "string", "number", "number"]);
   bind("swmm_options_set_ext", "number", ["number", "string", "string"]);
   bind("swmm_options_key_count", "number", []);
@@ -4392,6 +4592,48 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_restart_probe", "number", ["string", "number"]);
   bind("swmm_restart_inspect_json", "number", ["string", "number", "number", "number"]);
   bind("swmm_restart_last_error", "string", []);
+  bind("swmm_scn_enable", "number", ["number"]);
+  bind("swmm_scn_adopt_history", "number", ["number"]);
+  bind("swmm_scn_status", "number", ["number", "number"]);
+  bind("swmm_scn_commit", "number", ["number", "string", "number", "number", "number"]);
+  bind("swmm_scn_switch", "number", ["number", "string", "number"]);
+  bind("swmm_scn_revert", "number", ["number", "string", "string", "number", "number", "number"]);
+  bind("swmm_scn_create", "number", ["number", "string", "string", "string"]);
+  bind("swmm_scn_tag", "number", ["number", "string", "string", "string"]);
+  bind("swmm_scn_refs", "number", ["number", "number"]);
+  bind("swmm_scn_refs_count", "number", ["number"]);
+  bind("swmm_scn_refs_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_refs_free", null, ["number"]);
+  bind("swmm_scn_compare", "number", ["number", "string", "string", "number"]);
+  bind("swmm_scn_changes_count", "number", ["number"]);
+  bind("swmm_scn_changes_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_changes_free", null, ["number"]);
+  bind("swmm_scn_log", "number", ["number", "string", "number"]);
+  bind("swmm_scn_log_count", "number", ["number"]);
+  bind("swmm_scn_log_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_log_parent", "string", ["number", "number", "number"]);
+  bind("swmm_scn_log_scenario", "string", ["number", "number", "number"]);
+  bind("swmm_scn_log_milestone", "string", ["number", "number", "number"]);
+  bind("swmm_scn_log_run", "string", ["number", "number", "number"]);
+  bind("swmm_scn_log_free", null, ["number"]);
+  bind("swmm_scn_run_revision", "number", ["number", "string", "number", "number"]);
+  bind("swmm_scn_journal_append", "number", ["number", "string", "string", "string", "number"]);
+  bind("swmm_scn_journal_undo", "number", ["number", "string"]);
+  bind("swmm_scn_journal_redo", "number", ["number", "string"]);
+  bind("swmm_scn_journal_draft", "number", ["number", "number", "number"]);
+  bind("swmm_scn_patch_create", "number", ["number", "string", "string", "number", "string"]);
+  bind("swmm_scn_patch_text", "number", ["number", "string", "string", "number", "number", "number"]);
+  bind("swmm_scn_patch_inspect", "number", ["string", "number"]);
+  bind("swmm_scn_patch_check", "number", ["number", "string", "number", "number"]);
+  bind("swmm_scn_patch_apply", "number", ["number", "string", "number", "number"]);
+  bind("swmm_scn_patch_apply_inp", "number", ["string", "string", "string", "number", "number"]);
+  bind("swmm_scn_apply_summary", "number", ["number", "number"]);
+  bind("swmm_scn_apply_count", "number", ["number"]);
+  bind("swmm_scn_apply_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_apply_message", "string", ["number", "number", "number"]);
+  bind("swmm_scn_apply_free", null, ["number"]);
+  bind("swmm_scn_export_inp", "number", ["number", "string", "string"]);
+  bind("swmm_scn_export_prov", "number", ["number", "string", "string"]);
   bind("swmm_snow_get_model", "number", ["number", "number"]);
   bind("swmm_snow_set_model", "number", ["number", "number"]);
   bind("swmm_snow_get_step", "number", ["number", "number"]);
@@ -4439,6 +4681,9 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_spatial_set_subcatch_polygon", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_spatial_get_subcatch_polygon_count", "number", ["number", "number", "number"]);
   bind("swmm_spatial_get_subcatch_polygon", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_spatial_set_storage_polygon", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_spatial_get_storage_polygon_count", "number", ["number", "number", "number"]);
+  bind("swmm_spatial_get_storage_polygon", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_spatial_set_gage_coord", "number", ["number", "number", "number", "number"]);
   bind("swmm_spatial_get_gage_coord", "number", ["number", "number", "number", "number"]);
   bind("swmm_spatial_get_map_dimensions", "number", ["number", "number", "number", "number", "number"]);
@@ -4653,6 +4898,9 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_timeseries_add", "number", ["number", "string"]);
   bind("swmm_curve_add", "number", ["number", "string", "number"]);
   bind("swmm_table_add_point", "number", ["number", "number", "number", "number"]);
+  bind("swmm_curve_add_vertex", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_curve_get_vertex", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_curve_set_vertices", "number", ["number", "number", "number", "number", "number", "number"]);
   bind("swmm_table_get_point_count", "number", ["number", "number", "number"]);
   bind("swmm_table_get_point", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_table_clear", "number", ["number", "number"]);
@@ -4660,6 +4908,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_table_replace_points", "number", ["number", "number", "number", "number", "number", "number", "number", "string"]);
   bind("swmm_timeseries_get_relative_info", "number", ["number", "number", "number", "number"]);
   bind("swmm_timeseries_set_relative_info", "number", ["number", "number", "number", "number"]);
+  bind("swmm_timeseries_get_quantity", "number", ["number", "number", "number"]);
   bind("swmm_table_lookup", "number", ["number", "number", "number", "number"]);
   bind("swmm_pattern_add", "number", ["number", "string", "number"]);
   bind("swmm_pattern_set_factors", "number", ["number", "number", "number", "number"]);
@@ -4719,6 +4968,9 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_xsect_create_irregular", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
   bind("swmm_xsect_create_custom", "number", ["number", "number", "number", "number", "number", "number"]);
   bind("swmm_xsect_create_street", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_xsect_create_polygon", "number", ["number", "number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_xsect_validate_boundary", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_xsect_boundary_error_name", "string", ["number"]);
   bind("swmm_link_create_xsect", "number", ["number", "number", "number"]);
   bind("swmm_xsect_free", "number", ["number"]);
   bind("swmm_xsect_get_shape", "number", ["number", "number"]);
@@ -6295,6 +6547,35 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_UnitsChangeSummary": {
+    "size": 24,
+    "fields": {
+      "blocked": {
+        "offset": 0,
+        "type": "int"
+      },
+      "values_changed": {
+        "offset": 4,
+        "type": "int"
+      },
+      "sections_changed": {
+        "offset": 8,
+        "type": "int"
+      },
+      "rules_changed": {
+        "offset": 12,
+        "type": "int"
+      },
+      "review_items": {
+        "offset": 16,
+        "type": "int"
+      },
+      "reloaded": {
+        "offset": 20,
+        "type": "int"
+      }
+    }
+  },
   "SWMM_OutfallExportReceipt": {
     "size": 32,
     "fields": {
@@ -6686,6 +6967,584 @@ export const STRUCTS = {
         "offset": 1872,
         "type": "char[1024]",
         "count": 1024
+      }
+    }
+  },
+  "SWMM_ScnActor": {
+    "size": 12,
+    "fields": {
+      "author": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "agent_session": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "app": {
+        "offset": 8,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnStatus": {
+    "size": 484,
+    "fields": {
+      "scenario": {
+        "offset": 0,
+        "type": "char[256]",
+        "count": 256
+      },
+      "base_revision_id": {
+        "offset": 256,
+        "type": "char[65]",
+        "count": 65
+      },
+      "base_model_hash": {
+        "offset": 321,
+        "type": "char[65]",
+        "count": 65
+      },
+      "model_hash": {
+        "offset": 386,
+        "type": "char[65]",
+        "count": 65
+      },
+      "has_working_copy": {
+        "offset": 452,
+        "type": "int"
+      },
+      "dirty": {
+        "offset": 456,
+        "type": "int"
+      },
+      "objects": {
+        "offset": 460,
+        "type": "int"
+      },
+      "added": {
+        "offset": 464,
+        "type": "int"
+      },
+      "removed": {
+        "offset": 468,
+        "type": "int"
+      },
+      "modified": {
+        "offset": 472,
+        "type": "int"
+      },
+      "moved": {
+        "offset": 476,
+        "type": "int"
+      },
+      "renamed": {
+        "offset": 480,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnChange": {
+    "size": 80,
+    "fields": {
+      "object_kind": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "change": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "table_name": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "column_name": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "old_value": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "new_value": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "renamed_from": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "has_extent": {
+        "offset": 32,
+        "type": "int"
+      },
+      "min_x": {
+        "offset": 40,
+        "type": "double"
+      },
+      "min_y": {
+        "offset": 48,
+        "type": "double"
+      },
+      "max_x": {
+        "offset": 56,
+        "type": "double"
+      },
+      "max_y": {
+        "offset": 64,
+        "type": "double"
+      },
+      "display_units": {
+        "offset": 72,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnRevision": {
+    "size": 56,
+    "fields": {
+      "revision_id": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "snapshot_id": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "model_hash": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "kind": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "message": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "author": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "agent_session": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "app": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "created_at": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "rebased_from": {
+        "offset": 36,
+        "type": "const char*"
+      },
+      "parent_count": {
+        "offset": 40,
+        "type": "int"
+      },
+      "scenario_count": {
+        "offset": 44,
+        "type": "int"
+      },
+      "milestone_count": {
+        "offset": 48,
+        "type": "int"
+      },
+      "run_count": {
+        "offset": 52,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnRef": {
+    "size": 24,
+    "fields": {
+      "name": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "kind": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "revision_id": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "description": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "created_at": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "updated_at": {
+        "offset": 20,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnPatchFilter": {
+    "size": 20,
+    "fields": {
+      "kinds": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "ids": {
+        "offset": 4,
+        "type": "const char* const*"
+      },
+      "id_count": {
+        "offset": 8,
+        "type": "int"
+      },
+      "title": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "who": {
+        "offset": 16,
+        "type": "const SWMM_ScnActor*"
+      }
+    }
+  },
+  "SWMM_ScnPatchInfo": {
+    "size": 1828,
+    "fields": {
+      "patch_id": {
+        "offset": 0,
+        "type": "char[65]",
+        "count": 65
+      },
+      "verified": {
+        "offset": 68,
+        "type": "int"
+      },
+      "title": {
+        "offset": 72,
+        "type": "char[256]",
+        "count": 256
+      },
+      "author": {
+        "offset": 328,
+        "type": "char[256]",
+        "count": 256
+      },
+      "agent": {
+        "offset": 584,
+        "type": "char[256]",
+        "count": 256
+      },
+      "created": {
+        "offset": 840,
+        "type": "char[32]",
+        "count": 32
+      },
+      "source": {
+        "offset": 872,
+        "type": "char[256]",
+        "count": 256
+      },
+      "from_revision": {
+        "offset": 1128,
+        "type": "char[65]",
+        "count": 65
+      },
+      "from_model": {
+        "offset": 1193,
+        "type": "char[65]",
+        "count": 65
+      },
+      "to_revision": {
+        "offset": 1258,
+        "type": "char[65]",
+        "count": 65
+      },
+      "to_model": {
+        "offset": 1323,
+        "type": "char[65]",
+        "count": 65
+      },
+      "schema": {
+        "offset": 1388,
+        "type": "char[16]",
+        "count": 16
+      },
+      "hash_version": {
+        "offset": 1404,
+        "type": "int"
+      },
+      "units": {
+        "offset": 1408,
+        "type": "char[8]",
+        "count": 8
+      },
+      "crs": {
+        "offset": 1416,
+        "type": "char[64]",
+        "count": 64
+      },
+      "omitted": {
+        "offset": 1480,
+        "type": "char[64]",
+        "count": 64
+      },
+      "changes": {
+        "offset": 1544,
+        "type": "int"
+      },
+      "added": {
+        "offset": 1548,
+        "type": "int"
+      },
+      "removed": {
+        "offset": 1552,
+        "type": "int"
+      },
+      "modified": {
+        "offset": 1556,
+        "type": "int"
+      },
+      "renamed": {
+        "offset": 1560,
+        "type": "int"
+      },
+      "moved": {
+        "offset": 1564,
+        "type": "int"
+      },
+      "replaced": {
+        "offset": 1568,
+        "type": "int"
+      },
+      "error": {
+        "offset": 1572,
+        "type": "char[256]",
+        "count": 256
+      }
+    }
+  },
+  "SWMM_ScnResolution": {
+    "size": 12,
+    "fields": {
+      "change": {
+        "offset": 0,
+        "type": "int"
+      },
+      "choice": {
+        "offset": 4,
+        "type": "int"
+      },
+      "value": {
+        "offset": 8,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnApplyOptions": {
+    "size": 32,
+    "fields": {
+      "mode": {
+        "offset": 0,
+        "type": "int"
+      },
+      "reverse": {
+        "offset": 4,
+        "type": "int"
+      },
+      "id_map_path": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "commit": {
+        "offset": 12,
+        "type": "int"
+      },
+      "message": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "who": {
+        "offset": 20,
+        "type": "const SWMM_ScnActor*"
+      },
+      "resolutions": {
+        "offset": 24,
+        "type": "const SWMM_ScnResolution*"
+      },
+      "resolution_count": {
+        "offset": 28,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnApplySummary": {
+    "size": 68,
+    "fields": {
+      "patch_id": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "title": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "clean": {
+        "offset": 8,
+        "type": "int"
+      },
+      "already": {
+        "offset": 12,
+        "type": "int"
+      },
+      "conflicts": {
+        "offset": 16,
+        "type": "int"
+      },
+      "skipped": {
+        "offset": 20,
+        "type": "int"
+      },
+      "resolved": {
+        "offset": 24,
+        "type": "int"
+      },
+      "overwritten": {
+        "offset": 28,
+        "type": "int"
+      },
+      "written": {
+        "offset": 32,
+        "type": "int"
+      },
+      "applied": {
+        "offset": 36,
+        "type": "int"
+      },
+      "refused": {
+        "offset": 40,
+        "type": "const char*"
+      },
+      "applied_in": {
+        "offset": 44,
+        "type": "const char*"
+      },
+      "revision_id": {
+        "offset": 48,
+        "type": "const char*"
+      },
+      "warning_count": {
+        "offset": 52,
+        "type": "int"
+      },
+      "model_error_count": {
+        "offset": 56,
+        "type": "int"
+      },
+      "model_warning_count": {
+        "offset": 60,
+        "type": "int"
+      },
+      "error": {
+        "offset": 64,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnApplyChange": {
+    "size": 96,
+    "fields": {
+      "block": {
+        "offset": 0,
+        "type": "int"
+      },
+      "object_kind": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "target_id": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "change": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "table_name": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "column_name": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "key": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "expected": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "target": {
+        "offset": 36,
+        "type": "const char*"
+      },
+      "patch": {
+        "offset": 40,
+        "type": "const char*"
+      },
+      "status": {
+        "offset": 44,
+        "type": "const char*"
+      },
+      "reason": {
+        "offset": 48,
+        "type": "const char*"
+      },
+      "action": {
+        "offset": 52,
+        "type": "const char*"
+      },
+      "written": {
+        "offset": 56,
+        "type": "const char*"
+      },
+      "has_extent": {
+        "offset": 60,
+        "type": "int"
+      },
+      "min_x": {
+        "offset": 64,
+        "type": "double"
+      },
+      "min_y": {
+        "offset": 72,
+        "type": "double"
+      },
+      "max_x": {
+        "offset": 80,
+        "type": "double"
+      },
+      "max_y": {
+        "offset": 88,
+        "type": "double"
       }
     }
   },
@@ -7475,4 +8334,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1555;
+export const RAW_FUNCTION_COUNT = 1639;

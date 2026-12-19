@@ -147,6 +147,20 @@ STRUCTS_OF_INTEREST = [
     "SWMM_TraceInfo",
     "SWMM_TraceValue",
     "SWMM_TraceSummary",
+    # Scenario history (wave S): openswmm_scenario.h
+    "SWMM_ScnActor",
+    "SWMM_ScnStatus",
+    "SWMM_ScnChange",
+    "SWMM_ScnRevision",
+    "SWMM_ScnRef",
+    "SWMM_ScnPatchFilter",
+    "SWMM_ScnPatchInfo",
+    "SWMM_ScnResolution",
+    "SWMM_ScnApplyOptions",
+    "SWMM_ScnApplySummary",
+    "SWMM_ScnApplyChange",
+    # Flow-units change (wave T): openswmm_model.h
+    "SWMM_UnitsChangeSummary",
 ]
 
 WASM32 = {

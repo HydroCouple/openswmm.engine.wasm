@@ -13,6 +13,74 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
+## [6.0.0-alpha.4.dev.6]
+
+A development build from the engine pinned at 6d1a6f9e, whose Python bindings
+are still `6.0.0a4`. The SWMM2D workbench vendors it; it is not published to
+npm.
+
+### Added
+
+- Raw bindings for the C API the pin adds (1555 → 1639 functions, 1351 without
+  the 2D headers; 74 → 86 struct layouts; regenerated with `npm run gen`):
+  - Scenario history, `openswmm_scenario.h`: the 42 `swmm_scn_*` functions
+    (enable, adopt, status, commit, switch, revert, create, tag, refs, compare,
+    changes, log, run revision, the intent journal, PROV export, patches with
+    their check and apply, `.inp` export) and the layouts of `SWMM_ScnActor`,
+    `SWMM_ScnStatus`, `SWMM_ScnChange`, `SWMM_ScnRevision`, `SWMM_ScnRef`,
+    `SWMM_ScnPatchFilter`, `SWMM_ScnPatchInfo`, `SWMM_ScnResolution`,
+    `SWMM_ScnApplyOptions`, `SWMM_ScnApplySummary` and `SWMM_ScnApplyChange`.
+  - 2D adaptive mesh refinement: `swmm_2d_refinement_count`, `_get`, `_set`
+    and `_check` for an open model's `[2D_REFINEMENT]` rows, the standalone
+    forest `swmm_2d_forest_*` (19 functions) for meshers, and the spill-cap
+    statistics `swmm_2d_get_node_spill_withheld_bulk`.
+  - Polygon cross-sections and section boundaries: `swmm_xsect_create_polygon`,
+    `swmm_xsect_validate_boundary`, `swmm_xsect_boundary_error_name`,
+    `swmm_link_get_polygon`, `swmm_link_set_polygon`,
+    `swmm_link_get_section_boundary` and `swmm_link_set_section_boundary`.
+  - `swmm_curve_add_vertex`, `swmm_curve_get_vertex`, `swmm_curve_set_vertices`
+    and `swmm_timeseries_get_quantity`; `swmm_spatial_set_storage_polygon`,
+    `swmm_spatial_get_storage_polygon_count` and
+    `swmm_spatial_get_storage_polygon`; `swmm_model_change_flow_units`,
+    `swmm_model_units_change_detail` and `swmm_model_units_change_detail_count`
+    with the `SWMM_UnitsChangeSummary` layout; `swmm_engine_set_run_actor`;
+    `swmm_get_error_location_at`.
+- The enums `BoundaryCode`, `GeomChangePolicy` and `SeriesQuantity`, and the
+  catalog field `table.quantity` (186 of 408 catalog properties as fields).
+
+### Changed
+
+- The engine pin moves from d0f2e199 to 6d1a6f9e on swmm6_rel (309 commits).
+  Among what this package's users see (the engine's CHANGELOG has the rest):
+  - Seven setters refuse an object of another type instead of storing nothing:
+    a link's length, roughness or seepage rate when it is not a conduit, its
+    crest height when it is neither a weir nor an outlet, its discharge
+    coefficient on a conduit or a pump, its end contractions when it is not a
+    weir, and a storage seepage rate on a node that is not a storage unit now
+    throw (HydroCouple/openswmm.engine#352).
+  - Editing a SHAPE curve, street or transect in an open model rebuilds the
+    sections of the conduits that use it (HydroCouple/openswmm.engine#319), and
+    deleting a curve that a conduit, pump, outlet, divider or storage unit uses
+    is refused.
+  - A GeoPackage or HDF5 model opens from a read-only folder, and the error
+    message names the reason when an open fails.
+  - Input errors are reported as SWMM 5 reports them, in file order with the
+    line of each bad row, and rows SWMM 5 refuses are errors in OpenSWMM 6.0 too.
+  - A storage unit keeps its footprint polygon from `[POLYGONS]`.
+- 102 Python entries the pin adds have no TypeScript counterpart yet and are
+  listed as pending in `tools/python_surface_map.json`, each with the facade
+  wave that will bind it: `History`, `HistoryError`, `apply_patch_to_inp` and
+  `inspect_patch` (wave S); `RefinementForest`, `ForestNode`, `ForestClosure`
+  and `Surface2D.refinement_rows`, `set_refinement`, `refinement_check` and
+  `get_node_spill_withheld_bulk` (wave R); `BoundaryCheck`, `SectionBoundary`,
+  `XSection.polygon`, `boundary`, `set_polygon` and `set_boundary`,
+  `XSectionGeometry.from_boundary`, `validate_boundary` and
+  `boundary_error_name` (wave X); `Curve.vertices`, `add_vertex` and
+  `set_vertices`, `TimeSeries.quantity`, `Spatial.storage_polygon` and
+  `set_storage_polygon`, `ModelEditor.change_flow_units`, `UnitsChange`,
+  `Solver.set_run_actor` and `GeometryError` (wave T). Their raw bindings are
+  generated.
+
 ## [6.0.0-alpha.4.dev.5]
 
 A development build from the engine pinned at d0f2e199, whose Python bindings

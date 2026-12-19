@@ -224,6 +224,7 @@ export const FIELDS: Readonly<Record<string, FieldSpec>> = {
   "surface2d.total_volume": { get: "swmm_2d_get_total_volume", kind: "num", type: "float", units: "m3", doc: "Total 2D surface volume (sum of depth x area)." },
   "surface2d.triangle_coupling_rows": { get: "swmm_2d_triangle_coupling_rows", kind: "int", type: "int", doc: "Number of authored node->cell coupling rows." },
   "table.id": { get: "swmm_table_id", kind: "cstr", type: "str", element: "table", doc: "Get the string identifier of a table by index." },
+  "table.quantity": { get: "swmm_timeseries_get_quantity", kind: "int", type: "SeriesQuantity", element: "table", doc: "What the values are, as the inputs that use the series read them." },
   "transport.configured": { get: "swmm_transport_get_configured", kind: "int", type: "bool", doc: "Whether an ARD transport component is configured." },
   "transport.detailed_output": { get: "swmm_transport_get_detailed_output", kind: "str", type: "str", set: "swmm_transport_set_detailed_output", doc: "[TRANSPORT_OPTIONS] DETAILED_OUTPUT path ('' when off)." },
   "transport.dispersion_mode": { get: "swmm_transport_get_dispersion_mode", kind: "int", type: "TransportDispersionMode", set: "swmm_transport_set_dispersion_mode", doc: "Global dispersion closure, including per-conduit overrides." },
