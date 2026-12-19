@@ -210,6 +210,7 @@ export {
   NumericalError,
   CRSError,
   DependencyError,
+  GeometryError,
   ElementNotFoundError,
   StaleObjectError,
   GeoPackageError,
@@ -231,11 +232,16 @@ export {
   addSeconds,
   timeDiff,
 } from "./datetime.js";
-export { CrossSection } from "./geometry.js";
+export { BoundaryCheck, CrossSection, SectionBoundary } from "./geometry.js";
 export { PointTable, TimeSeries, Curve, Tables, Pattern, Patterns } from "./Tables.js";
 export type { TablePoint, PointRows } from "./Tables.js";
-export { XSectionGeometry, shapeName } from "./XSectionGeometry.js";
-export type { XSectUnits } from "./XSectionGeometry.js";
+export {
+  XSectionGeometry,
+  boundaryErrorName,
+  shapeName,
+  validateBoundary,
+} from "./XSectionGeometry.js";
+export type { BoundaryOptions, XSectUnits } from "./XSectionGeometry.js";
 export { SimulationOptions, OptionsExtView, UserFlags, EventsView } from "./SolverViews.js";
 export type { SimulationEvent, UserFlagValue } from "./SolverViews.js";
 export { Snow } from "./Snow.js";

@@ -134,6 +134,20 @@ export class FileError extends EngineError {
 }
 
 /**
+ * Cross-section geometry is invalid, or cannot be changed in the current
+ * state (`SWMM_ERR_GEOMETRY`): a boundary that is not a simple chain or does
+ * not compile, a change during a run under a routing model other than FV, or
+ * a link read for a boundary it does not have.
+ */
+export class GeometryError extends EngineError {
+  constructor(message?: string) {
+    super(ErrorCode.GEOMETRY, message ?? "Invalid cross-section geometry");
+    this.name = "GeometryError";
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
+/**
  * A GeoPackage operation failed: opening the file, a query or a write
  * (`SWMM_ERR_IO`). The GeoPackage C API reports failures without a code; the
  * message carries the library's reason.
@@ -279,6 +293,7 @@ const CODE_TO_EXCEPTION: Map<ErrorCode, (msg?: string) => EngineError> = new Map
   [ErrorCode.CRS, (m) => new CRSError(m)],
   [ErrorCode.NUMERICAL, (m) => new NumericalError(m)],
   [ErrorCode.DEPENDENCY, (m) => new DependencyError(m)],
+  [ErrorCode.GEOMETRY, (m) => new GeometryError(m)],
   [ErrorCode.INTERNAL, (m) => new EngineError(ErrorCode.INTERNAL, m ?? "Internal engine error")],
 ] as const);
 

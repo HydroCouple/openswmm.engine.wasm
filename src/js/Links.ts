@@ -11,13 +11,20 @@
  * @license  Apache-2.0
  */
 
-import { LinkType, OrificeType, OutletRatingType, WeirType, XSectShape } from "./enums.js";
-import { ElementNotFoundError, StaleObjectError, raiseForCode } from "./errors.js";
+import {
+  GeomChangePolicy,
+  LinkType,
+  OrificeType,
+  OutletRatingType,
+  WeirType,
+  XSectShape,
+} from "./enums.js";
+import { BadParamError, ElementNotFoundError, StaleObjectError, raiseForCode } from "./errors.js";
 import type { OpenSwmmWasmModule } from "./types.js";
 import type { RawApi } from "./raw.js";
 import type { ModelBuilder } from "./ModelBuilder.js";
 import type { Solver } from "./Solver.js";
-import { checkedAlloc, guardedRaw, withInt } from "./mem.js";
+import { checkedAlloc, guardedRaw, scratch, withDouble, withInt } from "./mem.js";
 import {
   bulkRead,
   getDouble,
@@ -27,9 +34,9 @@ import {
   resolveIndex,
   type ElementCtx,
 } from "./element.js";
-import { CrossSection } from "./geometry.js";
+import { CrossSection, SectionBoundary } from "./geometry.js";
 import type { Node, Nodes } from "./Nodes.js";
-import { XSectionGeometry } from "./XSectionGeometry.js";
+import { type BoundaryOptions, withBoundary, XSectionGeometry } from "./XSectionGeometry.js";
 
 // =============================================================================
 // Link sub-views (Python LinkStatsView, XSection, PumpView, WeirView,
@@ -141,6 +148,135 @@ export class XSection {
   /** The engine's hydraulic geometry for this section (a copy; destroy it when done). */
   geometry(): XSectionGeometry {
     return XSectionGeometry.fromLink(this._link);
+  }
+
+  /**
+   * The POLYGON boundary with its arcs and open flag, in project length units.
+   *
+   * The engine reverses a clockwise chain and moves its lowest point to y = 0,
+   * so a boundary installed another way reads back reversed or shifted; the
+   * section it describes is the same.
+   *
+   * @throws GeometryError when the link carries no POLYGON section.
+   */
+  boundary(): SectionBoundary {
+    const c = this._link._ctx();
+    return scratch(c.mod, 8, (p) => {
+      const read = (x: number, y: number, bulge: number) =>
+        raiseForCode(
+          c.raw.swmm_link_get_section_boundary(c.engine, c.index, x, y, bulge, p, p + 4),
+        );
+      read(0, 0, 0); // NULL buffers ask for the vertex count
+      const n = c.mod.HEAP32[p >> 2];
+      return scratch(c.mod, 24 * n, (xy) => {
+        if (n > 0) read(xy, xy + 8 * n, xy + 16 * n);
+        const column = (k: number) =>
+          new Float64Array(c.mod.HEAPF64.buffer, xy + 8 * n * k, n).slice();
+        return new SectionBoundary(
+          column(0),
+          column(1),
+          column(2),
+          c.mod.HEAP32[(p + 4) >> 2] !== 0,
+        );
+      });
+    });
+  }
+
+  /**
+   * The boundary's vertices as `[x, y]`, in boundary order; the first is not
+   * repeated. Arcs read back by their endpoints only: see {@link boundary}.
+   *
+   * @throws GeometryError when the link carries no POLYGON section.
+   */
+  polygon(): [x: Float64Array, y: Float64Array] {
+    const c = this._link._ctx();
+    return scratch(c.mod, 4, (p) => {
+      const read = (x: number, y: number) =>
+        raiseForCode(c.raw.swmm_link_get_polygon(c.engine, c.index, x, y, p));
+      read(0, 0);
+      const n = c.mod.HEAP32[p >> 2];
+      return scratch(c.mod, 16 * n, (xy) => {
+        if (n > 0) read(xy, xy + 8 * n);
+        const column = (k: number) =>
+          new Float64Array(c.mod.HEAPF64.buffer, xy + 8 * n * k, n).slice();
+        return [column(0), column(1)];
+      });
+    });
+  }
+
+  /**
+   * Replace this conduit's cross-section with a closed polygon: vertex `i`
+   * joins vertex `(i + 1) % n`, in either winding, in project length units.
+   *
+   * Legal before the run under every routing model and between steps under FV.
+   * A hot start file does not carry the geometry: install it again after
+   * loading one.
+   *
+   * @param policy What happens to the water in the conduit; there is no
+   *   default, because the two choices describe opposite physical events.
+   * @returns The water volume removed from the conduit, in project volume
+   *   units (positive = removed; 0 for `CONSERVE_VOLUME`). Book it into your
+   *   own mass balance.
+   * @throws BadParamError for arrays that disagree, fewer than 3 vertices,
+   *   another policy value or a link that is not a conduit.
+   * @throws GeometryError when the boundary is not a simple chain or does not
+   *   compile, or the run has started under a routing model other than FV.
+   */
+  setPolygon(x: ArrayLike<number>, y: ArrayLike<number>, policy: GeomChangePolicy): number {
+    return this._install(x, y, null, policy, (c, px, py, _pb, n, displaced) =>
+      c.raw.swmm_link_set_polygon(c.engine, c.index, px, py, n, policy, displaced),
+    );
+  }
+
+  /**
+   * Replace this conduit's cross-section with a boundary of lines and arcs:
+   * the general form of {@link setPolygon}, with its rules and return value.
+   * Vertex `i` leaves by a circular arc of sweep `4 * atan(bulge[i])` (a
+   * positive bulge turns counter-clockwise, as in DXF).
+   */
+  setBoundary(
+    x: ArrayLike<number>,
+    y: ArrayLike<number>,
+    policy: GeomChangePolicy,
+    { bulge, isOpen = false }: BoundaryOptions = {},
+  ): number {
+    return this._install(x, y, bulge, policy, (c, px, py, pb, n, displaced) =>
+      c.raw.swmm_link_set_section_boundary(
+        c.engine,
+        c.index,
+        px,
+        py,
+        pb,
+        n,
+        isOpen ? 1 : 0,
+        policy,
+        displaced,
+      ),
+    );
+  }
+
+  /** @internal */
+  private _install(
+    x: ArrayLike<number>,
+    y: ArrayLike<number>,
+    bulge: ArrayLike<number> | null | undefined,
+    policy: GeomChangePolicy,
+    call: (
+      c: ElementCtx,
+      x: number,
+      y: number,
+      bulge: number,
+      n: number,
+      displaced: number,
+    ) => number,
+  ): number {
+    const c = this._link._ctx();
+    if (GeomChangePolicy[policy] === undefined) {
+      throw new BadParamError(`policy must be a GeomChangePolicy, not ${policy}`);
+    }
+    return withBoundary(c.mod, x, y, bulge, 3, (px, py, pb, n) =>
+      withDouble(c.mod, (displaced) => call(c, px, py, pb, n, displaced)),
+    );
   }
 
   [Symbol.iterator](): Iterator<number> {

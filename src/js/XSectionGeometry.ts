@@ -19,9 +19,10 @@
  * @license  Apache-2.0
  */
 
-import { XSectShape } from "./enums.js";
+import { type BoundaryCode, XSectShape } from "./enums.js";
 import { BadParamError, raiseForCode, StaleObjectError } from "./errors.js";
-import { checkedAlloc, rawOf } from "./mem.js";
+import { BoundaryCheck } from "./geometry.js";
+import { checkedAlloc, rawOf, scratch } from "./mem.js";
 import type { Link } from "./Links.js";
 import type { RawApi } from "./raw.js";
 import type { OpenSwmmWasmModule } from "./types.js";
@@ -56,6 +57,84 @@ function finiteArray(values: ArrayLike<number>, name: string): Float64Array {
 export function shapeName(mod: OpenSwmmWasmModule, shape: XSectShape | number): string {
   const name = rawOf(mod).swmm_xsect_shape_name(shape);
   if (!name) throw new BadParamError(`${shape} is not a valid cross-section shape code`);
+  return name;
+}
+
+/** A boundary of lines and arcs; see {@link XSectionGeometry.fromBoundary}. */
+export interface BoundaryOptions {
+  /** Bulge per vertex, each in [-1, 1]; all straight when left out. */
+  bulge?: ArrayLike<number> | null;
+  /** True for an open channel, false (default) for a closed conduit with a crown. */
+  isOpen?: boolean;
+}
+
+/**
+ * @internal Check that the columns of a boundary agree and call `fn` on heap
+ * copies of them; `bulge*` is NULL when left out.
+ */
+export function withBoundary<T>(
+  mod: OpenSwmmWasmModule,
+  x: ArrayLike<number>,
+  y: ArrayLike<number>,
+  bulge: ArrayLike<number> | null | undefined,
+  minVertices: number,
+  fn: (x: number, y: number, bulge: number, n: number) => T,
+): T {
+  const n = x.length;
+  if (y.length !== n) {
+    throw new BadParamError(`x and y must be the same length (got ${n} and ${y.length})`);
+  }
+  if (bulge && bulge.length !== n) {
+    throw new BadParamError(`bulge must have one value per vertex (got ${bulge.length} for ${n})`);
+  }
+  if (n < minVertices) {
+    throw new BadParamError(`a boundary needs at least ${minVertices} vertices (got ${n})`);
+  }
+  return scratch(mod, 24 * n, (p) => {
+    [x, y, bulge ?? []].forEach((column, k) =>
+      mod.HEAPF64.set(Float64Array.from(column), (p + 8 * n * k) >> 3),
+    );
+    return fn(p, p + 8 * n, bulge ? p + 16 * n : 0, n);
+  });
+}
+
+/**
+ * Judge a POLYGON boundary the way the engine will, without a model: the
+ * {@link BoundaryCode}, the offending vertex or the two chords that cross, and
+ * the compiled piece count against the compiler's budget. Units do not matter.
+ */
+export function validateBoundary(
+  mod: OpenSwmmWasmModule,
+  x: ArrayLike<number>,
+  y: ArrayLike<number>,
+  { bulge, isOpen = false }: BoundaryOptions = {},
+): BoundaryCheck {
+  return withBoundary(mod, x, y, bulge, 0, (px, py, pb, n) =>
+    scratch(mod, 20, (p) => {
+      raiseForCode(
+        rawOf(mod).swmm_xsect_validate_boundary(
+          px,
+          py,
+          pb,
+          n,
+          isOpen ? 1 : 0,
+          p,
+          p + 4,
+          p + 8,
+          p + 12,
+          p + 16,
+        ),
+      );
+      const [code, element, partner, used, max] = mod.HEAP32.subarray(p >> 2, (p >> 2) + 5);
+      return new BoundaryCheck(code, element, partner, used, max);
+    }),
+  );
+}
+
+/** The engine's name for a {@link BoundaryCode}, e.g. `"SELF_INTERSECTING"`. */
+export function boundaryErrorName(mod: OpenSwmmWasmModule, code: BoundaryCode | number): string {
+  const name = rawOf(mod).swmm_xsect_boundary_error_name(code);
+  if (!name) throw new BadParamError(`not a boundary code: ${code}`);
   return name;
 }
 
@@ -284,6 +363,45 @@ export class XSectionGeometry {
         "cannot build a street cross-section (width, curbHeight and roughness must be > 0 and " +
           "sides must be 1 or 2)",
       );
+    }
+    return XSectionGeometry._adopt(mod, handle);
+  }
+
+  /**
+   * A POLYGON section from a boundary of lines and arcs, as an `[XSECTIONS]
+   * POLYGON` row with its `[CURVES] XPOLYGON` entry.
+   *
+   * Vertex `i` joins vertex `(i + 1) % n` by a straight segment when
+   * `bulge[i]` is 0 and by a circular arc of sweep `4 * atan(bulge[i])`
+   * otherwise (a positive bulge turns counter-clockwise, as in DXF). The chain
+   * is scaled by `scale`, normalized and compiled to the section the engine
+   * routes with.
+   *
+   * @throws BadParamError when the chain is not a valid boundary; the message
+   *   carries the verdict of {@link validateBoundary}.
+   */
+  static fromBoundary(
+    mod: OpenSwmmWasmModule,
+    x: ArrayLike<number>,
+    y: ArrayLike<number>,
+    {
+      bulge,
+      scale = 1,
+      isOpen = false,
+      units,
+    }: BoundaryOptions & { scale?: number; units: XSectUnits },
+  ): XSectionGeometry {
+    const us = unitsCode(units);
+    if (!(scale > 0)) throw new BadParamError(`scale must be > 0 (got ${scale})`);
+    const raw = rawOf(mod);
+    const handle = withBoundary(mod, x, y, bulge, 3, (px, py, pb, n) =>
+      XSectionGeometry._create(mod, (out) =>
+        raw.swmm_xsect_create_polygon(px, py, pb, n, scale, isOpen ? 1 : 0, us, out),
+      ),
+    );
+    if (!handle) {
+      const check = validateBoundary(mod, x, y, { bulge, isOpen });
+      throw new BadParamError(`cannot build a POLYGON cross-section: ${check.describe()}`);
     }
     return XSectionGeometry._adopt(mod, handle);
   }
