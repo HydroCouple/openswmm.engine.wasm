@@ -172,6 +172,55 @@ describe.skipIf(!built)(title("real module: wave S (history and patches)"), () =
     }
   });
 
+  it("parks changes as the author given, or by the engine without one", async () => {
+    const p = await project();
+    try {
+      p.history.commit("Imported", ADA);
+      p.history.create("Alt A");
+      p.ponding("YES");
+      p.history.commit("Allowed ponding", ADA);
+
+      // The parked revision is by the author given; its journal entry keeps its own.
+      p.ponding("NO");
+      p.history.journalAppend("s1", "Stopped ponding", "Ben Reviewer", null, {
+        agentSession: "agent-7",
+      });
+      const nobody: [string | null, { agentSession?: string; app?: string }][] = [
+        ["", {}],
+        [null, { app: "wave_s" }],
+        [null, { agentSession: "script-1" }],
+      ];
+      for (const [author, who] of nobody) {
+        const refused = p.caught(() => p.history.switch("Alt A", "park", author, who));
+        expect(refused.reason).toBe("invalid");
+      }
+      expect(p.history.status().dirty).toBe(true);
+      p.history.switch("Alt A", "park", ADA, { agentSession: "script-1", app: "wave_s" });
+      expect(p.history.status()).toMatchObject({ scenario: "Alt A", dirty: false });
+      expect(
+        p.gpkg.queryInt(
+          "SELECT count(*) FROM prov_revisions r JOIN prov_journal j " +
+            "ON j.revision_id = r.revision_id WHERE r.message LIKE 'Parked%' " +
+            "AND r.author = 'Ada Modeler' AND r.agent_session = 'script-1' " +
+            "AND r.app = 'wave_s' AND j.actor = 'Ben Reviewer' AND j.agent_session = 'agent-7'",
+        ),
+      ).toBe(1);
+
+      // Without one it is by the newest entry's author, or the engine when there is none.
+      p.ponding("YES");
+      p.history.switch("Baseline", "park");
+      expect(
+        p.gpkg.queryInt(
+          "SELECT count(*) FROM prov_revisions WHERE message LIKE 'Parked%' " +
+            "AND author = 'openswmm.engine'",
+        ),
+      ).toBe(1);
+      p.keep("parked.gpkg", "/project.gpkg");
+    } finally {
+      p.close();
+    }
+  });
+
   it("reverts a revision and keeps the journal of uncommitted edits", async () => {
     const p = await project();
     try {

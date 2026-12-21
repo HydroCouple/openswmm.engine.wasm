@@ -1,6 +1,6 @@
 # The raw layer
 
-The raw layer is the generated table of every C function the module exports: 1,639 in this build
+The raw layer is the generated table of every C function the module exports: 1,647 in this build
 (`RAW_FUNCTION_COUNT`), from all headers in `include/openswmm/engine/` of the pinned engine. It is
 the C API with JavaScript types, not the Python object API: use it for functions the classes do
 not wrap, or to call the C API as documented in the
@@ -34,7 +34,7 @@ that the caller allocates (`mod._malloc`), reads (`mod.getValue`, `mod.HEAPF64`,
 `node docs/examples/raw_layer.mjs` prints:
 
 ```text
-C functions: 1639 | ABI: openswmm-engine-abi/1
+C functions: 1647 | ABI: openswmm-engine-abi/1
 nodes: 4
 invert of node 0: 96
 invert of node 1: 90

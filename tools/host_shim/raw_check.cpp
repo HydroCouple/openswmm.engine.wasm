@@ -378,10 +378,12 @@ static_assert(std::is_same_v<decltype(&swmm_engine_open_simulation_period), int 
 static_assert(std::is_same_v<decltype(&swmm_engine_initialize), int (*)(SWMM_Engine)>, "swmm_engine_initialize: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_start), int (*)(SWMM_Engine, int)>, "swmm_engine_start: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_set_run_actor), int (*)(SWMM_Engine, const char*, const char*, const char*)>, "swmm_engine_set_run_actor: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_engine_set_run_writers), int (*)(SWMM_Engine, const char*, const char*, const char*)>, "swmm_engine_set_run_writers: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_advance_to), int (*)(SWMM_Engine, double, double*)>, "swmm_engine_advance_to: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_get_elapsed_seconds), int (*)(SWMM_Engine, double*)>, "swmm_engine_get_elapsed_seconds: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_step), int (*)(SWMM_Engine, double*)>, "swmm_engine_step: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_stride), int (*)(SWMM_Engine, int, double*)>, "swmm_engine_stride: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_engine_request_cancel), int (*)(SWMM_Engine)>, "swmm_engine_request_cancel: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_end), int (*)(SWMM_Engine)>, "swmm_engine_end: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_report), int (*)(SWMM_Engine)>, "swmm_engine_report: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_engine_close), int (*)(SWMM_Engine)>, "swmm_engine_close: prototype drift");
@@ -521,6 +523,7 @@ static_assert(std::is_same_v<decltype(&swmm_gpkg_observed_value_count), int (*)(
 static_assert(std::is_same_v<decltype(&swmm_gpkg_read_observed_values), int (*)(SWMM_Gpkg, int, char*, int, double*, int)>, "swmm_gpkg_read_observed_values: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_gpkg_query_int), int (*)(SWMM_Gpkg, const char*)>, "swmm_gpkg_query_int: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_gpkg_query_double), int (*)(SWMM_Gpkg, const char*, double*)>, "swmm_gpkg_query_double: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_gpkg_query_text), int (*)(SWMM_Gpkg, const char*, char*, int)>, "swmm_gpkg_query_text: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_gw2d_boundary_count), int (*)(SWMM_Engine)>, "swmm_gw2d_boundary_count: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_gw2d_boundary_get), int (*)(SWMM_Engine, int, SWMM_GwBoundary*, char*, int)>, "swmm_gw2d_boundary_get: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_gw2d_boundary_set), int (*)(SWMM_Engine, const SWMM_GwBoundary*, const char*)>, "swmm_gw2d_boundary_set: prototype drift");
@@ -1295,6 +1298,7 @@ static_assert(std::is_same_v<decltype(&swmm_scn_adopt_history), int (*)(SWMM_Gpk
 static_assert(std::is_same_v<decltype(&swmm_scn_status), int (*)(SWMM_Gpkg, SWMM_ScnStatus*)>, "swmm_scn_status: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_commit), int (*)(SWMM_Gpkg, const char*, const SWMM_ScnActor*, char*, int)>, "swmm_scn_commit: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_switch), int (*)(SWMM_Gpkg, const char*, int)>, "swmm_scn_switch: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_switch_as), int (*)(SWMM_Gpkg, const char*, int, const SWMM_ScnActor*)>, "swmm_scn_switch_as: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_revert), int (*)(SWMM_Gpkg, const char*, const char*, const SWMM_ScnActor*, char*, int)>, "swmm_scn_revert: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_create), int (*)(SWMM_Gpkg, const char*, const char*, const char*)>, "swmm_scn_create: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_tag), int (*)(SWMM_Gpkg, const char*, const char*, const char*)>, "swmm_scn_tag: prototype drift");
@@ -1319,6 +1323,10 @@ static_assert(std::is_same_v<decltype(&swmm_scn_journal_append), int (*)(SWMM_Gp
 static_assert(std::is_same_v<decltype(&swmm_scn_journal_undo), int (*)(SWMM_Gpkg, const char*)>, "swmm_scn_journal_undo: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_journal_redo), int (*)(SWMM_Gpkg, const char*)>, "swmm_scn_journal_redo: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_journal_draft), int (*)(SWMM_Gpkg, char*, int)>, "swmm_scn_journal_draft: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_journal), int (*)(SWMM_Gpkg, const char*, SWMM_ScnJournal*)>, "swmm_scn_journal: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_journal_count), int (*)(SWMM_ScnJournal)>, "swmm_scn_journal_count: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_journal_get), int (*)(SWMM_ScnJournal, int, SWMM_ScnJournalEntry*)>, "swmm_scn_journal_get: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_journal_free), void (*)(SWMM_ScnJournal)>, "swmm_scn_journal_free: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_patch_create), int (*)(SWMM_Gpkg, const char*, const char*, const SWMM_ScnPatchFilter*, const char*)>, "swmm_scn_patch_create: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_patch_text), int (*)(SWMM_Gpkg, const char*, const char*, const SWMM_ScnPatchFilter*, char*, int)>, "swmm_scn_patch_text: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_patch_inspect), int (*)(const char*, SWMM_ScnPatchInfo*)>, "swmm_scn_patch_inspect: prototype drift");

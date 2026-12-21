@@ -37,7 +37,7 @@ working copy or the current scenario.
 | --- | --- |
 | `enable()` | Creates the history tables; a commit does it too |
 | `adopt()` | Records the runs of a file from before history |
-| `switch(ref, onDirty?)` | Replaces the working copy. Uncommitted changes are refused by default; `"park"` commits them as a loose revision first and `"discard"` drops them |
+| `switch(ref, onDirty?, author?, who?)` | Replaces the working copy. Uncommitted changes are refused by default; `"park"` commits them as a loose revision first and `"discard"` drops them. A parked revision is by `author` when given, otherwise by the newest journal entry's author or `openswmm.engine` |
 | `revert(ref, message, author)` | Commits the inverse of a revision |
 | `compare(from?, to?)`, `log(ref?)`, `refs()` | What differs, the revisions behind a reference, and the scenarios and milestones |
 | `journalAppend`, `journalUndo`, `journalRedo`, `journalDraft` | Notes on edits that are not committed yet, and a commit message drafted from them |

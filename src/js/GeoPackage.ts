@@ -717,13 +717,31 @@ export class History {
    *                {@link HistoryError} with reason `dirty`; `"park"` keeps
    *                them as a revision no scenario points at; `"discard"`
    *                drops them.
+   * @param author  Who parked changes are by, as in {@link commit}; their
+   *                journal entries keep their own authors. With no `author`
+   *                and no `who`, they are by the newest uncommitted journal
+   *                entry's author, or `openswmm.engine` when there is none.
+   *                Parking with `who` but no author throws
+   *                {@link HistoryError} with reason `invalid`.
    */
-  switch(ref: string, onDirty: OnDirty = "refuse"): void {
+  switch(
+    ref: string,
+    onDirty: OnDirty = "refuse",
+    author: string | null = null,
+    who: HistoryActor = {},
+  ): void {
     const code = ON_DIRTY[onDirty];
     if (code === undefined) {
       throw new RangeError(`onDirty must be one of ${Object.keys(ON_DIRTY)}, not ${onDirty}`);
     }
-    this._check(this._raw.swmm_scn_switch(this._gpkg._h, ref, code), `Switch to ${ref} failed`);
+    const what = `Switch to ${ref} failed`;
+    if (author == null && who.agentSession == null && who.app == null) {
+      this._check(this._raw.swmm_scn_switch(this._gpkg._h, ref, code), what);
+      return;
+    }
+    withActor(this._gpkg._mod, author, who, (actor) =>
+      this._check(this._raw.swmm_scn_switch_as(this._gpkg._h, ref, code, actor), what),
+    );
   }
 
   /** Start a scenario; `fromRef` is `null` for the working copy's base. */

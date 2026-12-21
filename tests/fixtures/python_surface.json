@@ -1232,6 +1232,18 @@
     ],
     "members": {}
    },
+   "UnitsChangeDetailKind": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "UnitsChangeMode": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
    "UserFlagType": {
     "bases": [
      "IntEnum"
@@ -1528,6 +1540,7 @@
      "observed_value_count": "method",
      "query_double": "method",
      "query_int": "method",
+     "query_text": "method",
      "read_observed_values": "method",
      "read_result_ts": "method",
      "read_summary": "method",
@@ -1553,6 +1566,7 @@
      "enable": "method",
      "export_inp": "method",
      "export_prov": "method",
+     "journal": "method",
      "journal_append": "method",
      "journal_draft": "method",
      "journal_redo": "method",
@@ -1568,12 +1582,176 @@
      "tag": "method"
     }
    },
+   "HistoryChange": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "change": "property",
+     "column_name": "property",
+     "display_units": "property",
+     "extent": "property",
+     "new_value": "property",
+     "object_id": "property",
+     "object_kind": "property",
+     "old_value": "property",
+     "renamed_from": "property",
+     "table_name": "property"
+    }
+   },
    "HistoryError": {
     "bases": [
      "GeoPackageError"
     ],
     "members": {
      "reason": "property"
+    }
+   },
+   "HistoryRef": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "created_at": "property",
+     "description": "property",
+     "kind": "property",
+     "name": "property",
+     "revision_id": "property",
+     "updated_at": "property"
+    }
+   },
+   "HistoryStatus": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "added": "property",
+     "base_model_hash": "property",
+     "base_revision_id": "property",
+     "dirty": "property",
+     "has_working_copy": "property",
+     "model_hash": "property",
+     "modified": "property",
+     "moved": "property",
+     "objects": "property",
+     "removed": "property",
+     "renamed": "property",
+     "scenario": "property"
+    }
+   },
+   "JournalEntry": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "actor": "property",
+     "agent_session": "property",
+     "at": "property",
+     "description": "property",
+     "object_refs": "property",
+     "revision_id": "property",
+     "seq": "property",
+     "session_id": "property",
+     "undone": "property"
+    }
+   },
+   "PatchChange": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "action": "property",
+     "block": "property",
+     "change": "property",
+     "column_name": "property",
+     "expected": "property",
+     "extent": "property",
+     "key": "property",
+     "object_id": "property",
+     "object_kind": "property",
+     "patch": "property",
+     "reason": "property",
+     "status": "property",
+     "table_name": "property",
+     "target": "property",
+     "target_id": "property",
+     "written": "property"
+    }
+   },
+   "PatchInfo": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "added": "property",
+     "agent": "property",
+     "author": "property",
+     "changes": "property",
+     "created": "property",
+     "crs": "property",
+     "from_model": "property",
+     "from_revision": "property",
+     "hash_version": "property",
+     "modified": "property",
+     "moved": "property",
+     "omitted": "property",
+     "patch_id": "property",
+     "removed": "property",
+     "renamed": "property",
+     "replaced": "property",
+     "schema": "property",
+     "source": "property",
+     "title": "property",
+     "to_model": "property",
+     "to_revision": "property",
+     "units": "property",
+     "verified": "property"
+    }
+   },
+   "PatchReport": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "already": "property",
+     "applied": "property",
+     "applied_in": "property",
+     "changes": "property",
+     "clean": "property",
+     "conflicts": "property",
+     "error": "property",
+     "model_errors": "property",
+     "model_warnings": "property",
+     "overwritten": "property",
+     "patch_id": "property",
+     "refused": "property",
+     "resolved": "property",
+     "revision_id": "property",
+     "skipped": "property",
+     "title": "property",
+     "warnings": "property",
+     "written": "property"
+    }
+   },
+   "Revision": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "agent_session": "property",
+     "app": "property",
+     "author": "property",
+     "created_at": "property",
+     "kind": "property",
+     "message": "property",
+     "milestones": "property",
+     "model_hash": "property",
+     "parents": "property",
+     "rebased_from": "property",
+     "revision_id": "property",
+     "runs": "property",
+     "scenarios": "property",
+     "snapshot_id": "property"
     }
    }
   },
@@ -3490,6 +3668,17 @@
  },
  "_solver": {
   "classes": {
+   "BackendInfo": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "device_mem_bytes": "property",
+     "device_name": "property",
+     "reason": "property",
+     "usable": "property"
+    }
+   },
    "Event": {
     "bases": [
      "NamedTuple"
@@ -3511,6 +3700,30 @@
      "append": "method",
      "clear": "method",
      "insert": "method"
+    }
+   },
+   "GpuDevice": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "compute": "property",
+     "index": "property",
+     "mem_bytes": "property",
+     "name": "property",
+     "pci_bus_id": "property",
+     "reason": "property",
+     "usable": "property"
+    }
+   },
+   "InputError": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "line": "property",
+     "message": "property",
+     "section": "property"
     }
    },
    "SimulationOptions": {
@@ -3576,6 +3789,7 @@
      "material_split": "property",
      "nodes": "property",
      "open": "method",
+     "open_error_locations": "property",
      "open_errors": "property",
      "open_metadata": "method",
      "open_results": "method",
@@ -3586,6 +3800,10 @@
      "options": "property",
      "passive_exchange": "property",
      "patterns": "property",
+     "plugin_get": "method",
+     "plugin_remove": "method",
+     "plugin_set": "method",
+     "plugins_count": "method",
      "pollutants": "property",
      "process_components": "property",
      "quality": "property",
@@ -3594,6 +3812,7 @@
      "remove_frozen_ground": "method",
      "report": "method",
      "report_start_datetime": "property",
+     "request_cancel": "method",
      "restart": "property",
      "routing_step": "property",
      "run": "method",
@@ -3604,6 +3823,7 @@
      "set_phase_callback": "method",
      "set_progress_callback": "method",
      "set_run_actor": "method",
+     "set_run_writers": "method",
      "set_step_begin_callback": "method",
      "set_step_end_callback": "method",
      "set_warning_callback": "method",
@@ -3683,6 +3903,10 @@
   "functions": [
    "abi_tag",
    "backend_info",
+   "gpu_active_device",
+   "gpu_device",
+   "gpu_devices",
+   "gpu_set_device",
    "run",
    "run_with_callback"
   ]

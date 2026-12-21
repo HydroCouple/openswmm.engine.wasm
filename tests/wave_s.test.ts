@@ -81,6 +81,10 @@ function makeMock(lastError = "") {
         calls.push(["switch", ref, onDirty]);
         return status;
       },
+      swmm_scn_switch_as: (_g: number, ref: string, onDirty: number, who: number) => {
+        calls.push(["switchAs", ref, onDirty, actorOf(who)]);
+        return status;
+      },
       swmm_scn_refs: (_g: number, out: number) => {
         h.i32(out, LIST);
         return status;
@@ -255,6 +259,21 @@ describe("History", () => {
     ]);
     expect(() => m.history.switch("A", "stash" as "park")).toThrow(RangeError);
     expect(m.calls.length).toBe(3);
+  });
+
+  it("names the author of parked changes only when given one or an actor", () => {
+    const m = makeMock();
+    m.history.switch("A", "park", null, {});
+    m.history.switch("A", "park", "Ada", { agentSession: "s1" });
+    m.history.switch("A", "refuse", null, { app: "t 1" });
+    expect(m.calls).toEqual([
+      ["switch", "A", 1],
+      ["switchAs", "A", 1, ["Ada", "s1", null]],
+      ["switchAs", "A", 0, [null, null, "t 1"]],
+    ]);
+    expect(() => m.history.switch("A", "stash" as "park", "Ada")).toThrow(RangeError);
+    expect(m.calls.length).toBe(3);
+    expect(m.heap.live.size).toBe(0);
   });
 
   it("reads rows as records, null for NULL text and an empty string for empty text", () => {

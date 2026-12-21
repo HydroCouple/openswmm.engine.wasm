@@ -72,6 +72,17 @@ export enum FlowUnits {
   MLD = 5,
 }
 
+export enum UnitsChangeMode {
+  KEEP_VALUES = 0,
+  CONVERT_VALUES = 1,
+}
+
+export enum UnitsChangeDetailKind {
+  SECTION = 0,
+  RULE = 1,
+  REVIEW = 2,
+}
+
 export enum RouteModel {
   STEADY = 0,
   KINWAVE = 1,

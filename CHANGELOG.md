@@ -13,10 +13,21 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-Every Python member of the 6d1a6f9e pin now has a TypeScript counterpart or a
-recorded exclusion; none is pending.
+The engine pin moves from 6d1a6f9e to 6983029e. Of its 2,764 Python members,
+2,734 have a TypeScript counterpart or a recorded exclusion; the other 30 are
+pending as wave P (below).
 
 ### Added
+
+- `History.switch(ref, onDirty, author, who)` parks uncommitted changes as a
+  revision by `author`, with `who.agentSession` and `who.app`, through
+  `swmm_scn_switch_as`; their journal entries keep their own authors. Without
+  an author or `who` it calls `swmm_scn_switch` as before.
+- Raw bindings for the C API the new pin adds (1639 → 1647 functions, 1351 →
+  1359 without the 2D headers): `swmm_scn_switch_as`, the scenario journal
+  `swmm_scn_journal`, `_count`, `_get` and `_free`, `swmm_gpkg_query_text`,
+  `swmm_engine_request_cancel` and `swmm_engine_set_run_writer`; and the enums
+  `UnitsChangeMode` and `UnitsChangeDetailKind`.
 
 - Scenario history and patches: `History` on a `GeoPackage` project (revisions,
   scenarios, milestones, the edit journal, patches, `.inp` and PROV-JSON
@@ -44,6 +55,14 @@ recorded exclusion; none is pending.
 - Releases also check the submodule pin, the Python surface and the host-compiled
   signatures, and run the real-module tests. A weekly workflow reports when the
   engine's API has moved past the pin.
+- 30 Python entries of the new pin have no TypeScript counterpart yet and are
+  listed as pending (wave P) in `tools/python_surface_map.json`:
+  `History.journal` and `JournalEntry`, `GeoPackage.query_text`,
+  `gpu_devices`, `gpu_device`, `gpu_set_device`, `gpu_active_device` and
+  `GpuDevice`, and `Solver.plugins_count`, `plugin_get`, `plugin_set`,
+  `plugin_remove`, `request_cancel` and `set_run_writers`. Their raw bindings
+  are generated, except the struct layouts of `SWMM_ScnJournalEntry`,
+  `SWMM_BackendInfo` and `SWMM_GpuDeviceInfo`.
 
 ## [6.0.0-alpha.4.dev.6]
 

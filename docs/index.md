@@ -4,7 +4,7 @@
 ([openswmm.engine](https://github.com/HydroCouple/openswmm.engine)), compiled to WebAssembly
 with [Emscripten](https://emscripten.org/). It has two layers:
 
-- a **raw layer**, generated from the engine's C headers: every exported C function (1,639 in
+- a **raw layer**, generated from the engine's C headers: every exported C function (1,647 in
   this build) with its JavaScript types;
 - **TypeScript classes** over that layer that follow the engine's Python API, member for member,
   with camelCase names: `Solver`, `Nodes`, `Links`, `Surface2D`, `Results` and the rest.
@@ -57,7 +57,7 @@ manual.
   `-DOPENSWMM_WASM_2D=OFF`.
 - GeoPackage models (SQLite compiled in) and HDF5: the 2D results file, `.h5` models and HDF5
   checkpoints.
-- The 101 enumerations of the Python bindings, generated from the pinned engine, and the same
+- The 103 enumerations of the Python bindings, generated from the pinned engine, and the same
   error classes.
 
 ## What it does not do

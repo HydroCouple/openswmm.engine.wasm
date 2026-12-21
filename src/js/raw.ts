@@ -664,6 +664,8 @@ export interface RawApi {
   /** `openswmm_engine.h` */
   swmm_engine_set_run_actor(engine: number, author: string | null, agent_session: string | null, app: string | null): number;
   /** `openswmm_engine.h` */
+  swmm_engine_set_run_writers(engine: number, output_writer: string | null, report_writer: string | null, path: string | null): number;
+  /** `openswmm_engine.h` */
   swmm_engine_advance_to(engine: number, target_seconds: number, actual_seconds: number): number;
   /** `openswmm_engine.h` */
   swmm_engine_get_elapsed_seconds(engine: number, seconds: number): number;
@@ -671,6 +673,8 @@ export interface RawApi {
   swmm_engine_step(engine: number, elapsed_time: number): number;
   /** `openswmm_engine.h` */
   swmm_engine_stride(engine: number, n_steps: number, elapsed_time: number): number;
+  /** `openswmm_engine.h` */
+  swmm_engine_request_cancel(engine: number): number;
   /** `openswmm_engine.h` */
   swmm_engine_end(engine: number): number;
   /** `openswmm_engine.h` */
@@ -949,6 +953,8 @@ export interface RawApi {
   swmm_gpkg_query_int(gpkg: number, sql: string | null): number;
   /** `openswmm_geopackage.h` */
   swmm_gpkg_query_double(gpkg: number, sql: string | null, result: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_query_text(gpkg: number, sql: string | null, buf: number, bufsz: number): number;
   /** `openswmm_gw2d.h` */
   swmm_gw2d_boundary_count(engine: number): number;
   /** `openswmm_gw2d.h` */
@@ -2498,6 +2504,8 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_switch(g: number, ref: string | null, on_dirty: number): number;
   /** `openswmm_scenario.h` */
+  swmm_scn_switch_as(g: number, ref: string | null, on_dirty: number, who: number): number;
+  /** `openswmm_scenario.h` */
   swmm_scn_revert(g: number, ref: string | null, message: string | null, who: number, revision_id: number, bufsz: number): number;
   /** `openswmm_scenario.h` */
   swmm_scn_create(g: number, name: string | null, from_ref: string | null, description: string | null): number;
@@ -2545,6 +2553,14 @@ export interface RawApi {
   swmm_scn_journal_redo(g: number, session: string | null): number;
   /** `openswmm_scenario.h` */
   swmm_scn_journal_draft(g: number, buf: number, bufsz: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal(g: number, revision_id: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_count(journal: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_get(journal: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_journal_free(journal: number): void;
   /** `openswmm_scenario.h` */
   swmm_scn_patch_create(g: number, from_ref: string | null, to_ref: string | null, filter: number, path: string | null): number;
   /** `openswmm_scenario.h` */
@@ -3680,10 +3696,12 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_engine_initialize", "number", ["number"]);
   bind("swmm_engine_start", "number", ["number", "number"]);
   bind("swmm_engine_set_run_actor", "number", ["number", "string", "string", "string"]);
+  bind("swmm_engine_set_run_writers", "number", ["number", "string", "string", "string"]);
   bind("swmm_engine_advance_to", "number", ["number", "number", "number"]);
   bind("swmm_engine_get_elapsed_seconds", "number", ["number", "number"]);
   bind("swmm_engine_step", "number", ["number", "number"]);
   bind("swmm_engine_stride", "number", ["number", "number", "number"]);
+  bind("swmm_engine_request_cancel", "number", ["number"]);
   bind("swmm_engine_end", "number", ["number"]);
   bind("swmm_engine_report", "number", ["number"]);
   bind("swmm_engine_close", "number", ["number"]);
@@ -3823,6 +3841,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_gpkg_read_observed_values", "number", ["number", "number", "number", "number", "number", "number"]);
   bind("swmm_gpkg_query_int", "number", ["number", "string"]);
   bind("swmm_gpkg_query_double", "number", ["number", "string", "number"]);
+  bind("swmm_gpkg_query_text", "number", ["number", "string", "number", "number"]);
   bind("swmm_gw2d_boundary_count", "number", ["number"]);
   bind("swmm_gw2d_boundary_get", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_gw2d_boundary_set", "number", ["number", "number", "string"]);
@@ -4597,6 +4616,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_status", "number", ["number", "number"]);
   bind("swmm_scn_commit", "number", ["number", "string", "number", "number", "number"]);
   bind("swmm_scn_switch", "number", ["number", "string", "number"]);
+  bind("swmm_scn_switch_as", "number", ["number", "string", "number", "number"]);
   bind("swmm_scn_revert", "number", ["number", "string", "string", "number", "number", "number"]);
   bind("swmm_scn_create", "number", ["number", "string", "string", "string"]);
   bind("swmm_scn_tag", "number", ["number", "string", "string", "string"]);
@@ -4621,6 +4641,10 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_journal_undo", "number", ["number", "string"]);
   bind("swmm_scn_journal_redo", "number", ["number", "string"]);
   bind("swmm_scn_journal_draft", "number", ["number", "number", "number"]);
+  bind("swmm_scn_journal", "number", ["number", "string", "number"]);
+  bind("swmm_scn_journal_count", "number", ["number"]);
+  bind("swmm_scn_journal_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_journal_free", null, ["number"]);
   bind("swmm_scn_patch_create", "number", ["number", "string", "string", "number", "string"]);
   bind("swmm_scn_patch_text", "number", ["number", "string", "string", "number", "number", "number"]);
   bind("swmm_scn_patch_inspect", "number", ["string", "number"]);
@@ -8334,4 +8358,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1639;
+export const RAW_FUNCTION_COUNT = 1647;

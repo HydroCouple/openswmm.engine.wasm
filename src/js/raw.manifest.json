@@ -6229,6 +6229,28 @@
     ]
    ]
   },
+  "swmm_engine_set_run_writers": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const char*",
+     "output_writer"
+    ],
+    [
+     "const char*",
+     "report_writer"
+    ],
+    [
+     "const char*",
+     "path"
+    ]
+   ]
+  },
   "swmm_engine_advance_to": {
    "header": "openswmm_engine.h",
    "ret": "int",
@@ -6290,6 +6312,16 @@
     [
      "double*",
      "elapsed_time"
+    ]
+   ]
+  },
+  "swmm_engine_request_cancel": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
     ]
    ]
   },
@@ -8715,6 +8747,28 @@
     [
      "double*",
      "result"
+    ]
+   ]
+  },
+  "swmm_gpkg_query_text": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "sql"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "bufsz"
     ]
    ]
   },
@@ -24063,6 +24117,28 @@
     ]
    ]
   },
+  "swmm_scn_switch_as": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "int",
+     "on_dirty"
+    ],
+    [
+     "const SWMM_ScnActor*",
+     "who"
+    ]
+   ]
+  },
   "swmm_scn_revert": {
    "header": "openswmm_scenario.h",
    "ret": "int",
@@ -24468,6 +24544,62 @@
     [
      "int",
      "bufsz"
+    ]
+   ]
+  },
+  "swmm_scn_journal": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "revision_id"
+    ],
+    [
+     "SWMM_ScnJournal*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_journal_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnJournal",
+     "journal"
+    ]
+   ]
+  },
+  "swmm_scn_journal_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnJournal",
+     "journal"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnJournalEntry*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_journal_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnJournal",
+     "journal"
     ]
    ]
   },

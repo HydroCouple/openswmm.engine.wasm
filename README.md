@@ -666,7 +666,7 @@ with its `reason`.
 
 ### Enumerations
 
-All 101 enum classes are generated from the pinned engine’s
+All 103 enum classes are generated from the pinned engine’s
 `openswmm.engine._enums.py`, without importing native Python modules. Enum
 constants for disabled features do not imply that those features are available.
 
@@ -836,8 +836,8 @@ See also: [CLA.md](CLA.md) · [CCLA.md](CCLA.md)
 ## Compatibility and gaps
 
 The engine submodule is the reproducible source of truth for generation and
-compilation. Generation against the pinned engine yields **1,639 C functions**
-(1,351 without the 2D headers), **101 enum classes** and the fourteen callback
+compilation. Generation against the pinned engine yields **1,647 C functions**
+(1,359 without the 2D headers), **103 enum classes** and the fourteen callback
 typedefs (`openswmm_callbacks.h` and those next to the API that takes them)
 with their `addFunction()` signatures; no header is excluded.
 The sibling engine working tree can contain newer uncommitted APIs; those are
@@ -909,8 +909,10 @@ to `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts`
 requires a TypeScript counterpart (camelCase) for every entry of each module that
 `tools/python_surface_map.json` neither excludes (with a reason) nor lists as
 pending. Each run writes per-module coverage, pending modules included, to
-`tests/_work/python_parity_report.json`. All 2,616 Python members have a
-TypeScript counterpart or a recorded exclusion, and none is pending.
+`tests/_work/python_parity_report.json`. Of the 2,764 Python members, 2,734
+have a TypeScript counterpart or a recorded exclusion and 30 are pending
+(wave P: the scenario journal, `GeoPackage.query_text`, GPU devices, plugins,
+`Solver.request_cancel` and `Solver.set_run_writers`).
 
 ### Groundwater clock and source authoring
 

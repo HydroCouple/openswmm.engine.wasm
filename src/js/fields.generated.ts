@@ -83,7 +83,7 @@ export const FIELDS: Readonly<Record<string, FieldSpec>> = {
   "heat.shortwave_mode": { get: "swmm_heat_get_shortwave_mode", kind: "int", type: "HeatShortwaveMode", set: "swmm_heat_set_shortwave_mode", doc: "Where incoming shortwave comes from — a HeatShortwaveMode." },
   "heat.shortwave_timeseries": { get: "swmm_heat_get_shortwave_timeseries", kind: "str", type: "str", doc: "Bound timeseries name, or an empty string when none is bound." },
   "heat.solar_sited": { get: "swmm_heat_get_solar_sited", kind: "int", type: "bool", doc: "Have latitude **and** longitude both been explicitly set? Read-only." },
-  "is_between_events": { get: "swmm_is_between_events", kind: "int", type: "bool", doc: "True when the current routing time falls outside any [EVENTS] window (i.e. routing is being skipped)." },
+  "is_between_events": { get: "swmm_is_between_events", kind: "int", type: "bool", doc: "True when the model has at least one [EVENTS] window." },
   "landuse.id": { get: "swmm_landuse_id", kind: "cstr", type: "str", element: "landuse", doc: "Borrow a land-use identifier from the model name index." },
   "landuse.sweep_interval": { get: "swmm_landuse_get_sweep_interval", kind: "num", type: "float", set: "swmm_landuse_set_sweep_interval", element: "landuse", units: "d", doc: "Interval between street-sweeping events (days)." },
   "landuse.sweep_removal": { get: "swmm_landuse_get_sweep_removal", kind: "num", type: "float", set: "swmm_landuse_set_sweep_removal", element: "landuse", units: "fraction", doc: "Sweeper removal fraction (0..1)." },
