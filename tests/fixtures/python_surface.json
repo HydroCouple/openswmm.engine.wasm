@@ -1555,6 +1555,22 @@
  },
  "_geopackage": {
   "classes": {
+   "ControlAction": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "after": "property",
+     "before": "property",
+     "date": "property",
+     "elapsed_seconds": "property",
+     "kind": "property",
+     "link_id": "property",
+     "rule_name": "property",
+     "seq": "property",
+     "source": "property"
+    }
+   },
    "GeoPackage": {
     "bases": [],
     "members": {
@@ -1563,6 +1579,7 @@
      "begin": "method",
      "close": "method",
      "commit": "method",
+     "control_actions": "method",
      "create_observed_series": "method",
      "last_error": "property",
      "object_counts": "method",
@@ -1576,6 +1593,7 @@
      "read_summary": "method",
      "result_ts_count": "method",
      "rollback": "method",
+     "run_events": "method",
      "simulation_count": "method",
      "simulation_ids": "method",
      "topology_edge_count": "method",
@@ -1602,14 +1620,18 @@
      "journal_redo": "method",
      "journal_undo": "method",
      "log": "method",
+     "merge": "method",
      "patch_create": "method",
      "patch_text": "method",
      "refs": "method",
+     "resolve": "method",
      "revert": "method",
      "run_revision": "method",
      "status": "method",
      "switch": "method",
-     "tag": "method"
+     "tag": "method",
+     "update_from": "method",
+     "update_undo": "method"
     }
    },
    "HistoryChange": {
@@ -1683,6 +1705,44 @@
      "seq": "property",
      "session_id": "property",
      "undone": "property"
+    }
+   },
+   "MergeConflict": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "ancestor": "property",
+     "can_take": "property",
+     "can_value": "property",
+     "choice": "property",
+     "column_name": "property",
+     "key": "property",
+     "object_id": "property",
+     "object_kind": "property",
+     "ours": "property",
+     "reason": "property",
+     "seq": "property",
+     "table_name": "property",
+     "theirs": "property",
+     "value": "property"
+    }
+   },
+   "MergeResult": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "actor": "property",
+     "ancestor": "property",
+     "conflicts": "property",
+     "open": "property",
+     "ours": "property",
+     "refused": "property",
+     "report": "property",
+     "started_at": "property",
+     "theirs": "property",
+     "written": "property"
     }
    },
    "PatchChange": {
@@ -1782,6 +1842,64 @@
      "runs": "property",
      "scenarios": "property",
      "snapshot_id": "property"
+    }
+   },
+   "RunEvent": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "call": "property",
+     "date": "property",
+     "elapsed_seconds": "property",
+     "rule_name": "property",
+     "rule_text_after": "property",
+     "rule_text_before": "property",
+     "seq": "property"
+    }
+   },
+   "UpdateChange": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "ancestor": "property",
+     "can_keep": "property",
+     "can_take": "property",
+     "can_value": "property",
+     "choice": "property",
+     "column_name": "property",
+     "key": "property",
+     "object_id": "property",
+     "object_kind": "property",
+     "reason": "property",
+     "scenario": "property",
+     "source": "property",
+     "status": "property",
+     "table_name": "property",
+     "value": "property"
+    }
+   },
+   "UpdateResult": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "batch": "property",
+     "scenarios": "property"
+    }
+   },
+   "UpdateScenario": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "built_on": "property",
+     "changes": "property",
+     "name": "property",
+     "outcome": "property",
+     "reason": "property",
+     "revision_id": "property"
     }
    }
   },
@@ -4070,6 +4188,7 @@
      "set_phase_callback": "method",
      "set_progress_callback": "method",
      "set_run_actor": "method",
+     "set_run_controller": "method",
      "set_run_writers": "method",
      "set_step_begin_callback": "method",
      "set_step_end_callback": "method",

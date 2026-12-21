@@ -445,6 +445,187 @@ describe.skipIf(!built)(title("real module: wave S (history and patches)"), () =
     }
   });
 
+  it("combines a scenario into the working copy and answers a conflict", async () => {
+    const p = await project();
+    // The solver keeps one model across switches, so an edit sets both options.
+    const set = (step: string, ponding: "YES" | "NO") =>
+      p.edit((s) => {
+        s.options.set("VARIABLE_STEP", step);
+        s.options.set("ALLOW_PONDING", ponding);
+      });
+    try {
+      const first = p.history.commit("Imported", ADA);
+      p.history.create("Alt A");
+      p.history.switch("Alt A");
+      set("0.5", "NO");
+      const alt = p.history.commit("Smaller step", ADA);
+      p.history.switch("Baseline");
+      set("0.75", "YES");
+      const ours = p.history.commit("Allowed ponding", ADA);
+
+      expect(p.history.merge("Baseline")).toBeNull();
+      const merge = p.history.merge("Alt A");
+      expect(merge).toMatchObject({
+        ours,
+        theirs: alt,
+        ancestor: first,
+        open: 0,
+        written: true,
+        refused: null,
+        conflicts: [],
+      });
+      expect(p.history.status().dirty).toBe(true);
+      const combined = p.history.commit(null, ADA);
+      expect(p.history.log()[0]).toMatchObject({
+        revisionId: combined,
+        kind: "merge",
+        parents: [ours, alt],
+        message: "Combine Alt A into Baseline",
+      });
+      expect(
+        p.history
+          .compare(first, combined)
+          .map((c) => c.objectId)
+          .sort(),
+      ).toEqual(["ALLOW_PONDING", "VARIABLE_STEP"]);
+      expect(p.caught(() => p.history.merge()).reason).toBe("not_found");
+
+      // Both sides change the same option: a conflict waits for its answer.
+      p.history.switch("Alt A");
+      set("0.25", "NO");
+      const altAgain = p.history.commit("Smaller still", ADA);
+      p.history.switch("Baseline");
+      set("0.625", "YES");
+      const oursAgain = p.history.commit("Larger step", ADA);
+      const refused = p.history.merge("Alt A");
+      expect(refused).toMatchObject({ open: 1, written: false, refused: "conflict" });
+      const [conflict] = refused?.conflicts ?? [];
+      expect(conflict).toMatchObject({
+        objectKind: "option",
+        objectId: "VARIABLE_STEP",
+        tableName: "options",
+        columnName: "value",
+        ancestor: "0.5",
+        ours: "0.625",
+        theirs: "0.25",
+        choice: null,
+        canTake: true,
+        canValue: true,
+      });
+      expect(p.history.merge()?.conflicts).toEqual(refused?.conflicts);
+      expect(p.caught(() => p.history.commit("Too soon", ADA)).reason).toBe("conflict");
+      expect(p.caught(() => p.history.merge("Baseline")).reason).toBe("invalid");
+      expect(p.caught(() => p.history.resolve(conflict.seq + 100, "ours")).reason).toBe("invalid");
+      const answered = p.history.resolve(conflict.seq, ["value", "0.55"]);
+      expect(answered).toMatchObject({ open: 0, written: true, refused: null });
+      expect(answered.conflicts[0]).toMatchObject({ choice: "value", value: "0.55" });
+      const met = p.history.commit("Met halfway", ADA);
+      expect(p.history.log()[0].parents).toEqual([oursAgain, altAgain]);
+      const step = p.history.compare(oursAgain, met).find((c) => c.objectId === "VARIABLE_STEP");
+      expect(step?.newValue).toBe("0.55");
+      p.gpkg.close();
+      p.keep("merged.gpkg", "/project.gpkg");
+    } finally {
+      p.close();
+    }
+  });
+
+  it("updates a scenario from Baseline, undoes it, and answers a conflict", async () => {
+    const p = await project();
+    const set = (step: string, ponding: "YES" | "NO") =>
+      p.edit((s) => {
+        s.options.set("VARIABLE_STEP", step);
+        s.options.set("ALLOW_PONDING", ponding);
+      });
+    try {
+      const first = p.history.commit("Imported", ADA);
+      p.history.create("Alt A");
+      p.history.switch("Alt A");
+      set("0.5", "NO");
+      const alt = p.history.commit("Smaller step", ADA);
+      p.history.switch("Baseline");
+      set("0.75", "YES");
+      const fix = p.history.commit("Allowed ponding", ADA);
+      const head = () => p.history.log("Alt A")[0].revisionId;
+
+      const dry = p.history.updateFrom("Baseline", null, { dryRun: true });
+      expect(dry.batch).toBeNull();
+      expect(dry.scenarios.map((u) => [u.name, u.builtOn, u.outcome, u.revisionId])).toEqual([
+        ["Alt A", first, "clean", null],
+      ]);
+      expect(head()).toBe(alt);
+
+      const result = p.history.updateFrom("Baseline", "Alt A", { author: ADA, app: "wave_s" });
+      expect(result.batch).toBe("update:1");
+      const [altNow] = result.scenarios;
+      expect(altNow).toMatchObject({ name: "Alt A", outcome: "clean", reason: null });
+      expect(head()).toBe(altNow.revisionId);
+      expect(altNow.changes[0]).toMatchObject({
+        objectId: "VARIABLE_STEP",
+        status: "clean",
+        ancestor: "0.75",
+        source: "0.75",
+        scenario: "0.5",
+        choice: null,
+      });
+      expect(p.history.log("Alt A")[0]).toMatchObject({
+        kind: "rebase",
+        parents: [fix],
+        author: ADA,
+        message: "Rebase Alt A onto Baseline",
+      });
+      expect(p.history.compare(fix, altNow.revisionId ?? "").map((c) => c.objectId)).toEqual([
+        "VARIABLE_STEP",
+      ]);
+      expect(p.history.updateFrom().scenarios[0].outcome).toBe("up_to_date");
+
+      p.history.updateUndo();
+      expect(head()).toBe(alt);
+      expect(p.caught(() => p.history.updateUndo()).reason).toBe("not_found");
+      expect(p.caught(() => p.history.updateUndo("update:1")).reason).toBe("invalid");
+
+      // Baseline changes the option Alt A changed: the update reports the conflict, then takes the answer.
+      set("0.625", "YES");
+      p.history.commit("Larger step", ADA);
+      const conflict = p.history.updateFrom("Baseline", null, { method: "merge" });
+      expect(conflict.batch).toBeNull();
+      expect(conflict.scenarios[0]).toMatchObject({ outcome: "conflict", revisionId: null });
+      expect(conflict.scenarios[0].reason).toContain("no answer");
+      expect(head()).toBe(alt);
+      const k = conflict.scenarios[0].changes.findIndex((c) => c.status === "conflict");
+      expect(conflict.scenarios[0].changes[k]).toMatchObject({
+        objectId: "VARIABLE_STEP",
+        ancestor: "0.75",
+        source: "0.625",
+        scenario: "0.5",
+        choice: null,
+        canKeep: true,
+        canTake: true,
+        canValue: true,
+      });
+      const late = { scenario: "Alt A", change: k + 100, choice: "source" as const };
+      expect(
+        p.caught(() =>
+          p.history.updateFrom("Baseline", null, { method: "merge", resolutions: [late] }),
+        ).reason,
+      ).toBe("invalid");
+      expect(p.caught(() => p.history.updateFrom("Nowhere")).reason).toBe("not_found");
+      const answered = p.history.updateFrom("Baseline", null, {
+        method: "merge",
+        author: ADA,
+        resolutions: [{ scenario: "Alt A", change: k, choice: ["value", "0.55"] }],
+      });
+      expect(answered.batch).toBe("update:2");
+      expect(answered.scenarios[0]).toMatchObject({ outcome: "clean" });
+      expect(answered.scenarios[0].changes[k]).toMatchObject({ choice: "value", value: "0.55" });
+      expect(p.history.log("Alt A")[0].kind).toBe("merge");
+      p.gpkg.close();
+      p.keep("updated.gpkg", "/project.gpkg");
+    } finally {
+      p.close();
+    }
+  });
+
   it.skipIf(!existsSync(PRE_PROVENANCE))("adopts the runs of an older file", async () => {
     const { mod, pkg } = await load();
     const FS = (mod as unknown as { FS: { writeFile(p: string, d: Uint8Array): void } }).FS;

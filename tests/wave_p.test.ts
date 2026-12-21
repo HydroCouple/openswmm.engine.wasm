@@ -64,6 +64,48 @@ function makeMock() {
         return 0;
       },
       swmm_scn_journal_free: (l: number) => freed.push(l),
+      swmm_gpkg_control_actions: (_g: number, run: string, out: number) => {
+        calls.push(["controlActions", run]);
+        if (run === "nowhere") return -1;
+        h.i32(out, LIST);
+        return 0;
+      },
+      swmm_gpkg_control_action_count: () => 2,
+      swmm_gpkg_control_action_get: (_l: number, i: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_GpkgControlAction", f);
+        // A 64-bit seq: low word, then high word.
+        h.i32(at("seq"), i + 1);
+        h.i32(at("seq") + 4, i);
+        h.f64(at("elapsed_seconds"), 30 * (i + 1));
+        h.f64(at("date"), 46023.5);
+        h.i32(at("link_id"), h.text(i ? "OR1" : "P1"));
+        h.i32(at("source"), h.text(i ? "rule" : "api"));
+        h.i32(at("rule_name"), i ? h.text("LATE") : 0);
+        h.i32(at("kind"), h.text(i ? "numeric" : "target_setting"));
+        h.f64(at("before"), i);
+        h.f64(at("after"), 1 - i);
+        return 0;
+      },
+      swmm_gpkg_control_actions_free: (l: number) => freed.push(l),
+      swmm_gpkg_run_events: (_g: number, run: string, out: number) => {
+        calls.push(["runEvents", run]);
+        h.i32(out, LIST);
+        return 0;
+      },
+      swmm_gpkg_run_event_count: () => 1,
+      swmm_gpkg_run_event_get: (_l: number, _i: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_GpkgRunEvent", f);
+        h.i32(at("seq"), 1);
+        h.i32(at("seq") + 4, 0);
+        h.f64(at("elapsed_seconds"), 80);
+        h.f64(at("date"), 46023.5);
+        h.i32(at("call"), h.text("swmm_control_add_rule"));
+        h.i32(at("rule_name"), h.text("LATE"));
+        h.i32(at("rule_text_before"), 0);
+        h.i32(at("rule_text_after"), h.text("RULE LATE\nIF ..."));
+        return 0;
+      },
+      swmm_gpkg_run_events_free: (l: number) => freed.push(l),
       swmm_gpu_set_device: (index: number) => {
         if (index < -1) return ErrorCode.BADPARAM;
         state.device = index;
@@ -160,6 +202,56 @@ describe("History.journal", () => {
     expect(m.calls).toEqual([
       ["journal", null],
       ["journal", "r1"],
+    ]);
+    expect(m.freed).toEqual([LIST, LIST]);
+    expect(m.heap.live.size).toBe(0);
+  });
+});
+
+describe("GeoPackage.controlActions and runEvents", () => {
+  it("reads each row, a 64-bit seq included, and frees the lists", () => {
+    const m = makeMock();
+    using gpkg = new GeoPackage(m.heap.mod, "/p.gpkg");
+    expect(gpkg.controlActions("run-1")).toEqual([
+      {
+        seq: 1,
+        elapsedSeconds: 30,
+        date: 46023.5,
+        linkId: "P1",
+        source: "api",
+        ruleName: null,
+        kind: "target_setting",
+        before: 0,
+        after: 1,
+      },
+      {
+        seq: 2 ** 32 + 2,
+        elapsedSeconds: 60,
+        date: 46023.5,
+        linkId: "OR1",
+        source: "rule",
+        ruleName: "LATE",
+        kind: "numeric",
+        before: 1,
+        after: 0,
+      },
+    ]);
+    expect(gpkg.runEvents("run-1")).toEqual([
+      {
+        seq: 1,
+        elapsedSeconds: 80,
+        date: 46023.5,
+        call: "swmm_control_add_rule",
+        ruleName: "LATE",
+        ruleTextBefore: null,
+        ruleTextAfter: "RULE LATE\nIF ...",
+      },
+    ]);
+    expect(() => gpkg.controlActions("nowhere")).toThrow(GeoPackageError);
+    expect(m.calls).toEqual([
+      ["controlActions", "run-1"],
+      ["runEvents", "run-1"],
+      ["controlActions", "nowhere"],
     ]);
     expect(m.freed).toEqual([LIST, LIST]);
     expect(m.heap.live.size).toBe(0);

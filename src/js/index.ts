@@ -133,12 +133,16 @@ export {
 } from "./GeoPackage.js";
 export type {
   ApplyPatchOptions,
+  ControlAction,
   Extent,
   HistoryActor,
   HistoryChange,
   HistoryRef,
   HistoryStatus,
   JournalEntry,
+  MergeChoice,
+  MergeConflict,
+  MergeResult,
   OnDirty,
   PatchChange,
   PatchFilter,
@@ -148,6 +152,14 @@ export type {
   PatchReport,
   PatchResolution,
   Revision,
+  RunEvent,
+  UpdateAnswer,
+  UpdateChange,
+  UpdateMethod,
+  UpdateOptions,
+  UpdateResolution,
+  UpdateResult,
+  UpdateScenario,
 } from "./GeoPackage.js";
 export type { XYArray } from "./Spatial.js";
 export type { AxisKey, NDArray, NumericData, Slice } from "./ndarray.js";

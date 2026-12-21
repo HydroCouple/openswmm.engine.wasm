@@ -13,11 +13,26 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to 6983029e. Every one of its 2,764 Python
+The engine pin moves from 6d1a6f9e to ee56467a. Every one of its 3,002 Python
 members has a TypeScript counterpart or a recorded exclusion; none is pending.
 
 ### Added
 
+- Merges and updates of scenario history, mirroring Python's `_geopackage`:
+  `history.merge(theirs)` combines a revision into the working copy and
+  `history.resolve(seq, choice)` answers one conflict (`MergeResult`,
+  `MergeConflict`, `MergeChoice`); `history.updateFrom(source, targets, options)`
+  carries a source's revisions into the scenarios built on it by rebase or
+  merge, with a dry run and answers to conflicts, and `history.updateUndo(batch)`
+  takes an update back (`UpdateResult`, `UpdateScenario`, `UpdateChange`,
+  `UpdateOptions`, `UpdateAnswer`). `gpkg.controlActions(run)` and
+  `gpkg.runEvents(run)` read what a run's rules and API calls set and the rule
+  changes made while it ran (`ControlAction`, `RunEvent`);
+  `solver.setRunController(name, version?, digest?, uri?)` names what drives a
+  run, stored with its GeoPackage results. Struct fields of type `long long`
+  and `int64_t` are read and written (exact to 2^53). Tests:
+  `tests/wave_s.test.ts` and `tests/wave_p.test.ts` on the heap mock,
+  `tests/wasm/wave_s.test.ts` and `tests/wasm/wave_p.test.ts` on the real module.
 - `ParticleTracker` and `ParticleTrace` (`src/js/ParticleTracking.ts`): particle
   tracking on a saved 2D results file through the engine's
   `openswmm_particle_tracking.h` (settings, release schedule, point / segment /

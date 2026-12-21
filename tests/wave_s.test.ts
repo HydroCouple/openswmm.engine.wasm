@@ -21,6 +21,8 @@ import { heapMock, offsetOf } from "./heap_mock.js";
 const GPKG = 11;
 const LIST = 21;
 const REPORT = 31;
+const MERGE = 41;
+const UPDATE = 51;
 
 function makeMock(lastError = "") {
   const calls: unknown[][] = [];
@@ -172,6 +174,109 @@ function makeMock(lastError = "") {
       },
       swmm_scn_apply_message: (_r: number, which: number, i: number) => `${which}:${i}`,
       swmm_scn_apply_free: (r: number) => freed.push(r),
+      swmm_scn_merge: (_g: number, theirs: string | null, out: number) => {
+        calls.push(["merge", theirs]);
+        h.i32(out, MERGE);
+        return status;
+      },
+      swmm_scn_merge_summary: (_m: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_ScnMergeSummary", f);
+        h.i32(at("ours"), h.text("o1"));
+        h.i32(at("theirs"), h.text("t1"));
+        h.i32(at("ancestor"), h.text("a1"));
+        h.i32(at("started_at"), h.text("2026-12-21T10:00:00Z"));
+        h.i32(at("actor"), h.text("Ada"));
+        h.i32(at("conflicts"), 1);
+        h.i32(at("open"), status ? 1 : 0);
+        h.i32(at("written"), status ? 0 : 1);
+        return 0;
+      },
+      swmm_scn_merge_conflict_count: () => 1,
+      swmm_scn_merge_conflict_get: (_m: number, _i: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_ScnMergeConflict", f);
+        h.i32(at("seq"), 3);
+        h.i32(at("object_kind"), h.text("option"));
+        h.i32(at("object_id"), h.text("VARIABLE_STEP"));
+        h.i32(at("table_name"), h.text("options"));
+        h.i32(at("column_name"), h.text("value"));
+        h.i32(at("ancestor"), h.text("0.75"));
+        h.i32(at("ours"), h.text("0.6"));
+        h.i32(at("theirs"), h.text("0.5"));
+        h.i32(at("choice"), status ? -1 : 2);
+        h.i32(at("value"), status ? 0 : h.text("0.55"));
+        h.i32(at("can_take"), 1);
+        h.i32(at("can_value"), status ? 1 : 0);
+        return 0;
+      },
+      swmm_scn_merge_report: () => REPORT,
+      swmm_scn_merge_free: (m: number) => freed.push(m),
+      swmm_scn_resolve: (_g: number, conflict: number, choice: number, value: string | null) => {
+        calls.push(["resolve", conflict, choice, value]);
+        return status;
+      },
+      swmm_scn_update_from: (
+        _g: number,
+        source: string,
+        targets: number,
+        n: number,
+        opt: number,
+        out: number,
+      ) => {
+        const at = (f: string) => opt + offsetOf("SWMM_ScnUpdateOptions", f);
+        const revisions = h.getI32(at("revisions"));
+        const answers = h.getI32(at("resolutions"));
+        calls.push([
+          "updateFrom",
+          source,
+          Array.from({ length: n }, (_, i) => h.textAt(targets + 4 * i)),
+          {
+            method: h.getI32(at("method")),
+            revisions: Array.from({ length: h.getI32(at("revision_count")) }, (_, i) =>
+              h.textAt(revisions + 4 * i),
+            ),
+            includeChildren: h.getI32(at("include_children")),
+            dryRun: h.getI32(at("dry_run")),
+            actor: actorOf(h.getI32(at("actor"))),
+            message: h.textAt(at("batch_message")),
+            resolutions: Array.from({ length: h.getI32(at("resolution_count")) }, (_, i) => [
+              h.textAt(answers + 16 * i),
+              h.getI32(answers + 16 * i + 4),
+              h.getI32(answers + 16 * i + 8),
+              h.textAt(answers + 16 * i + 12),
+            ]),
+          },
+        ]);
+        h.i32(out, status === -7 ? 0 : UPDATE);
+        return status;
+      },
+      swmm_scn_update_count: () => 1,
+      swmm_scn_update_get: (_r: number, _i: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_ScnUpdateScenario", f);
+        h.i32(at("name"), h.text("Alt"));
+        h.i32(at("built_on"), h.text("b1"));
+        h.i32(at("outcome"), status ? 2 : 1);
+        h.i32(at("revision_id"), status ? 0 : h.text("n1"));
+        h.i32(at("reason"), status ? h.text("1 conflict has no answer") : 0);
+        return 0;
+      },
+      swmm_scn_update_change_count: () => 2,
+      swmm_scn_update_change_get: (_r: number, _i: number, k: number, p: number) => {
+        const at = (f: string) => p + offsetOf("SWMM_ScnUpdateChange", f);
+        h.i32(at("object_kind"), h.text("option"));
+        h.i32(at("object_id"), h.text(k ? "VARIABLE_STEP" : "ALLOW_PONDING"));
+        h.i32(at("status"), h.text(k && status ? "conflict" : "clean"));
+        h.i32(at("choice"), k ? 1 : -1);
+        h.i32(at("can_keep"), 1);
+        h.i32(at("can_take"), k);
+        h.i32(at("can_value"), 0);
+        return 0;
+      },
+      swmm_scn_update_batch: () => (status ? "" : "update:1"),
+      swmm_scn_update_free: (r: number) => freed.push(r),
+      swmm_scn_update_undo: (_g: number, batch: string | null) => {
+        calls.push(["updateUndo", batch]);
+        return status;
+      },
     };
   });
   const gpkg = new GeoPackage(heap.mod, "/p.gpkg");
@@ -386,6 +491,164 @@ describe("History", () => {
     m.fail(-7);
     expect(caught(() => m.history.applyPatch("/a.patch")).reason).toBe("invalid");
     expect(m.freed).toEqual([REPORT, REPORT]);
+    expect(m.heap.live.size).toBe(0);
+  });
+
+  it("reads a merge, null for nothing to combine, and answers a conflict", () => {
+    const m = makeMock();
+    const merge = m.history.merge("Alt");
+    expect(merge).toMatchObject({
+      ours: "o1",
+      theirs: "t1",
+      ancestor: "a1",
+      startedAt: "2026-12-21T10:00:00Z",
+      actor: "Ada",
+      open: 0,
+      written: true,
+      refused: null,
+    });
+    expect(merge?.conflicts).toEqual([
+      {
+        seq: 3,
+        objectKind: "option",
+        objectId: "VARIABLE_STEP",
+        tableName: "options",
+        columnName: "value",
+        key: null,
+        ancestor: "0.75",
+        ours: "0.6",
+        theirs: "0.5",
+        reason: null,
+        choice: "value",
+        value: "0.55",
+        canTake: true,
+        canValue: false,
+      },
+    ]);
+    expect(merge?.report).toMatchObject({ conflicts: 1, refused: null, warnings: ["0:0", "0:1"] });
+    m.fail(1);
+    expect(m.history.merge()).toBeNull();
+    m.fail(-9);
+    const refused = m.history.resolve(3, ["value", "0.55"]);
+    expect(refused).toMatchObject({ open: 1, written: false, refused: "conflict" });
+    expect(refused.conflicts[0]).toMatchObject({ choice: null, value: null, canValue: true });
+    m.history.resolve(3, "theirs");
+    expect(() => m.history.resolve(3, "both" as "ours")).toThrow(RangeError);
+    m.fail(-7);
+    expect(caught(() => m.history.merge("Alt")).reason).toBe("invalid");
+    expect(caught(() => m.history.resolve(3, "ours")).reason).toBe("invalid");
+    expect(m.calls).toEqual([
+      ["merge", "Alt"],
+      ["merge", null],
+      ["resolve", 3, 2, "0.55"],
+      ["merge", null],
+      ["resolve", 3, 1, null],
+      ["merge", null],
+      ["merge", "Alt"],
+      ["resolve", 3, 0, null],
+    ]);
+    // The report belongs to the merge handle and goes with it.
+    expect(m.freed).toEqual([MERGE, MERGE, MERGE, MERGE, MERGE]);
+    expect(m.heap.live.size).toBe(0);
+  });
+
+  it("passes the update's targets, options and answers, and reads its report", () => {
+    const m = makeMock();
+    const result = m.history.updateFrom("Baseline", ["Alt", "Alt B"], {
+      method: "merge",
+      revisions: ["r1", "r2"],
+      includeChildren: true,
+      dryRun: true,
+      message: "Carry the fix",
+      author: "Ben",
+      app: "t 1",
+      resolutions: [
+        { scenario: "Alt", change: 1, choice: "source" },
+        { scenario: "Alt B", change: 0, choice: ["value", "0.55"] },
+      ],
+    });
+    expect(result).toEqual({
+      batch: "update:1",
+      scenarios: [
+        {
+          name: "Alt",
+          builtOn: "b1",
+          outcome: "clean",
+          revisionId: "n1",
+          reason: null,
+          changes: [
+            expect.objectContaining({ objectId: "ALLOW_PONDING", choice: null, canTake: false }),
+            expect.objectContaining({
+              objectKind: "option",
+              objectId: "VARIABLE_STEP",
+              status: "clean",
+              choice: "source",
+              canKeep: true,
+              canTake: true,
+              canValue: false,
+            }),
+          ],
+        },
+      ],
+    });
+    m.history.updateFrom();
+    m.fail(-9);
+    const conflict = m.history.updateFrom("Baseline", "Alt");
+    expect(conflict.batch).toBeNull();
+    expect(conflict.scenarios[0]).toMatchObject({
+      outcome: "conflict",
+      revisionId: null,
+      reason: "1 conflict has no answer",
+    });
+    expect(conflict.scenarios[0].changes[1].status).toBe("conflict");
+    m.fail(0);
+    m.history.updateUndo();
+    m.history.updateUndo("update:1");
+    expect(m.calls).toEqual([
+      [
+        "updateFrom",
+        "Baseline",
+        ["Alt", "Alt B"],
+        {
+          method: 1,
+          revisions: ["r1", "r2"],
+          includeChildren: 1,
+          dryRun: 1,
+          actor: ["Ben", null, "t 1"],
+          message: "Carry the fix",
+          resolutions: [
+            ["Alt", 1, 1, null],
+            ["Alt B", 0, 2, "0.55"],
+          ],
+        },
+      ],
+      [
+        "updateFrom",
+        "Baseline",
+        [],
+        {
+          method: 0,
+          revisions: [],
+          includeChildren: 0,
+          dryRun: 0,
+          actor: null,
+          message: null,
+          resolutions: [],
+        },
+      ],
+      ["updateFrom", "Baseline", ["Alt"], expect.objectContaining({ method: 0 })],
+      ["updateUndo", null],
+      ["updateUndo", "update:1"],
+    ]);
+    expect(() => m.history.updateFrom("Baseline", null, { method: "squash" as "merge" })).toThrow(
+      RangeError,
+    );
+    const bad = { resolutions: [{ scenario: "Alt", change: 0, choice: "both" }] };
+    expect(() => m.history.updateFrom("Baseline", null, bad as object)).toThrow(/change 0 of Alt/);
+    m.fail(-7);
+    expect(caught(() => m.history.updateFrom("Nowhere")).reason).toBe("invalid");
+    expect(caught(() => m.history.updateUndo()).reason).toBe("invalid");
+    expect(m.freed).toEqual([UPDATE, UPDATE, UPDATE]);
     expect(m.heap.live.size).toBe(0);
   });
 

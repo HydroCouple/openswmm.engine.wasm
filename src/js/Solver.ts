@@ -434,6 +434,27 @@ export class Solver {
   }
 
   /**
+   * Name what drives this run: a real-time controller, a script or an agent.
+   * A GeoPackage results file stores it with the run, and the run's PROV-JSON
+   * names it as an entity the run used. Call after {@link open} and before
+   * {@link start}; opening a model forgets it, so each run names its own.
+   *
+   * @param name    The controller's name; `""` records nothing.
+   * @param version Its version, if any.
+   * @param digest  What identifies its code exactly, for example a Git commit
+   *                or a file's SHA-256.
+   * @param uri     Where to find it, if anywhere.
+   * @throws {@link LifecycleError} before open, or once the run has started.
+   */
+  setRunController(name: string, version = "", digest = "", uri = ""): void {
+    this._refuseBorrowed("setRunController()");
+    this._requireIdle();
+    const h = this.handle;
+    const rc = this._raw.swmm_engine_set_run_controller(h, name, version, digest, uri);
+    raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
+  }
+
+  /**
    * Also write this run's results and report with plugin writers, for this
    * run only. The writers are not stored in the model, so the model and its
    * hash stay as they are; a role the model already gives a writer keeps it.

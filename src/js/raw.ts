@@ -664,6 +664,8 @@ export interface RawApi {
   /** `openswmm_engine.h` */
   swmm_engine_set_run_actor(engine: number, author: string | null, agent_session: string | null, app: string | null): number;
   /** `openswmm_engine.h` */
+  swmm_engine_set_run_controller(engine: number, name: string | null, version: string | null, digest: string | null, uri: string | null): number;
+  /** `openswmm_engine.h` */
   swmm_engine_set_run_writers(engine: number, output_writer: string | null, report_writer: string | null, path: string | null): number;
   /** `openswmm_engine.h` */
   swmm_engine_advance_to(engine: number, target_seconds: number, actual_seconds: number): number;
@@ -937,6 +939,22 @@ export interface RawApi {
   swmm_gpkg_result_ts_count(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, variable_name: string | null): number;
   /** `openswmm_geopackage.h` */
   swmm_gpkg_read_summary(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, variable_name: string | null, value: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_control_actions(gpkg: number, simulation_id: string | null, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_control_action_count(actions: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_control_action_get(actions: number, index: number, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_control_actions_free(actions: number): void;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_events(gpkg: number, simulation_id: string | null, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_event_count(events: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_event_get(events: number, index: number, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_events_free(events: number): void;
   /** `openswmm_geopackage.h` */
   swmm_gpkg_create_observed_series(gpkg: number, name: string | null, variable_name: string | null, object_type: string | null, object_id: string | null, source: string | null, units: string | null): number;
   /** `openswmm_geopackage.h` */
@@ -2668,6 +2686,36 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_apply_free(report: number): void;
   /** `openswmm_scenario.h` */
+  swmm_scn_merge(g: number, theirs_ref: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_resolve(g: number, conflict: number, choice: number, value: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_summary(merge: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_report(merge: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_conflict_count(merge: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_conflict_get(merge: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_free(merge: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_from(g: number, source_ref: string | null, targets: number, n_targets: number, opt: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_undo(g: number, batch_id: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_change_count(report: number, scenario: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_change_get(report: number, scenario: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_batch(report: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_update_free(report: number): void;
+  /** `openswmm_scenario.h` */
   swmm_scn_export_inp(g: number, ref: string | null, inp_path: string | null): number;
   /** `openswmm_scenario.h` */
   swmm_scn_export_prov(g: number, simulation_id: string | null, path: string | null): number;
@@ -3780,6 +3828,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_engine_initialize", "number", ["number"]);
   bind("swmm_engine_start", "number", ["number", "number"]);
   bind("swmm_engine_set_run_actor", "number", ["number", "string", "string", "string"]);
+  bind("swmm_engine_set_run_controller", "number", ["number", "string", "string", "string", "string"]);
   bind("swmm_engine_set_run_writers", "number", ["number", "string", "string", "string"]);
   bind("swmm_engine_advance_to", "number", ["number", "number", "number"]);
   bind("swmm_engine_get_elapsed_seconds", "number", ["number", "number"]);
@@ -3917,6 +3966,14 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_gpkg_read_result_ts", "number", ["number", "string", "string", "string", "string", "number", "number", "number"]);
   bind("swmm_gpkg_result_ts_count", "number", ["number", "string", "string", "string", "string"]);
   bind("swmm_gpkg_read_summary", "number", ["number", "string", "string", "string", "string", "number"]);
+  bind("swmm_gpkg_control_actions", "number", ["number", "string", "number"]);
+  bind("swmm_gpkg_control_action_count", "number", ["number"]);
+  bind("swmm_gpkg_control_action_get", "number", ["number", "number", "number"]);
+  bind("swmm_gpkg_control_actions_free", null, ["number"]);
+  bind("swmm_gpkg_run_events", "number", ["number", "string", "number"]);
+  bind("swmm_gpkg_run_event_count", "number", ["number"]);
+  bind("swmm_gpkg_run_event_get", "number", ["number", "number", "number"]);
+  bind("swmm_gpkg_run_events_free", null, ["number"]);
   bind("swmm_gpkg_create_observed_series", "number", ["number", "string", "string", "string", "string", "string", "string"]);
   bind("swmm_gpkg_write_observed_value", "number", ["number", "number", "string", "number", "string"]);
   bind("swmm_gpkg_write_observed_values", "number", ["number", "number", "number", "number", "number", "number"]);
@@ -4782,6 +4839,21 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_apply_get", "number", ["number", "number", "number"]);
   bind("swmm_scn_apply_message", "string", ["number", "number", "number"]);
   bind("swmm_scn_apply_free", null, ["number"]);
+  bind("swmm_scn_merge", "number", ["number", "string", "number"]);
+  bind("swmm_scn_resolve", "number", ["number", "number", "number", "string"]);
+  bind("swmm_scn_merge_summary", "number", ["number", "number"]);
+  bind("swmm_scn_merge_report", "number", ["number"]);
+  bind("swmm_scn_merge_conflict_count", "number", ["number"]);
+  bind("swmm_scn_merge_conflict_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_merge_free", null, ["number"]);
+  bind("swmm_scn_update_from", "number", ["number", "string", "number", "number", "number", "number"]);
+  bind("swmm_scn_update_undo", "number", ["number", "string"]);
+  bind("swmm_scn_update_count", "number", ["number"]);
+  bind("swmm_scn_update_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_update_change_count", "number", ["number", "number"]);
+  bind("swmm_scn_update_change_get", "number", ["number", "number", "number", "number"]);
+  bind("swmm_scn_update_batch", "string", ["number"]);
+  bind("swmm_scn_update_free", null, ["number"]);
   bind("swmm_scn_export_inp", "number", ["number", "string", "string"]);
   bind("swmm_scn_export_prov", "number", ["number", "string", "string"]);
   bind("swmm_snow_get_model", "number", ["number", "number"]);
@@ -5805,6 +5877,80 @@ export const STRUCTS = {
       "groundwater": {
         "offset": 32,
         "type": "int"
+      }
+    }
+  },
+  "SWMM_GpkgControlAction": {
+    "size": 56,
+    "fields": {
+      "seq": {
+        "offset": 0,
+        "type": "long long"
+      },
+      "elapsed_seconds": {
+        "offset": 8,
+        "type": "double"
+      },
+      "date": {
+        "offset": 16,
+        "type": "double"
+      },
+      "link_id": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "source": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "rule_name": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "kind": {
+        "offset": 36,
+        "type": "const char*"
+      },
+      "before": {
+        "offset": 40,
+        "type": "double"
+      },
+      "after": {
+        "offset": 48,
+        "type": "double"
+      }
+    }
+  },
+  "SWMM_GpkgRunEvent": {
+    "size": 40,
+    "fields": {
+      "seq": {
+        "offset": 0,
+        "type": "long long"
+      },
+      "elapsed_seconds": {
+        "offset": 8,
+        "type": "double"
+      },
+      "date": {
+        "offset": 16,
+        "type": "double"
+      },
+      "call": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "rule_name": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "rule_text_before": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "rule_text_after": {
+        "offset": 36,
+        "type": "const char*"
       }
     }
   },
@@ -8172,6 +8318,256 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_ScnMergeSummary": {
+    "size": 32,
+    "fields": {
+      "ours": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "theirs": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "ancestor": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "started_at": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "actor": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "conflicts": {
+        "offset": 20,
+        "type": "int"
+      },
+      "open": {
+        "offset": 24,
+        "type": "int"
+      },
+      "written": {
+        "offset": 28,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnMergeConflict": {
+    "size": 56,
+    "fields": {
+      "seq": {
+        "offset": 0,
+        "type": "int"
+      },
+      "object_kind": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "table_name": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "column_name": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "key": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "ancestor": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "ours": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "theirs": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "reason": {
+        "offset": 36,
+        "type": "const char*"
+      },
+      "choice": {
+        "offset": 40,
+        "type": "int"
+      },
+      "value": {
+        "offset": 44,
+        "type": "const char*"
+      },
+      "can_take": {
+        "offset": 48,
+        "type": "int"
+      },
+      "can_value": {
+        "offset": 52,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnUpdateResolution": {
+    "size": 16,
+    "fields": {
+      "scenario": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "change": {
+        "offset": 4,
+        "type": "int"
+      },
+      "choice": {
+        "offset": 8,
+        "type": "int"
+      },
+      "value": {
+        "offset": 12,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnUpdateOptions": {
+    "size": 36,
+    "fields": {
+      "method": {
+        "offset": 0,
+        "type": "int"
+      },
+      "revisions": {
+        "offset": 4,
+        "type": "const char* const*"
+      },
+      "revision_count": {
+        "offset": 8,
+        "type": "int"
+      },
+      "include_children": {
+        "offset": 12,
+        "type": "int"
+      },
+      "dry_run": {
+        "offset": 16,
+        "type": "int"
+      },
+      "actor": {
+        "offset": 20,
+        "type": "const SWMM_ScnActor*"
+      },
+      "batch_message": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "resolutions": {
+        "offset": 28,
+        "type": "const SWMM_ScnUpdateResolution*"
+      },
+      "resolution_count": {
+        "offset": 32,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ScnUpdateScenario": {
+    "size": 20,
+    "fields": {
+      "name": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "built_on": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "outcome": {
+        "offset": 8,
+        "type": "int"
+      },
+      "revision_id": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "reason": {
+        "offset": 16,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnUpdateChange": {
+    "size": 60,
+    "fields": {
+      "object_kind": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "table_name": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "column_name": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "key": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "ancestor": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "source": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "scenario": {
+        "offset": 28,
+        "type": "const char*"
+      },
+      "status": {
+        "offset": 32,
+        "type": "const char*"
+      },
+      "reason": {
+        "offset": 36,
+        "type": "const char*"
+      },
+      "choice": {
+        "offset": 40,
+        "type": "int"
+      },
+      "value": {
+        "offset": 44,
+        "type": "const char*"
+      },
+      "can_keep": {
+        "offset": 48,
+        "type": "int"
+      },
+      "can_take": {
+        "offset": 52,
+        "type": "int"
+      },
+      "can_value": {
+        "offset": 56,
+        "type": "int"
+      }
+    }
+  },
   "SWMM_UebSnowpack": {
     "size": 48,
     "fields": {
@@ -8960,4 +9356,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1689;
+export const RAW_FUNCTION_COUNT = 1713;

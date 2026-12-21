@@ -203,4 +203,55 @@ describe.skipIf(!built)(title("real module: wave P (journal, devices, plugins, c
       solver.destroy();
     }
   });
+
+  it("keeps the run's controller and what its rules and API calls set", async () => {
+    const { mod, pkg } = await load();
+    const solver = new pkg.Solver(mod);
+    const rule = "RULE LATE\nIF NODE J1 DEPTH > 20\nTHEN CONDUIT C1 STATUS = CLOSED";
+    try {
+      expect(() => solver.setRunController("tank-mpc")).toThrow(pkg.LifecycleError);
+      solver.writeFile("/wc.inp", SMOKE);
+      solver.open("/wc.inp", "/wc.rpt", "/wc.out");
+      solver.setRunController("tank-mpc", "1.2.0", "3f2a9c1");
+      solver.setRunWriters(GEOPACKAGE, GEOPACKAGE, "wc_runs.gpkg");
+      solver.initialize();
+      solver.start();
+      expect(() => solver.setRunController("late")).toThrow(pkg.LifecycleError);
+      for (let step = 1; solver.step() > 0; step++) {
+        // Set twice: only the change is kept.
+        if (step === 3) for (let i = 0; i < 2; i++) solver.links.get("C1").targetSetting = 0;
+        else if (step === 8) solver.controls.append(rule);
+      }
+      solver.end();
+      solver.report();
+      solver.close();
+      using gpkg = new pkg.GeoPackage(mod, "/wc_runs.gpkg");
+      const [run] = gpkg.simulationIds();
+      expect(
+        gpkg.queryText(
+          "SELECT controller_name || ' ' || controller_version || ' ' || controller_digest || ' ' || " +
+            `coalesce(controller_uri, '-') FROM simulations WHERE simulation_id = '${run}'`,
+        ),
+      ).toBe("tank-mpc 1.2.0 3f2a9c1 -");
+      const actions = gpkg.controlActions(run);
+      expect(
+        actions.map((a) => [a.seq, a.linkId, a.source, a.ruleName, a.kind, a.before, a.after]),
+      ).toEqual([[1, "C1", "api", null, "target_setting", 1, 0]]);
+      expect(actions[0].elapsedSeconds).toBeGreaterThan(0);
+      const events = gpkg.runEvents(run);
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        seq: 1,
+        call: "swmm_control_add_rule",
+        ruleName: "LATE",
+        ruleTextBefore: null,
+      });
+      expect(events[0].ruleTextAfter).toContain("RULE LATE");
+      expect(events[0].elapsedSeconds).toBeGreaterThan(actions[0].elapsedSeconds);
+      expect(gpkg.controlActions("no such run")).toEqual([]);
+      keep("controlled.gpkg", solver.readFile("/wc_runs.gpkg"));
+    } finally {
+      solver.destroy();
+    }
+  });
 });

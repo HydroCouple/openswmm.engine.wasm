@@ -326,6 +326,77 @@ export class GeoPackage {
     }
   }
 
+  // ---- what a run kept of its controls ----------------------------------------------
+
+  /**
+   * What rules and API calls set during a run, in the order they set it.
+   *
+   * Rule actions with a numeric setting are always kept; curve, time-series
+   * and PID actions only when the model set `RECORD_MODULATED_CONTROLS`. API
+   * calls are kept when they changed a value; a status is 1 open, 0 closed. A
+   * file written before runs kept them gives an empty list.
+   * @throws {@link GeoPackageError} when the file cannot be read.
+   */
+  controlActions(simId: string): ControlAction[] {
+    const raw = this._raw;
+    return this._rows<ControlAction>(
+      "Reading control actions failed",
+      "SWMM_GpkgControlAction",
+      (out) => raw.swmm_gpkg_control_actions(this._h, simId, out),
+      (list) => raw.swmm_gpkg_control_action_count(list),
+      (list, i, p) => raw.swmm_gpkg_control_action_get(list, i, p),
+      (list) => raw.swmm_gpkg_control_actions_free(list),
+    );
+  }
+
+  /**
+   * The rule changes made while a run went, in order. A run with any had its
+   * model changed while it went. A file written before runs kept them gives an
+   * empty list.
+   * @throws {@link GeoPackageError} when the file cannot be read.
+   */
+  runEvents(simId: string): RunEvent[] {
+    const raw = this._raw;
+    return this._rows<RunEvent>(
+      "Reading run events failed",
+      "SWMM_GpkgRunEvent",
+      (out) => raw.swmm_gpkg_run_events(this._h, simId, out),
+      (list) => raw.swmm_gpkg_run_event_count(list),
+      (list, i, p) => raw.swmm_gpkg_run_event_get(list, i, p),
+      (list) => raw.swmm_gpkg_run_events_free(list),
+    );
+  }
+
+  /** Read every `struct` row of a list handle the engine allocates, then free it. */
+  private _rows<T>(
+    what: string,
+    struct: string,
+    open: (out: number) => number,
+    count: (list: number) => number,
+    get: (list: number, index: number, out: number) => number,
+    free: (list: number) => void,
+  ): T[] {
+    const mod = this._mod;
+    const out = checkedAlloc(mod, 4);
+    try {
+      mod.HEAPU32[out >> 2] = 0;
+      if (open(out) !== 0) throw gpkgError(what, this.lastError);
+      const list = mod.HEAPU32[out >> 2];
+      try {
+        return Array.from({ length: count(list) }, (_, i) =>
+          withStruct(mod, struct, (p) => {
+            get(list, i, p);
+            return readRecord(mod, struct, p) as unknown as T;
+          }),
+        );
+      } finally {
+        free(list);
+      }
+    } finally {
+      mod._free(out);
+    }
+  }
+
   // ---- SQL ---------------------------------------------------------------------------
 
   /** First integer of a read-only SQL query. */
@@ -397,6 +468,12 @@ const PATCH_MODES: Record<PatchMode, number> = {
   force: 3,
 };
 const CHOICES: Record<"keep" | "take", number> = { keep: 0, take: 1 };
+const MERGE_CHOICES: Record<"ours" | "theirs", number> = { ours: 0, theirs: 1 };
+const MERGE_CHOICE_NAMES = ["ours", "theirs", "value"] as const;
+const UPDATE_METHODS: Record<UpdateMethod, number> = { rebase: 0, merge: 1 };
+const UPDATE_CHOICES: Record<"scenario" | "source", number> = { scenario: 0, source: 1 };
+const UPDATE_CHOICE_NAMES = ["scenario", "source", "value"] as const;
+const UPDATE_OUTCOMES = ["up_to_date", "clean", "conflict", "commit_first"] as const;
 
 /** `[minX, minY, maxX, maxY]` */
 export type Extent = [number, number, number, number];
@@ -596,7 +673,207 @@ export interface ApplyPatchOptions extends PatchOptions, HistoryActor {
   author?: string | null;
 }
 
+/** One setting a rule or an API call changed during a run; see {@link GeoPackage.controlActions}. */
+export interface ControlAction {
+  /** 1, 2, ... in the order the actions were taken. */
+  seq: number;
+  /** Seconds from the start date. */
+  elapsedSeconds: number;
+  /** Simulation date: days since 1899-12-30. */
+  date: number;
+  /** The link set; `null` when unknown. */
+  linkId: string | null;
+  /** `"rule"` or `"api"`. */
+  source: string;
+  /** The rule that set it; `null` for the API. */
+  ruleName: string | null;
+  /** `numeric`, `curve`, `timeseries` or `pid` for a rule; `setting`, `target_setting` or `status` for the API. */
+  kind: string;
+  /** The setting before; a status is 1 open, 0 closed. */
+  before: number;
+  /** The setting after. */
+  after: number;
+}
+
+/** One rule change made while a run went; see {@link GeoPackage.runEvents}. */
+export interface RunEvent {
+  /** 1, 2, ... in the order the calls were made. */
+  seq: number;
+  /** Seconds from the start date. */
+  elapsedSeconds: number;
+  /** Simulation date: days since 1899-12-30. */
+  date: number;
+  /** The API call, for example `swmm_control_add_rule`. */
+  call: string;
+  /** The rule's name; `null` when it has none. */
+  ruleName: string | null;
+  /** The rule's text before; `null` for a new rule. */
+  ruleTextBefore: string | null;
+  /** The rule's text after; `null` for a removed rule. */
+  ruleTextAfter: string | null;
+}
+
+/** The answer to one merge conflict: the working copy's value, theirs, or another text. */
+export type MergeChoice = "ours" | "theirs" | readonly ["value", string];
+
+/** One conflict of a merge; in {@link MergeResult.conflicts}. */
+export interface MergeConflict {
+  /** Names the conflict to {@link History.resolve}. */
+  seq: number;
+  /** `node`, `link`, `subcatchment`, `curve`, `option`, `section`, ... */
+  objectKind: string;
+  objectId: string;
+  /** Table of a value or row; `null` for a whole object. */
+  tableName: string | null;
+  /** Column; `null` for a whole object. */
+  columnName: string | null;
+  /** Key of the row within its object; `null` for none. */
+  key: string | null;
+  /** The common ancestor's value. */
+  ancestor: string | null;
+  /** The working copy's value. */
+  ours: string | null;
+  /** Theirs' value. */
+  theirs: string | null;
+  /** Why it conflicts. */
+  reason: string | null;
+  /** The answer given so far; `null` while open. */
+  choice: "ours" | "theirs" | "value" | null;
+  /** The value of a `["value", text]` answer. */
+  value: string | null;
+  /** Theirs can be taken; known until the merge is written. */
+  canTake: boolean;
+  /** A value can be given; known until the merge is written. */
+  canValue: boolean;
+}
+
+/** The merge in progress; from {@link History.merge} and {@link History.resolve}. */
+export interface MergeResult {
+  /** The revision the working copy is based on. */
+  ours: string;
+  /** The revision combined into it. */
+  theirs: string;
+  /** Their nearest common ancestor. */
+  ancestor: string;
+  /** When the merge started, UTC. */
+  startedAt: string;
+  /** Who started it. */
+  actor: string;
+  /** Conflicts without an answer. */
+  open: number;
+  /** The combined model is in the working copy and loads. */
+  written: boolean;
+  /** `"conflict"` while a conflict is open, `"model"` when the combined model does not load. */
+  refused: "conflict" | "model" | null;
+  conflicts: MergeConflict[];
+  /** Theirs' changes checked or written, as {@link History.applyPatch} reports them. */
+  report: PatchReport;
+}
+
+/** How {@link History.updateFrom} carries a source's revisions into a scenario. */
+export type UpdateMethod = "rebase" | "merge";
+/** The answer to one conflict of an update: the scenario's value, the source's, or another text. */
+export type UpdateResolution = "scenario" | "source" | readonly ["value", string];
+
+/** One answer of {@link UpdateOptions.resolutions}. */
+export interface UpdateAnswer {
+  /** The scenario, by name. */
+  scenario: string;
+  /** Index of the conflict in that scenario's {@link UpdateScenario.changes}, from a dry run. */
+  change: number;
+  choice: UpdateResolution;
+}
+
+/** Options of {@link History.updateFrom}. */
+export interface UpdateOptions extends HistoryActor {
+  /** `"rebase"` (the default) re-applies each scenario's own changes on the source; `"merge"` combines the source's changes into it. */
+  method?: UpdateMethod;
+  /** Only these revisions of the source (refs); every one a scenario lacks when left out. */
+  revisions?: readonly string[] | null;
+  /** Also update the scenarios built on an updated one, after it. */
+  includeChildren?: boolean;
+  /** Report the outcomes and write nothing. */
+  dryRun?: boolean;
+  /** Message of every new revision; one of each when left out. */
+  message?: string | null;
+  /** Author of the new revisions; the engine when left out. */
+  author?: string | null;
+  /** Answers to conflicts a dry run with the same method and revisions reported. */
+  resolutions?: readonly UpdateAnswer[];
+}
+
+/** One change of a scenario's update; in {@link UpdateScenario.changes}. */
+export interface UpdateChange {
+  objectKind: string;
+  objectId: string;
+  tableName: string | null;
+  columnName: string | null;
+  key: string | null;
+  /** The value both started from. */
+  ancestor: string | null;
+  /** The source's value. */
+  source: string | null;
+  /** The scenario's value. */
+  scenario: string | null;
+  /** `clean`, `already`, `conflict` or `skip`. */
+  status: string;
+  /** Why it conflicts or is skipped. */
+  reason: string | null;
+  choice: "scenario" | "source" | "value" | null;
+  /** The value of a `["value", text]` answer. */
+  value: string | null;
+  canKeep: boolean;
+  canTake: boolean;
+  canValue: boolean;
+}
+
+/** What an update did to one scenario; in {@link UpdateResult.scenarios}. */
+export interface UpdateScenario {
+  name: string;
+  /** The scenario it is updated onto when that one is in the update too; else the source's revision it is built on. */
+  builtOn: string | null;
+  outcome: "up_to_date" | "clean" | "conflict" | "commit_first";
+  /** Its new head; `null` when it did not move or in a dry run. */
+  revisionId: string | null;
+  /** Why it is a conflict or must commit first. */
+  reason: string | null;
+  /** Under `"rebase"` the scenario's own changes, else the source's. */
+  changes: UpdateChange[];
+}
+
+/** The outcome of {@link History.updateFrom}. */
+export interface UpdateResult {
+  /** `"update:<n>"`, or `null` when nothing moved or in a dry run. */
+  batch: string | null;
+  /** Parents first. */
+  scenarios: UpdateScenario[];
+}
+
 const orNull = (s: string | null | undefined) => s ?? 0;
+
+/** `strings` as a C array of C strings around `fn`; the pointer is 0 for none. */
+function withStringArray<T>(
+  mod: OpenSwmmWasmModule,
+  strings: readonly string[],
+  fn: (ptr: number) => T,
+): T {
+  if (!strings.length) return fn(0);
+  const ptrs = checkedAlloc(mod, 4 * strings.length);
+  const owned: number[] = [];
+  try {
+    strings.forEach((s, i) => {
+      const bytes = mod.lengthBytesUTF8(s) + 1;
+      const p = checkedAlloc(mod, bytes);
+      owned.push(p);
+      mod.stringToUTF8(s, p, bytes);
+      mod.HEAPU32[(ptrs >> 2) + i] = p;
+    });
+    return fn(ptrs);
+  } finally {
+    for (const p of owned) mod._free(p);
+    mod._free(ptrs);
+  }
+}
 
 /** A `SWMM_ScnActor` around `fn`. */
 function withActor<T>(
@@ -1059,6 +1336,196 @@ export class History {
     return report!;
   }
 
+  // ---- merges and updates ------------------------------------------------------------
+
+  /**
+   * Combine another revision into the working copy (a three-way merge), or
+   * report the merge in progress.
+   *
+   * A change only one side made since the common ancestor is taken, the same
+   * change once; rules and text sections merge line by line. A value changed
+   * both ways, an object deleted on one side and changed on the other, an
+   * object added on both sides under one ID, a list changed both ways and
+   * lines changed both ways are conflicts, which {@link resolve} answers. The
+   * merge is kept in the file. Once no conflict is open, the combined model is
+   * written to the working copy and {@link commit} makes a revision of kind
+   * `merge` whose parents are the base and theirs. To give a merge up, switch
+   * to the current scenario with `onDirty: "discard"`.
+   *
+   * @param theirs The revision to combine; `null` to report the merge in progress.
+   * @returns `null` when there is nothing to combine (theirs is the working
+   *          copy's base or one of its ancestors); else the merge, whose
+   *          `refused` is `"conflict"` while a conflict is open and `"model"`
+   *          when the combined model does not load.
+   * @throws {@link HistoryError} with reason `dirty` when the working copy has
+   *         uncommitted changes; `invalid` when theirs shares no history with
+   *         it or changes the 2D mesh, or another merge is in progress;
+   *         `not_found` with no `theirs` and no merge in progress.
+   */
+  merge(theirs: string | null = null): MergeResult | null {
+    const raw = this._raw;
+    const mod = this._gpkg._mod;
+    const out = checkedAlloc(mod, 4);
+    let handle = 0;
+    try {
+      mod.HEAPU32[out >> 2] = 0;
+      const rc = raw.swmm_scn_merge(this._gpkg._h, theirs, out);
+      handle = mod.HEAPU32[out >> 2];
+      if (rc < 0 && !REFUSED.includes(rc)) {
+        this._check(rc, theirs == null ? "Reading the merge failed" : `Combining ${theirs} failed`);
+      }
+      return rc === 1 ? null : readMerge(mod, handle, rc);
+    } finally {
+      if (handle) raw.swmm_scn_merge_free(handle);
+      mod._free(out);
+    }
+  }
+
+  /**
+   * Answer one conflict of the merge in progress.
+   *
+   * @param conflict The conflict's `seq`, from {@link merge}.
+   * @param choice   `"ours"` keeps the working copy's value; `"theirs"` takes
+   *                 theirs (for an object deleted here, theirs' whole object);
+   *                 `["value", text]` gives the value (for an object added on
+   *                 both sides, a new ID for theirs').
+   * @returns The merge after the answer, as {@link merge} reports it; the last
+   *          answer writes the combined model.
+   * @throws {@link HistoryError} with reason `invalid` for an unknown
+   *         conflict, an answer the conflict cannot take or a merge already
+   *         written; `not_found` with no merge in progress; `dirty` when the
+   *         working copy changed during the merge.
+   */
+  resolve(conflict: number, choice: MergeChoice): MergeResult {
+    let code: number;
+    let value: string | null = null;
+    if (Array.isArray(choice) && choice.length === 2 && choice[0] === "value") {
+      code = 2;
+      value = String(choice[1]);
+    } else {
+      code = MERGE_CHOICES[choice as keyof typeof MERGE_CHOICES];
+      if (code === undefined) {
+        throw new RangeError(
+          `answer to conflict ${conflict} must be "ours", "theirs" or ["value", text], not ${String(choice)}`,
+        );
+      }
+    }
+    const rc = this._raw.swmm_scn_resolve(this._gpkg._h, conflict, code, value);
+    if (rc < 0 && !REFUSED.includes(rc)) this._check(rc, `Answering conflict ${conflict} failed`);
+    return this.merge() as MergeResult;
+  }
+
+  /**
+   * Carry a source's revisions into the scenarios built on it.
+   *
+   * Each scenario gets one new revision holding the source's changes and its
+   * own: under `"rebase"` its own changes are applied again on the source's
+   * head (a revision of kind `rebase` that names the head it replaces); under
+   * `"merge"` the source's changes are combined into it (kind `merge`, parents
+   * the scenario's head and the source's). For the same answers both give one
+   * model. A scenario built on another one of the update is updated after it,
+   * onto its new head. A scenario with a conflict left, a model that does not
+   * load, or (the open one) uncommitted changes is left as it is; the others
+   * are updated, together one batch that {@link updateUndo} takes back.
+   *
+   * @param source  The scenario or revision to update from.
+   * @param targets A scenario name, a list of them, or `null` for every
+   *                scenario built on the source.
+   * @throws {@link HistoryError} with reason `not_found` for an unknown source
+   *         or scenario; `invalid` for a target that is no scenario or is the
+   *         source, a revision the source does not hold, or an answer to a
+   *         change that is no conflict (nothing is written then).
+   */
+  updateFrom(
+    source = "Baseline",
+    targets: string | readonly string[] | null = null,
+    options: UpdateOptions = {},
+  ): UpdateResult {
+    const method = UPDATE_METHODS[options.method ?? "rebase"];
+    if (method === undefined) {
+      throw new RangeError(`method must be "rebase" or "merge", not ${String(options.method)}`);
+    }
+    const names = typeof targets === "string" ? [targets] : [...(targets ?? [])];
+    const revisions = [...(options.revisions ?? [])];
+    const answers = (options.resolutions ?? []).map(({ scenario, change, choice }): StructValue => {
+      if (Array.isArray(choice) && choice.length === 2 && choice[0] === "value") {
+        return { scenario, change, choice: 2, value: String(choice[1]) };
+      }
+      const code = UPDATE_CHOICES[choice as keyof typeof UPDATE_CHOICES];
+      if (code === undefined) {
+        throw new RangeError(
+          `answer to change ${change} of ${scenario} must be "scenario", "source" or ["value", text], not ${String(choice)}`,
+        );
+      }
+      return { scenario, change, choice: code };
+    });
+    const raw = this._raw;
+    const mod = this._gpkg._mod;
+    return withStringArray(mod, names, (targetPtr) =>
+      withStringArray(mod, revisions, (revisionPtr) =>
+        withActor(mod, options.author, options, (actor) =>
+          withStructs(mod, "SWMM_ScnUpdateResolution", answers, (answerPtr) =>
+            withStruct(
+              mod,
+              "SWMM_ScnUpdateOptions",
+              (o) => {
+                const out = checkedAlloc(mod, 4);
+                let handle = 0;
+                try {
+                  mod.HEAPU32[out >> 2] = 0;
+                  const rc = raw.swmm_scn_update_from(
+                    this._gpkg._h,
+                    source,
+                    targetPtr,
+                    names.length,
+                    o,
+                    out,
+                  );
+                  handle = mod.HEAPU32[out >> 2];
+                  if (rc < 0 && rc !== -9) this._check(rc, `Updating from ${source} failed`);
+                  return readUpdate(mod, handle);
+                } finally {
+                  if (handle) raw.swmm_scn_update_free(handle);
+                  mod._free(out);
+                }
+              },
+              {
+                method,
+                revisions: revisionPtr,
+                revision_count: revisions.length,
+                include_children: options.includeChildren ? 1 : 0,
+                dry_run: options.dryRun ? 1 : 0,
+                actor: options.author == null ? 0 : actor,
+                batch_message: orNull(options.message),
+                resolutions: answers.length ? answerPtr : 0,
+                resolution_count: answers.length,
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /**
+   * Put every scenario of an update back where the update found it. The
+   * update's revisions stay in the history; the pointers move back (a batch
+   * `undo:<n>`), and the open scenario's working copy with them.
+   *
+   * @param batch The update's batch (`"update:<n>"`); `null` for the newest one not undone.
+   * @throws {@link HistoryError} with reason `not_found` when there is no such
+   *         update, or none left to undo; `invalid` for a batch that is no
+   *         update, one undone already, or one with a scenario that moved
+   *         since; `dirty` when the open scenario is one of them and has
+   *         uncommitted changes.
+   */
+  updateUndo(batch: string | null = null): void {
+    this._check(
+      this._raw.swmm_scn_update_undo(this._gpkg._h, batch),
+      `Undoing ${batch ?? "the last update"} failed`,
+    );
+  }
+
   // ---- export ------------------------------------------------------------------------
 
   /**
@@ -1169,6 +1636,61 @@ function patchCall(
       ),
     ),
   );
+}
+
+function readMerge(mod: OpenSwmmWasmModule, merge: number, rc: number): MergeResult {
+  const raw = rawOf(mod);
+  const { conflicts: _count, ...summary } = readRow<Record<string, unknown>>(
+    mod,
+    "SWMM_ScnMergeSummary",
+    (p) => raw.swmm_scn_merge_summary(merge, p),
+  );
+  const conflicts = times(raw.swmm_scn_merge_conflict_count(merge), (i) => {
+    const row = readRow<Record<string, unknown>>(mod, "SWMM_ScnMergeConflict", (p) =>
+      raw.swmm_scn_merge_conflict_get(merge, i, p),
+    );
+    return {
+      ...row,
+      choice: MERGE_CHOICE_NAMES[Number(row.choice)] ?? null,
+      canTake: !!row.canTake,
+      canValue: !!row.canValue,
+    } as unknown as MergeConflict;
+  });
+  return {
+    ...summary,
+    written: !!summary.written,
+    refused: rc === -9 ? "conflict" : rc === -10 ? "model" : null,
+    conflicts,
+    report: readReport(mod, raw.swmm_scn_merge_report(merge)),
+  } as unknown as MergeResult;
+}
+
+function readUpdate(mod: OpenSwmmWasmModule, report: number): UpdateResult {
+  if (!report) return { batch: null, scenarios: [] };
+  const raw = rawOf(mod);
+  const scenarios = times(raw.swmm_scn_update_count(report), (i) => {
+    const row = readRow<Record<string, unknown>>(mod, "SWMM_ScnUpdateScenario", (p) =>
+      raw.swmm_scn_update_get(report, i, p),
+    );
+    const changes = times(raw.swmm_scn_update_change_count(report, i), (k) => {
+      const c = readRow<Record<string, unknown>>(mod, "SWMM_ScnUpdateChange", (p) =>
+        raw.swmm_scn_update_change_get(report, i, k, p),
+      );
+      return {
+        ...c,
+        choice: UPDATE_CHOICE_NAMES[Number(c.choice)] ?? null,
+        canKeep: !!c.canKeep,
+        canTake: !!c.canTake,
+        canValue: !!c.canValue,
+      } as unknown as UpdateChange;
+    });
+    return {
+      ...row,
+      outcome: UPDATE_OUTCOMES[Number(row.outcome)] ?? "conflict",
+      changes,
+    } as unknown as UpdateScenario;
+  });
+  return { batch: raw.swmm_scn_update_batch(report) || null, scenarios };
 }
 
 /**
