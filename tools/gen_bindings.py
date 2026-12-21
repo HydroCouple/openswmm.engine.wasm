@@ -159,8 +159,12 @@ STRUCTS_OF_INTEREST = [
     "SWMM_ScnApplyOptions",
     "SWMM_ScnApplySummary",
     "SWMM_ScnApplyChange",
+    "SWMM_ScnJournalEntry",
     # Flow-units change (wave T): openswmm_model.h
     "SWMM_UnitsChangeSummary",
+    # Backends and GPU devices (wave P): openswmm_engine.h
+    "SWMM_BackendInfo",
+    "SWMM_GpuDeviceInfo",
 ]
 
 WASM32 = {

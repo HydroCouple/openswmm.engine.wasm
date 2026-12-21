@@ -49,6 +49,13 @@ state: ENDED elapsed: 21600 s
 
 `setRunActor(author, agentSession?, app?)` before `start()` names who starts the run, for the
 provenance of a GeoPackage results file ({doc}`scenarios`).
+`setRunWriters(outputWriter, reportWriter?, path?)`, also between `open()` and `start()`, adds
+plugin writers for this run only, such as `"org.hydrocouple.openswmm.plugins.geopackage"`; the
+model keeps its own writers and its hash.
+
+`requestCancel()` stops the run at its next step: that `step()`, `stride()` or `advanceTo()`
+throws `EngineError` with `ErrorCode.CANCELLED` before advancing. The engine stays running, so
+stepping may resume and `end()` finalizes the steps taken.
 
 ## Callbacks
 
@@ -57,8 +64,8 @@ provenance of a GeoPackage results file ({doc}`scenarios`).
 `null` removes it. Each callback is turned into a WebAssembly function pointer with
 `addFunction`, and `destroy()` releases it.
 
-A callback may read the model. It must not change the lifecycle or step the engine: such calls
-raise `LifecycleError`. An error a callback throws cannot cross the engine's C++ frames, so the
+A callback may read the model and call `requestCancel()`. It must not change the lifecycle or
+step the engine: such calls raise `LifecycleError`. An error a callback throws cannot cross the engine's C++ frames, so the
 class keeps the first one, skips the later callbacks of the same engine call, and rethrows the
 error when that call returns ({doc}`errors` has an example).
 

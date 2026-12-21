@@ -6,9 +6,8 @@ The TypeScript classes are tracked against the engine's Python bindings. The gen
 `tools/gen_python_surface.py` writes the pinned engine's public Python surface to
 `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts` requires a camelCase
 counterpart for every member that `tools/python_surface_map.json` does not exclude, with a reason.
-For the pinned engine, 2,734 of 2,764 members have a counterpart or a recorded exclusion; the other
-30 are pending (wave P: the scenario journal, `GeoPackage.query_text`, GPU devices, plugins,
-`Solver.request_cancel` and `Solver.set_run_writers`).
+For the pinned engine, all 2,764 members have a counterpart or a recorded exclusion, and no module
+is pending.
 
 Names change case and some Python idioms change form:
 
@@ -30,7 +29,7 @@ Python's `openswmm.engine.capabilities()`, so a service can publish either uncha
 | Feature | In this package |
 | --- | --- |
 | Threads | One thread in the published build; a threads build runs the engine's OpenMP loops on WebAssembly threads ([threads](concepts.md#threads)) |
-| GPU | The native GPU plugin is not part of the build; a WebGPU build carries the WebGPU 2D marcher, opt-in per model ([the WebGPU marcher](surface-2d.md#the-webgpu-marcher)) |
+| GPU | The native GPU plugin is not part of the build, so `gpuDevices` lists no device; a WebGPU build carries the WebGPU 2D marcher, opt-in per model ([the WebGPU marcher](surface-2d.md#the-webgpu-marcher)) |
 | HydroCouple component libraries | Not loadable: `solver.processComponents.libraries` is empty and `addSearchPath` throws |
 | Material split peer, split packet codec | Raise `PluginError`; they need an engine built with HydroCouple |
 | HDF5 compression | None (like the native vcpkg build): files are written uncompressed and native builds read them |

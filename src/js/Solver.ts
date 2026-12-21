@@ -108,6 +108,8 @@ import { Coupling } from "./Coupling.js";
 import { MaterialSplitParticipant, SplitParticipant } from "./Split.js";
 import { PassiveExchange } from "./PassiveExchange.js";
 import type { Groundwater } from "./Groundwater.js";
+import type { PluginEntry } from "./ModelBuilder.js";
+import { readRecord, withStruct } from "./structs.js";
 
 /** Plugin id of the built-in GeoPackage model writer. */
 const GEOPACKAGE_PLUGIN_ID = "org.hydrocouple.openswmm.plugins.geopackage";
@@ -431,6 +433,39 @@ export class Solver {
     raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
   }
 
+  /**
+   * Also write this run's results and report with plugin writers, for this
+   * run only. The writers are not stored in the model, so the model and its
+   * hash stay as they are; a role the model already gives a writer keeps it.
+   * The `.out` and `.rpt` files given to {@link open} are written as well.
+   *
+   * Call after {@link open} and before {@link start}; opening a model forgets
+   * them.
+   *
+   * @param outputWriter Plugin ID for the results, for example
+   *                     `"org.hydrocouple.openswmm.plugins.geopackage"`; `""` adds none.
+   * @param reportWriter Plugin ID for the summary statistics, if any.
+   * @param path         Destination of both writers, relative to the input's
+   *                     folder; `null` uses the input's name with the writer's extension.
+   * @throws {@link LifecycleError} before open, or once the run has started.
+   */
+  setRunWriters(
+    outputWriter: string,
+    reportWriter: string | null = null,
+    path: string | null = null,
+  ): void {
+    this._refuseBorrowed("setRunWriters()");
+    this._requireIdle();
+    const h = this.handle;
+    const rc = this._raw.swmm_engine_set_run_writers(
+      h,
+      outputWriter,
+      reportWriter ?? "",
+      path ?? "",
+    );
+    raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
+  }
+
   // -------------------------------------------------------------------------
   // Lifecycle
   // -------------------------------------------------------------------------
@@ -542,6 +577,17 @@ export class Solver {
     } finally {
       this._mod._free(ptr);
     }
+  }
+
+  /**
+   * Ask the running simulation to stop at its next step: that {@link step},
+   * {@link stride} or {@link advanceTo} throws {@link EngineError} with
+   * `ErrorCode.CANCELLED` before advancing and clears the request. The engine
+   * stays running, so {@link end} finalizes the accepted steps and stepping may
+   * resume. A callback the engine calls during a step may make this call.
+   */
+  requestCancel(): void {
+    raiseForCode(this._raw.swmm_engine_request_cancel(this.handle));
   }
 
   /**
@@ -1252,6 +1298,39 @@ export class Solver {
     this.writeModel(path, outputPluginId);
   }
 
+  // ---- [PLUGINS] rows --------------------------------------------------------
+
+  /** Number of `[PLUGINS]` rows on the engine. */
+  pluginsCount(): number {
+    return withInt(this._mod, (p) => this._raw.swmm_plugins_count(this.handle, p));
+  }
+
+  /**
+   * One `[PLUGINS]` row by index.
+   * @param idx Index in `[0, pluginsCount())`.
+   * @returns The library path or plugin id, and its arguments as one space-joined string.
+   */
+  pluginGet(idx: number): PluginEntry {
+    const [path, args] = withCStrings(this._mod, 1024, 2, ([p, a], len) =>
+      this._raw.swmm_plugin_get(this.handle, idx, p, len, a, len),
+    );
+    return { path, args };
+  }
+
+  /**
+   * Add a `[PLUGINS]` row, or replace the args of the row with this path or id.
+   * @param pathOrId Library path, plugin id, or `id:version`.
+   * @param args     Space-separated argument tokens; `""` for none.
+   */
+  pluginSet(pathOrId: string, args = ""): void {
+    raiseForCode(this._raw.swmm_plugin_set(this.handle, pathOrId, args));
+  }
+
+  /** Remove the `[PLUGINS]` row with this path or id; nothing when there is none. */
+  pluginRemove(pathOrId: string): void {
+    raiseForCode(this._raw.swmm_plugin_remove(this.handle, pathOrId));
+  }
+
   /**
    * Write FULL, OpenSWMM-legacy or stock EPA SWMM 5 input ({@link InpProfile}).
    * Conversion warnings appear in {@link openWarnings}; the model is unchanged.
@@ -1524,6 +1603,68 @@ export function backendInfo(
   } finally {
     mod._free(p);
   }
+}
+
+/** One device a GPU backend's plugin can run on (Python `GpuDevice`); from {@link gpuDevices}. */
+export interface GpuDevice {
+  /** Index as {@link gpuSetDevice} takes it. */
+  index: number;
+  /** True when the plugin can run on the device. */
+  usable: boolean;
+  /** Device name, such as the GPU model. */
+  name: string;
+  /** Device memory in bytes; 0 when unknown or a host backend. */
+  memBytes: number;
+  /** Architecture, such as `"8.9"` or `"gfx90a"`; empty when unknown. */
+  compute: string;
+  /** PCI address, such as `"0000:65:00.0"`; empty when unknown. */
+  pciBusId: string;
+  /** Why the device cannot be used; empty when usable. */
+  reason: string;
+}
+
+/**
+ * Choose the GPU device this process's device backends (CUDA, HIP, SYCL) run
+ * on, as {@link gpuDevices} numbers them, or -1 for each backend's first. The
+ * choice belongs to the process (here, the module instance), not to a model.
+ * @throws {@link EngineError} for an index below -1.
+ */
+export function gpuSetDevice(mod: OpenSwmmWasmModule, index: number): void {
+  raiseForCode(rawOf(mod).swmm_gpu_set_device(index));
+}
+
+/** The GPU device index this process asks for; -1 for each backend's first device. */
+export function gpuDevice(mod: OpenSwmmWasmModule): number {
+  return withInt(mod, (p) => rawOf(mod).swmm_gpu_get_device(p));
+}
+
+/**
+ * The devices a backend's plugin sees: `backend` is `"OMP"`, `"CUDA"`, `"HIP"`
+ * or `"SYCL"`, in any case. Empty when the plugin is not installed, was built
+ * for another engine or sees none ({@link backendInfo} gives the reason); the
+ * WebAssembly module loads no backend plugin.
+ * @throws {@link EngineError} for another backend name.
+ */
+export function gpuDevices(mod: OpenSwmmWasmModule, backend: string): GpuDevice[] {
+  const raw = rawOf(mod);
+  const name = String(backend);
+  const n = withInt(mod, (p) => raw.swmm_gpu_device_count(name, p));
+  return Array.from({ length: n }, (_, index) =>
+    withStruct(mod, "SWMM_GpuDeviceInfo", (p) => {
+      raiseForCode(raw.swmm_gpu_device_info(name, index, p));
+      const row = readRecord(mod, "SWMM_GpuDeviceInfo", p);
+      return { index, ...row, usable: row.usable !== 0 } as unknown as GpuDevice;
+    }),
+  );
+}
+
+/**
+ * The device index a backend's plugin runs on in this process, or -1 when no
+ * run has started the backend (or it is not installed).
+ * @throws {@link EngineError} for a backend name other than OMP, CUDA, HIP or SYCL.
+ */
+export function gpuActiveDevice(mod: OpenSwmmWasmModule, backend: string): number {
+  return withInt(mod, (p) => rawOf(mod).swmm_gpu_active_device(String(backend), p));
 }
 
 /** The engine's ABI tag, the identity plugins and bindings are checked against. */

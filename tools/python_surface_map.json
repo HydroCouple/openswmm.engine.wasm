@@ -50,20 +50,5 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {
-    "_geopackage.GeoPackage.query_text": "P",
-    "_geopackage.History.journal": "P",
-    "_geopackage.JournalEntry": "P",
-    "_solver.gpu_active_device": "P",
-    "_solver.gpu_device": "P",
-    "_solver.gpu_devices": "P",
-    "_solver.gpu_set_device": "P",
-    "_solver.GpuDevice": "P",
-    "_solver.Solver.plugin_get": "P",
-    "_solver.Solver.plugin_remove": "P",
-    "_solver.Solver.plugin_set": "P",
-    "_solver.Solver.plugins_count": "P",
-    "_solver.Solver.request_cancel": "P",
-    "_solver.Solver.set_run_writers": "P"
-  }
+  "pending": {}
 }

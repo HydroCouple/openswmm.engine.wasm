@@ -33160,6 +33160,86 @@
     }
    ]
   },
+  "SWMM_BackendInfo": {
+   "header": "openswmm_engine.h",
+   "size": 400,
+   "align": 8,
+   "fields": [
+    {
+     "name": "usable",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "device_name",
+     "type": "char[128]",
+     "offset": 4,
+     "size": 128,
+     "count": 128
+    },
+    {
+     "name": "device_mem_bytes",
+     "type": "unsigned long long",
+     "offset": 136,
+     "size": 8
+    },
+    {
+     "name": "reason",
+     "type": "char[256]",
+     "offset": 144,
+     "size": 256,
+     "count": 256
+    }
+   ]
+  },
+  "SWMM_GpuDeviceInfo": {
+   "header": "openswmm_engine.h",
+   "size": 464,
+   "align": 8,
+   "fields": [
+    {
+     "name": "usable",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "name",
+     "type": "char[128]",
+     "offset": 4,
+     "size": 128,
+     "count": 128
+    },
+    {
+     "name": "mem_bytes",
+     "type": "unsigned long long",
+     "offset": 136,
+     "size": 8
+    },
+    {
+     "name": "compute",
+     "type": "char[32]",
+     "offset": 144,
+     "size": 32,
+     "count": 32
+    },
+    {
+     "name": "pci_bus_id",
+     "type": "char[32]",
+     "offset": 176,
+     "size": 32,
+     "count": 32
+    },
+    {
+     "name": "reason",
+     "type": "char[256]",
+     "offset": 208,
+     "size": 256,
+     "count": 256
+    }
+   ]
+  },
   "SWMM_TransportCell": {
    "header": "openswmm_engine.h",
    "size": 104,
@@ -35593,6 +35673,67 @@
      "name": "updated_at",
      "type": "const char*",
      "offset": 20,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnJournalEntry": {
+   "header": "openswmm_scenario.h",
+   "size": 36,
+   "align": 4,
+   "fields": [
+    {
+     "name": "session_id",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "seq",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "at",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "actor",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "agent_session",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "description",
+     "type": "const char*",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "object_refs",
+     "type": "const char*",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "undone",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "revision_id",
+     "type": "const char*",
+     "offset": 32,
      "size": 4
     }
    ]

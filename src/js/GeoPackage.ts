@@ -347,6 +347,25 @@ export class GeoPackage {
       mod._free(p);
     }
   }
+
+  /**
+   * First value of a read-only SQL query as text; `""` for a NULL value.
+   * @throws {@link GeoPackageError} when the query fails or returns no row.
+   */
+  queryText(sql: string): string {
+    const n = this._raw.swmm_gpkg_query_text(this._h, sql, 0, 0);
+    if (n < 0) throw gpkgError("Query failed", this.lastError);
+    const mod = this._mod;
+    const buf = checkedAlloc(mod, n + 1);
+    try {
+      if (this._raw.swmm_gpkg_query_text(this._h, sql, buf, n + 1) < 0) {
+        throw gpkgError("Query failed", this.lastError);
+      }
+      return mod.UTF8ToString(buf, n);
+    } finally {
+      mod._free(buf);
+    }
+  }
 }
 
 // ---- history ---------------------------------------------------------------------------
@@ -448,6 +467,28 @@ export interface Revision {
   scenarios: string[];
   milestones: string[];
   runs: string[];
+}
+
+/** One entry of the intent journal; from {@link History.journal}. */
+export interface JournalEntry {
+  /** Editing session that wrote it. */
+  sessionId: string;
+  /** Position in the session, from 1. */
+  seq: number;
+  /** UTC time it was appended, ISO 8601. */
+  at: string;
+  /** Author. */
+  actor: string;
+  /** Script or AI agent acting for the author; `null` when none. */
+  agentSession: string | null;
+  /** The command's text, or a tool name and its arguments. */
+  description: string;
+  /** The objects it touched, as the JSON array of `{kind, id}` it was appended with; `null` when none. */
+  objectRefs: string | null;
+  /** True when the edit was undone and is in no revision. */
+  undone: boolean;
+  /** Revision that committed it; `null` while uncommitted. */
+  revisionId: string | null;
 }
 
 /** The header and change counts of a patch file; absent text is `""`. */
@@ -877,6 +918,28 @@ export class History {
   journalDraft(): string {
     return this._text("Journal draft failed", 256, (buf, size) =>
       this._raw.swmm_scn_journal_draft(this._gpkg._h, buf, size),
+    );
+  }
+
+  /**
+   * The journal entries of a revision, or the uncommitted ones (`null`), by
+   * time, session and position, undone ones included. Each entry stays whole,
+   * where {@link journalDraft} joins their descriptions.
+   */
+  journal(revisionId: string | null = null): JournalEntry[] {
+    const raw = this._raw;
+    const mod = this._gpkg._mod;
+    return this._list(
+      "Journal failed",
+      (out) => raw.swmm_scn_journal(this._gpkg._h, revisionId, out),
+      (list) =>
+        times(raw.swmm_scn_journal_count(list), (i) => {
+          const row = readRow<Record<string, unknown>>(mod, "SWMM_ScnJournalEntry", (p) =>
+            raw.swmm_scn_journal_get(list, i, p),
+          );
+          return { ...row, undone: !!row.undone } as unknown as JournalEntry;
+        }),
+      (list) => raw.swmm_scn_journal_free(list),
     );
   }
 

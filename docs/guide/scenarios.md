@@ -40,7 +40,7 @@ working copy or the current scenario.
 | `switch(ref, onDirty?, author?, who?)` | Replaces the working copy. Uncommitted changes are refused by default; `"park"` commits them as a loose revision first and `"discard"` drops them. A parked revision is by `author` when given, otherwise by the newest journal entry's author or `openswmm.engine` |
 | `revert(ref, message, author)` | Commits the inverse of a revision |
 | `compare(from?, to?)`, `log(ref?)`, `refs()` | What differs, the revisions behind a reference, and the scenarios and milestones |
-| `journalAppend`, `journalUndo`, `journalRedo`, `journalDraft` | Notes on edits that are not committed yet, and a commit message drafted from them |
+| `journalAppend`, `journalUndo`, `journalRedo`, `journalDraft`, `journal(revisionId?)` | Notes on edits that are not committed yet, a commit message drafted from them, and the entries of a revision or the uncommitted ones |
 | `runRevision(simulationId)` | The revision a saved run used |
 | `exportInp(path, ref?)`, `exportProv(path, simulationId?)` | A revision as an `.inp` file, and the provenance as W3C PROV-JSON |
 

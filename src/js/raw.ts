@@ -5568,6 +5568,62 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_BackendInfo": {
+    "size": 400,
+    "fields": {
+      "usable": {
+        "offset": 0,
+        "type": "int"
+      },
+      "device_name": {
+        "offset": 4,
+        "type": "char[128]",
+        "count": 128
+      },
+      "device_mem_bytes": {
+        "offset": 136,
+        "type": "unsigned long long"
+      },
+      "reason": {
+        "offset": 144,
+        "type": "char[256]",
+        "count": 256
+      }
+    }
+  },
+  "SWMM_GpuDeviceInfo": {
+    "size": 464,
+    "fields": {
+      "usable": {
+        "offset": 0,
+        "type": "int"
+      },
+      "name": {
+        "offset": 4,
+        "type": "char[128]",
+        "count": 128
+      },
+      "mem_bytes": {
+        "offset": 136,
+        "type": "unsigned long long"
+      },
+      "compute": {
+        "offset": 144,
+        "type": "char[32]",
+        "count": 32
+      },
+      "pci_bus_id": {
+        "offset": 176,
+        "type": "char[32]",
+        "count": 32
+      },
+      "reason": {
+        "offset": 208,
+        "type": "char[256]",
+        "count": 256
+      }
+    }
+  },
   "SWMM_TransportCell": {
     "size": 104,
     "fields": {
@@ -7215,6 +7271,47 @@ export const STRUCTS = {
       },
       "updated_at": {
         "offset": 20,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_ScnJournalEntry": {
+    "size": 36,
+    "fields": {
+      "session_id": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "seq": {
+        "offset": 4,
+        "type": "int"
+      },
+      "at": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "actor": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "agent_session": {
+        "offset": 16,
+        "type": "const char*"
+      },
+      "description": {
+        "offset": 20,
+        "type": "const char*"
+      },
+      "object_refs": {
+        "offset": 24,
+        "type": "const char*"
+      },
+      "undone": {
+        "offset": 28,
+        "type": "int"
+      },
+      "revision_id": {
+        "offset": 32,
         "type": "const char*"
       }
     }

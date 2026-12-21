@@ -34,8 +34,18 @@
 // ---------------------------------------------------------------------------
 // Solver (main lifecycle controller)
 // ---------------------------------------------------------------------------
-export { Solver, abiTag, backendInfo, run, runWithCallback } from "./Solver.js";
-export type { BackendInfo, InputError } from "./Solver.js";
+export {
+  Solver,
+  abiTag,
+  backendInfo,
+  gpuActiveDevice,
+  gpuDevice,
+  gpuDevices,
+  gpuSetDevice,
+  run,
+  runWithCallback,
+} from "./Solver.js";
+export type { BackendInfo, GpuDevice, InputError } from "./Solver.js";
 
 // ---------------------------------------------------------------------------
 // Model builder (programmatic model construction)
@@ -128,6 +138,7 @@ export type {
   HistoryChange,
   HistoryRef,
   HistoryStatus,
+  JournalEntry,
   OnDirty,
   PatchChange,
   PatchFilter,
