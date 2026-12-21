@@ -18,6 +18,16 @@ members has a TypeScript counterpart or a recorded exclusion; none is pending.
 
 ### Added
 
+- `ParticleTracker` and `ParticleTrace` (`src/js/ParticleTracking.ts`): particle
+  tracking on a saved 2D results file through the engine's
+  `openswmm_particle_tracking.h` (settings, release schedule, point / segment /
+  triangle / cell / polygon sources, arrival targets, `locate`, `run` with a
+  cancellable progress callback and the run summary), and the `.ptrace-<n>.h5`
+  trace reader (header, settings, sources, targets, released totals, frame
+  times, particle frames, concentration, balance, exits, arrivals). Enums
+  `ParticleDispersion`, `ParticleRelease`, `ParticleSourceKind`,
+  `ParticleState`, `ParticleBalanceTerm`. Real-module test
+  `tests/wasm/particle_tracking.test.ts` over the smoke 2D deck's results.
 - `History.switch(ref, onDirty, author, who)` parks uncommitted changes as a
   revision by `author`, with `who.agentSession` and `who.app`, through
   `swmm_scn_switch_as`; their journal entries keep their own authors. Without

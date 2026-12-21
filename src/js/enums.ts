@@ -1021,3 +1021,43 @@ export enum SummaryObject {
   LINK = 1,
   SUBCATCHMENT = 2,
 }
+
+export enum ParticleDispersion {
+  CONSTANT = 0,
+  ELDER = 1,
+  EDDY_VISCOSITY = 2,
+  FISCHER = 3,
+}
+
+export enum ParticleRelease {
+  PULSE = 0,
+  CONSTANT = 1,
+}
+
+export enum ParticleSourceKind {
+  POINT = 0,
+  SEGMENT = 1,
+  TRIANGLE = 2,
+  CELL = 3,
+  POLYGON = 4,
+}
+
+export enum ParticleState {
+  PENDING = 0,
+  ACTIVE = 1,
+  STRANDED = 2,
+  EXITED_BOUNDARY = 3,
+  EXITED_1D = 4,
+  EXPIRED = 5,
+  UNPLACED = 6,
+}
+
+export enum ParticleBalanceTerm {
+  RELEASED = 0,
+  ACTIVE = 1,
+  STRANDED = 2,
+  EXITED_BOUNDARY = 3,
+  EXITED_1D = 4,
+  DECAYED = 5,
+  EXPIRED = 6,
+}

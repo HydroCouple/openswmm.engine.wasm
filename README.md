@@ -532,6 +532,15 @@ using trace = new FlowTracer(mod, [{ id: "J1" }, { id: "O1", type: NodeType.OUTF
   [{ id: "C1", fromNode: 0, toNode: 1, lengthM: 100 }]);
 trace.prepare("/model.out");
 console.log(trace.estimate("J1").summary.terminal[TraceTerminal.OUTFALL]);
+
+// Particle tracking over saved 2D results (a post-processor, no solver needed):
+using tracker = new ParticleTracker(mod, "/model.2d.h5");
+tracker.schedule = { mass: 2, particleCount: 500 };
+tracker.addSource({ kind: ParticleSourceKind.CELL, cell: 42, sourceId: 1 });
+tracker.addTarget("outlet", [900, 901]);
+const run = tracker.run(null, { progress: (fraction, stage) => false }); // "/model.2d.ptrace-1.h5"
+using ptrace = new ParticleTrace(mod, run.outputPath);
+console.log(run.balance.exitedBoundary, ptrace.readFrame(1).length, ptrace.arrivals(0)[0]);
 ```
 
 | Class | Members |
@@ -542,6 +551,8 @@ console.log(trace.estimate("J1").summary.terminal[TraceTerminal.OUTFALL]);
 | `MaterialSplitParticipant` (`solver.materialSplit`) | the above plus `setTransport`, `bind`, `copyPacket` and the `checkpoint*` pair recovery |
 | `PassiveExchange` (`solver.passiveExchange`) | `enable`, `enableCheckpoint`, `status`, `pool`, `receipt`, `row`, `leg`, `attempt` |
 | `FlowTracer` | `defaultOptions(mod)`, `nodeIds`, `linkIds`, `topology`, `info`, `averages`, `setAverages`, `prepare`, `prepareLive`, `estimate`, `close`; failures raise `TraceError` with a `TraceStatus` code |
+| `ParticleTracker` | `available(mod)`, `defaultSettings(mod)`, `defaultSchedule(mod)`, `defaultPath(mod, results)`, `info`, `settings`, `schedule`, `addSource`, `sources`, `clearSources`, `addTarget`, `targets`, `clearTargets`, `locate`, `run(outputPath, { progress })`, `runInfo`, `close` |
+| `ParticleTrace` | `info`, `settings`, `schedule`, `sources`, `targets`, `released`, `timesDays`, `resultFrames`, `frameSize`, `readFrame`, `concentration`, `balance`, `boundaryExits`, `couplingExits`, `arrivals`, `close`; the `.ptrace-<n>.h5` sidecar the GUI's Particle Tracking reads |
 
 Records are plain objects with camelCase keys (`appliedM3`, `flowM3S`,
 `rateMS`). Split frames and tracers own native memory: close them, or use
@@ -865,6 +876,7 @@ the submodule, and rebuild the binary as well as TypeScript.
 | Simulation services and results | Pollutants, quality, inflows, climate, statistics, mass balance, report snapshot, hot starts, the save schedule and checkpoint sessions; `OutputReader`, `Output2DReader` and `Results` for saved results; `GeoPackage` and `solver.writeGeopackage()`, mirroring Python | Checkpoints are saved only to new destinations (an existing file or folder is never replaced). Bundle export needs a file-backed checkpoint (a `FILES` session). |
 | Scenario history and patches | `History` on a `GeoPackage` project, `inspectPatch`, `applyPatchToInp`, `solver.setRunActor`, `solver.setRunWriters`, mirroring Python | Edit in a `Solver` and save over the project with `writeGeopackage`, with the `GeoPackage` closed meanwhile. |
 | Coupling family | `solver.coupling` (`Coupling`, `DomainSources`: sources, boundaries, forcing, provider frames, receipts, species ledger), `solver.split` (`SplitParticipant`, `SplitFrame`: two peers in one module), `solver.passiveExchange` (V1 snapshots), `solver.materialSplit` and `FlowTracer` (with its HDF5 cache), mirroring Python | The material peer and the split packet codec need an engine built with HydroCouple: in WASM they raise `PluginError`. |
+| Particle tracking | `ParticleTracker` runs a random-walk tracer over a saved 2D results file (`Mesh2_edge_flux` required) and writes the `.ptrace-<n>.h5` sidecar; `ParticleTrace` reads it (frames, concentration, balance, exits, arrivals) | Same engine code and file format as the GUI's Particle Tracking. |
 
 ```ts
 import { TransportDispersionMode } from "@hydrocouple/openswmm-engine-wasm";

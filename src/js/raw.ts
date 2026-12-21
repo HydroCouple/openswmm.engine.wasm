@@ -2263,6 +2263,90 @@ export interface RawApi {
   swmm_output2d_read_double(output: number, dataset: string | null, start: number, count: number, stride: number, values: number, capacity: number): number;
   /** `openswmm_output2d.h` */
   swmm_output2d_read_int64(output: number, dataset: string | null, start: number, count: number, stride: number, values: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_available(): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_error(): string;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_default_settings(settings: number): void;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_default_schedule(schedule: number): void;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_default_path(results_path: string | null, buffer: number, capacity: number, required: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_open(results_path: string | null, tracker: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_close(tracker: number): void;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_info(tracker: number, info: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_set_settings(tracker: number, settings: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_settings(tracker: number, settings: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_set_schedule(tracker: number, schedule: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_schedule(tracker: number, schedule: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_add_source(tracker: number, source: number, ring_xy: number, ring_count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_clear_sources(tracker: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_add_target(tracker: number, name: string | null, cells: number, cell_count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_clear_targets(tracker: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_locate(tracker: number, x: number, y: number, triangle: number, cell: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_run(tracker: number, output_path: string | null, progress: number, user: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_run_info(tracker: number, info: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_output_path(tracker: number, buffer: number, capacity: number, required: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_boundary_exits(tracker: number, triangle: number, edge: number, mass: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_coupling_exits(tracker: number, cell: number, mass: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrack_get_released(tracker: number, source_id: number, particles: number, mass: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_open(path: string | null, trace: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_close(trace: number): void;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_info(trace: number, info: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_results_path(trace: number, buffer: number, capacity: number, required: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_crs(trace: number, buffer: number, capacity: number, required: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_settings(trace: number, settings: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_schedule(trace: number, schedule: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_source(trace: number, index: number, source: number, ring_xy: number, ring_capacity: number, ring_count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_target(trace: number, index: number, name: number, name_capacity: number, name_required: number, cells: number, cell_capacity: number, cell_count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_get_released(trace: number, source_id: number, particles: number, mass: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_times(trace: number, days: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_result_frames(trace: number, frames: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_frame_size(trace: number, frame: number, count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_frame(trace: number, frame: number, records: number, capacity: number, count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_concentration(trace: number, frame: number, values: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_balance(trace: number, rows: number, capacity: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_boundary_exits(trace: number, triangle: number, edge: number, mass: number, capacity: number, count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_coupling_exits(trace: number, cell: number, mass: number, capacity: number, count: number): number;
+  /** `openswmm_particle_tracking.h` */
+  swmm_ptrace_read_arrivals(trace: number, target: number, first_arrival_s: number, mass: number, capacity: number): number;
   /** `openswmm_passive_exchange.h` */
   swmm_passive_exchange_enable(a0: number, capacity: bigint, preflight: number): number;
   /** `openswmm_passive_exchange.h` */
@@ -4496,6 +4580,48 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_output2d_strings", "number", ["number", "string", "number", "number", "number"]);
   bind("swmm_output2d_read_double", "number", ["number", "string", "number", "number", "number", "number", "number"]);
   bind("swmm_output2d_read_int64", "number", ["number", "string", "number", "number", "number", "number", "number"]);
+  bind("swmm_ptrack_available", "number", []);
+  bind("swmm_ptrack_error", "string", []);
+  bind("swmm_ptrack_default_settings", null, ["number"]);
+  bind("swmm_ptrack_default_schedule", null, ["number"]);
+  bind("swmm_ptrack_default_path", "number", ["string", "number", "number", "number"]);
+  bind("swmm_ptrack_open", "number", ["string", "number"]);
+  bind("swmm_ptrack_close", null, ["number"]);
+  bind("swmm_ptrack_get_info", "number", ["number", "number"]);
+  bind("swmm_ptrack_set_settings", "number", ["number", "number"]);
+  bind("swmm_ptrack_get_settings", "number", ["number", "number"]);
+  bind("swmm_ptrack_set_schedule", "number", ["number", "number"]);
+  bind("swmm_ptrack_get_schedule", "number", ["number", "number"]);
+  bind("swmm_ptrack_add_source", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrack_clear_sources", "number", ["number"]);
+  bind("swmm_ptrack_add_target", "number", ["number", "string", "number", "number"]);
+  bind("swmm_ptrack_clear_targets", "number", ["number"]);
+  bind("swmm_ptrack_locate", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrack_run", "number", ["number", "string", "number", "number"]);
+  bind("swmm_ptrack_get_run_info", "number", ["number", "number"]);
+  bind("swmm_ptrack_output_path", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrack_get_boundary_exits", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrack_get_coupling_exits", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrack_get_released", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_open", "number", ["string", "number"]);
+  bind("swmm_ptrace_close", null, ["number"]);
+  bind("swmm_ptrace_get_info", "number", ["number", "number"]);
+  bind("swmm_ptrace_results_path", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrace_crs", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrace_get_settings", "number", ["number", "number"]);
+  bind("swmm_ptrace_get_schedule", "number", ["number", "number"]);
+  bind("swmm_ptrace_get_source", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_get_target", "number", ["number", "number", "number", "number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_get_released", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_times", "number", ["number", "number", "number"]);
+  bind("swmm_ptrace_result_frames", "number", ["number", "number", "number"]);
+  bind("swmm_ptrace_frame_size", "number", ["number", "number", "number"]);
+  bind("swmm_ptrace_read_frame", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_read_concentration", "number", ["number", "number", "number", "number"]);
+  bind("swmm_ptrace_read_balance", "number", ["number", "number", "number"]);
+  bind("swmm_ptrace_read_boundary_exits", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_read_coupling_exits", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_ptrace_read_arrivals", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_passive_exchange_enable", "number", ["number", "bigint", "number"]);
   bind("swmm_passive_exchange_enable_checkpoint", "number", ["number"]);
   bind("swmm_passive_exchange_status_v1", "number", ["number", "number", "number"]);
@@ -6706,6 +6832,383 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_ParticleSettings": {
+    "size": 144,
+    "fields": {
+      "dry_depth_m": {
+        "offset": 0,
+        "type": "double"
+      },
+      "dispersion": {
+        "offset": 8,
+        "type": "int"
+      },
+      "longitudinal_m2s": {
+        "offset": 16,
+        "type": "double"
+      },
+      "transverse_m2s": {
+        "offset": 24,
+        "type": "double"
+      },
+      "elder_longitudinal": {
+        "offset": 32,
+        "type": "double"
+      },
+      "elder_transverse": {
+        "offset": 40,
+        "type": "double"
+      },
+      "schmidt": {
+        "offset": 48,
+        "type": "double"
+      },
+      "fischer_width_m": {
+        "offset": 56,
+        "type": "double"
+      },
+      "fischer_transverse": {
+        "offset": 64,
+        "type": "double"
+      },
+      "courant": {
+        "offset": 72,
+        "type": "double"
+      },
+      "diffusion_number": {
+        "offset": 80,
+        "type": "double"
+      },
+      "max_substeps": {
+        "offset": 88,
+        "type": "int"
+      },
+      "decay_rate_per_s": {
+        "offset": 96,
+        "type": "double"
+      },
+      "decay_while_stranded": {
+        "offset": 104,
+        "type": "int"
+      },
+      "max_life_s": {
+        "offset": 112,
+        "type": "double"
+      },
+      "max_step_s": {
+        "offset": 120,
+        "type": "double"
+      },
+      "output_stride": {
+        "offset": 128,
+        "type": "int"
+      },
+      "seed": {
+        "offset": 136,
+        "type": "uint64_t"
+      }
+    }
+  },
+  "SWMM_ParticleSchedule": {
+    "size": 48,
+    "fields": {
+      "mode": {
+        "offset": 0,
+        "type": "int"
+      },
+      "start_s": {
+        "offset": 8,
+        "type": "double"
+      },
+      "duration_s": {
+        "offset": 16,
+        "type": "double"
+      },
+      "mass": {
+        "offset": 24,
+        "type": "double"
+      },
+      "rate_per_s": {
+        "offset": 32,
+        "type": "double"
+      },
+      "particle_count": {
+        "offset": 40,
+        "type": "int"
+      }
+    }
+  },
+  "SWMM_ParticleSource": {
+    "size": 72,
+    "fields": {
+      "kind": {
+        "offset": 0,
+        "type": "int"
+      },
+      "source_id": {
+        "offset": 4,
+        "type": "int"
+      },
+      "cell": {
+        "offset": 8,
+        "type": "int"
+      },
+      "weight": {
+        "offset": 16,
+        "type": "double"
+      },
+      "x": {
+        "offset": 24,
+        "type": "double[3]",
+        "count": 3
+      },
+      "y": {
+        "offset": 48,
+        "type": "double[3]",
+        "count": 3
+      }
+    }
+  },
+  "SWMM_ParticleResultsInfo": {
+    "size": 88,
+    "fields": {
+      "cell_count": {
+        "offset": 0,
+        "type": "int"
+      },
+      "triangle_count": {
+        "offset": 4,
+        "type": "int"
+      },
+      "vertex_count": {
+        "offset": 8,
+        "type": "int"
+      },
+      "frame_count": {
+        "offset": 12,
+        "type": "int"
+      },
+      "has_edge_flux": {
+        "offset": 16,
+        "type": "int"
+      },
+      "has_mannings_n": {
+        "offset": 20,
+        "type": "int"
+      },
+      "has_eddy_viscosity": {
+        "offset": 24,
+        "type": "int"
+      },
+      "has_coupling_flux": {
+        "offset": 28,
+        "type": "int"
+      },
+      "time_origin_days": {
+        "offset": 32,
+        "type": "double"
+      },
+      "duration_s": {
+        "offset": 40,
+        "type": "double"
+      },
+      "metres_per_model_unit": {
+        "offset": 48,
+        "type": "double"
+      },
+      "extent": {
+        "offset": 56,
+        "type": "double[4]",
+        "count": 4
+      }
+    }
+  },
+  "SWMM_ParticleRunInfo": {
+    "size": 88,
+    "fields": {
+      "output_frames": {
+        "offset": 0,
+        "type": "int"
+      },
+      "particle_count": {
+        "offset": 4,
+        "type": "int"
+      },
+      "unplaced": {
+        "offset": 8,
+        "type": "int"
+      },
+      "held_warnings": {
+        "offset": 12,
+        "type": "int"
+      },
+      "released_count": {
+        "offset": 16,
+        "type": "int"
+      },
+      "boundary_exit_count": {
+        "offset": 20,
+        "type": "int"
+      },
+      "coupling_exit_count": {
+        "offset": 24,
+        "type": "int"
+      },
+      "target_count": {
+        "offset": 28,
+        "type": "int"
+      },
+      "balance": {
+        "offset": 32,
+        "type": "double[7]",
+        "count": 7
+      }
+    }
+  },
+  "SWMM_ParticleTraceInfo": {
+    "size": 192,
+    "fields": {
+      "format_version": {
+        "offset": 0,
+        "type": "int"
+      },
+      "results_frames": {
+        "offset": 4,
+        "type": "int"
+      },
+      "cell_count": {
+        "offset": 8,
+        "type": "int"
+      },
+      "frame_count": {
+        "offset": 12,
+        "type": "int"
+      },
+      "source_count": {
+        "offset": 16,
+        "type": "int"
+      },
+      "target_count": {
+        "offset": 20,
+        "type": "int"
+      },
+      "released_count": {
+        "offset": 24,
+        "type": "int"
+      },
+      "particle_count": {
+        "offset": 28,
+        "type": "int"
+      },
+      "unplaced": {
+        "offset": 32,
+        "type": "int"
+      },
+      "held_warnings": {
+        "offset": 36,
+        "type": "int"
+      },
+      "has_extent": {
+        "offset": 40,
+        "type": "int"
+      },
+      "has_arrival_mass": {
+        "offset": 44,
+        "type": "int"
+      },
+      "metres_per_model_unit": {
+        "offset": 48,
+        "type": "double"
+      },
+      "time_origin_days": {
+        "offset": 56,
+        "type": "double"
+      },
+      "results_size": {
+        "offset": 64,
+        "type": "double"
+      },
+      "results_modified_ms": {
+        "offset": 72,
+        "type": "double"
+      },
+      "extent": {
+        "offset": 80,
+        "type": "double[4]",
+        "count": 4
+      },
+      "range_age": {
+        "offset": 112,
+        "type": "double[2]",
+        "count": 2
+      },
+      "range_mass": {
+        "offset": 128,
+        "type": "double[2]",
+        "count": 2
+      },
+      "range_speed": {
+        "offset": 144,
+        "type": "double[2]",
+        "count": 2
+      },
+      "range_depth": {
+        "offset": 160,
+        "type": "double[2]",
+        "count": 2
+      },
+      "range_concentration": {
+        "offset": 176,
+        "type": "double[2]",
+        "count": 2
+      }
+    }
+  },
+  "SWMM_ParticleRecord": {
+    "size": 64,
+    "fields": {
+      "id": {
+        "offset": 0,
+        "type": "int"
+      },
+      "source": {
+        "offset": 4,
+        "type": "int"
+      },
+      "state": {
+        "offset": 8,
+        "type": "int"
+      },
+      "cell": {
+        "offset": 12,
+        "type": "int"
+      },
+      "x": {
+        "offset": 16,
+        "type": "double"
+      },
+      "y": {
+        "offset": 24,
+        "type": "double"
+      },
+      "age_s": {
+        "offset": 32,
+        "type": "double"
+      },
+      "mass": {
+        "offset": 40,
+        "type": "double"
+      },
+      "speed_mps": {
+        "offset": 48,
+        "type": "double"
+      },
+      "depth_m": {
+        "offset": 56,
+        "type": "double"
+      }
+    }
+  },
   "SWMM_PassiveAmountV1": {
     "size": 520,
     "fields": {
@@ -8444,6 +8947,8 @@ export const CALLBACK_SIGNATURES = {
   SWMM_HydrothermalEdit: "iii",
   /** `const char* (*)(void*, const char*, int)` */
   SWMM_StageOutputCallback: "iiii",
+  /** `int (*)(double, const char*, void*)` */
+  SWMM_ParticleProgress: "idii",
   /** `int (*)(SWMM_Engine, int, SWMM_SplitFrame, SWMM_SplitFrame*, void*)` */
   SWMM_SplitCallback: "iiiiii",
   /** `int (*)(SWMM_Engine, int, const char*, size_t, const char**, size_t*, void*)` */
@@ -8455,4 +8960,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1647;
+export const RAW_FUNCTION_COUNT = 1689;

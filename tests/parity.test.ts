@@ -54,6 +54,7 @@ describe("raw layer", () => {
       SWMM_MaterialTransport: expect.objectContaining({ signature: "iiiiiiii" }),
       SWMM_SurfaceOwnerProgress: expect.objectContaining({ signature: "iiii" }),
       SWMM_TraceProgress: expect.objectContaining({ signature: "idii" }),
+      SWMM_ParticleProgress: expect.objectContaining({ signature: "idii" }),
     });
     expect(CALLBACK_SIGNATURES.SWMM_WarningCallback).toBe("viiii");
   });

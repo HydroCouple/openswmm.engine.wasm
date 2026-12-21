@@ -165,6 +165,14 @@ STRUCTS_OF_INTEREST = [
     # Backends and GPU devices (wave P): openswmm_engine.h
     "SWMM_BackendInfo",
     "SWMM_GpuDeviceInfo",
+    # Particle tracking on saved 2D results: openswmm_particle_tracking.h
+    "SWMM_ParticleSettings",
+    "SWMM_ParticleSchedule",
+    "SWMM_ParticleSource",
+    "SWMM_ParticleResultsInfo",
+    "SWMM_ParticleRunInfo",
+    "SWMM_ParticleTraceInfo",
+    "SWMM_ParticleRecord",
 ]
 
 WASM32 = {

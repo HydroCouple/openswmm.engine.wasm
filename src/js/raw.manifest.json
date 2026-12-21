@@ -21851,6 +21851,780 @@
     ]
    ]
   },
+  "swmm_ptrack_available": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": []
+  },
+  "swmm_ptrack_error": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "const char*",
+   "params": []
+  },
+  "swmm_ptrack_default_settings": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ParticleSettings*",
+     "settings"
+    ]
+   ]
+  },
+  "swmm_ptrack_default_schedule": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ParticleSchedule*",
+     "schedule"
+    ]
+   ]
+  },
+  "swmm_ptrack_default_path": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "results_path"
+    ],
+    [
+     "char*",
+     "buffer"
+    ],
+    [
+     "size_t",
+     "capacity"
+    ],
+    [
+     "size_t*",
+     "required"
+    ]
+   ]
+  },
+  "swmm_ptrack_open": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "results_path"
+    ],
+    [
+     "SWMM_ParticleTracker*",
+     "tracker"
+    ]
+   ]
+  },
+  "swmm_ptrack_close": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_info": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "SWMM_ParticleResultsInfo*",
+     "info"
+    ]
+   ]
+  },
+  "swmm_ptrack_set_settings": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "const SWMM_ParticleSettings*",
+     "settings"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_settings": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "SWMM_ParticleSettings*",
+     "settings"
+    ]
+   ]
+  },
+  "swmm_ptrack_set_schedule": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "const SWMM_ParticleSchedule*",
+     "schedule"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_schedule": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "SWMM_ParticleSchedule*",
+     "schedule"
+    ]
+   ]
+  },
+  "swmm_ptrack_add_source": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "const SWMM_ParticleSource*",
+     "source"
+    ],
+    [
+     "const double*",
+     "ring_xy"
+    ],
+    [
+     "int",
+     "ring_count"
+    ]
+   ]
+  },
+  "swmm_ptrack_clear_sources": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ]
+   ]
+  },
+  "swmm_ptrack_add_target": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "const char*",
+     "name"
+    ],
+    [
+     "const int*",
+     "cells"
+    ],
+    [
+     "int",
+     "cell_count"
+    ]
+   ]
+  },
+  "swmm_ptrack_clear_targets": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ]
+   ]
+  },
+  "swmm_ptrack_locate": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "double",
+     "x"
+    ],
+    [
+     "double",
+     "y"
+    ],
+    [
+     "int*",
+     "triangle"
+    ],
+    [
+     "int*",
+     "cell"
+    ]
+   ]
+  },
+  "swmm_ptrack_run": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "const char*",
+     "output_path"
+    ],
+    [
+     "SWMM_ParticleProgress",
+     "progress"
+    ],
+    [
+     "void*",
+     "user"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_run_info": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "SWMM_ParticleRunInfo*",
+     "info"
+    ]
+   ]
+  },
+  "swmm_ptrack_output_path": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "char*",
+     "buffer"
+    ],
+    [
+     "size_t",
+     "capacity"
+    ],
+    [
+     "size_t*",
+     "required"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_boundary_exits": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "int*",
+     "triangle"
+    ],
+    [
+     "int*",
+     "edge"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_coupling_exits": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "int*",
+     "cell"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrack_get_released": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTracker",
+     "tracker"
+    ],
+    [
+     "int*",
+     "source_id"
+    ],
+    [
+     "int*",
+     "particles"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_open": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "path"
+    ],
+    [
+     "SWMM_ParticleTrace*",
+     "trace"
+    ]
+   ]
+  },
+  "swmm_ptrace_close": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_info": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "SWMM_ParticleTraceInfo*",
+     "info"
+    ]
+   ]
+  },
+  "swmm_ptrace_results_path": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "char*",
+     "buffer"
+    ],
+    [
+     "size_t",
+     "capacity"
+    ],
+    [
+     "size_t*",
+     "required"
+    ]
+   ]
+  },
+  "swmm_ptrace_crs": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "char*",
+     "buffer"
+    ],
+    [
+     "size_t",
+     "capacity"
+    ],
+    [
+     "size_t*",
+     "required"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_settings": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "SWMM_ParticleSettings*",
+     "settings"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_schedule": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "SWMM_ParticleSchedule*",
+     "schedule"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_source": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ParticleSource*",
+     "source"
+    ],
+    [
+     "double*",
+     "ring_xy"
+    ],
+    [
+     "int",
+     "ring_capacity"
+    ],
+    [
+     "int*",
+     "ring_count"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_target": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "char*",
+     "name"
+    ],
+    [
+     "size_t",
+     "name_capacity"
+    ],
+    [
+     "size_t*",
+     "name_required"
+    ],
+    [
+     "int*",
+     "cells"
+    ],
+    [
+     "int",
+     "cell_capacity"
+    ],
+    [
+     "int*",
+     "cell_count"
+    ]
+   ]
+  },
+  "swmm_ptrace_get_released": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int*",
+     "source_id"
+    ],
+    [
+     "int*",
+     "particles"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_times": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "double*",
+     "days"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_result_frames": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int*",
+     "frames"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_frame_size": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "frame"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_frame": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "frame"
+    ],
+    [
+     "SWMM_ParticleRecord*",
+     "records"
+    ],
+    [
+     "int",
+     "capacity"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_concentration": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "frame"
+    ],
+    [
+     "float*",
+     "values"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_balance": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "double*",
+     "rows"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_boundary_exits": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int*",
+     "triangle"
+    ],
+    [
+     "int*",
+     "edge"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_coupling_exits": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int*",
+     "cell"
+    ],
+    [
+     "double*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_ptrace_read_arrivals": {
+   "header": "openswmm_particle_tracking.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ParticleTrace",
+     "trace"
+    ],
+    [
+     "int",
+     "target"
+    ],
+    [
+     "float*",
+     "first_arrival_s"
+    ],
+    [
+     "float*",
+     "mass"
+    ],
+    [
+     "int",
+     "capacity"
+    ]
+   ]
+  },
   "swmm_passive_exchange_enable": {
    "header": "openswmm_passive_exchange.h",
    "ret": "int",
@@ -34836,6 +35610,563 @@
     }
    ]
   },
+  "SWMM_ParticleSettings": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 144,
+   "align": 8,
+   "fields": [
+    {
+     "name": "dry_depth_m",
+     "type": "double",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "dispersion",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "longitudinal_m2s",
+     "type": "double",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "transverse_m2s",
+     "type": "double",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "elder_longitudinal",
+     "type": "double",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "elder_transverse",
+     "type": "double",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "schmidt",
+     "type": "double",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "fischer_width_m",
+     "type": "double",
+     "offset": 56,
+     "size": 8
+    },
+    {
+     "name": "fischer_transverse",
+     "type": "double",
+     "offset": 64,
+     "size": 8
+    },
+    {
+     "name": "courant",
+     "type": "double",
+     "offset": 72,
+     "size": 8
+    },
+    {
+     "name": "diffusion_number",
+     "type": "double",
+     "offset": 80,
+     "size": 8
+    },
+    {
+     "name": "max_substeps",
+     "type": "int",
+     "offset": 88,
+     "size": 4
+    },
+    {
+     "name": "decay_rate_per_s",
+     "type": "double",
+     "offset": 96,
+     "size": 8
+    },
+    {
+     "name": "decay_while_stranded",
+     "type": "int",
+     "offset": 104,
+     "size": 4
+    },
+    {
+     "name": "max_life_s",
+     "type": "double",
+     "offset": 112,
+     "size": 8
+    },
+    {
+     "name": "max_step_s",
+     "type": "double",
+     "offset": 120,
+     "size": 8
+    },
+    {
+     "name": "output_stride",
+     "type": "int",
+     "offset": 128,
+     "size": 4
+    },
+    {
+     "name": "seed",
+     "type": "uint64_t",
+     "offset": 136,
+     "size": 8
+    }
+   ]
+  },
+  "SWMM_ParticleSchedule": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 48,
+   "align": 8,
+   "fields": [
+    {
+     "name": "mode",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "start_s",
+     "type": "double",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "duration_s",
+     "type": "double",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "mass",
+     "type": "double",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "rate_per_s",
+     "type": "double",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "particle_count",
+     "type": "int",
+     "offset": 40,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ParticleSource": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 72,
+   "align": 8,
+   "fields": [
+    {
+     "name": "kind",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "source_id",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "cell",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "weight",
+     "type": "double",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "x",
+     "type": "double[3]",
+     "offset": 24,
+     "size": 24,
+     "count": 3
+    },
+    {
+     "name": "y",
+     "type": "double[3]",
+     "offset": 48,
+     "size": 24,
+     "count": 3
+    }
+   ]
+  },
+  "SWMM_ParticleResultsInfo": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 88,
+   "align": 8,
+   "fields": [
+    {
+     "name": "cell_count",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "triangle_count",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "vertex_count",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "frame_count",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "has_edge_flux",
+     "type": "int",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "has_mannings_n",
+     "type": "int",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "has_eddy_viscosity",
+     "type": "int",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "has_coupling_flux",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "time_origin_days",
+     "type": "double",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "duration_s",
+     "type": "double",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "metres_per_model_unit",
+     "type": "double",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "extent",
+     "type": "double[4]",
+     "offset": 56,
+     "size": 32,
+     "count": 4
+    }
+   ]
+  },
+  "SWMM_ParticleRunInfo": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 88,
+   "align": 8,
+   "fields": [
+    {
+     "name": "output_frames",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "particle_count",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "unplaced",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "held_warnings",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "released_count",
+     "type": "int",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "boundary_exit_count",
+     "type": "int",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "coupling_exit_count",
+     "type": "int",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "target_count",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "balance",
+     "type": "double[7]",
+     "offset": 32,
+     "size": 56,
+     "count": 7
+    }
+   ]
+  },
+  "SWMM_ParticleTraceInfo": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 192,
+   "align": 8,
+   "fields": [
+    {
+     "name": "format_version",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "results_frames",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "cell_count",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "frame_count",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "source_count",
+     "type": "int",
+     "offset": 16,
+     "size": 4
+    },
+    {
+     "name": "target_count",
+     "type": "int",
+     "offset": 20,
+     "size": 4
+    },
+    {
+     "name": "released_count",
+     "type": "int",
+     "offset": 24,
+     "size": 4
+    },
+    {
+     "name": "particle_count",
+     "type": "int",
+     "offset": 28,
+     "size": 4
+    },
+    {
+     "name": "unplaced",
+     "type": "int",
+     "offset": 32,
+     "size": 4
+    },
+    {
+     "name": "held_warnings",
+     "type": "int",
+     "offset": 36,
+     "size": 4
+    },
+    {
+     "name": "has_extent",
+     "type": "int",
+     "offset": 40,
+     "size": 4
+    },
+    {
+     "name": "has_arrival_mass",
+     "type": "int",
+     "offset": 44,
+     "size": 4
+    },
+    {
+     "name": "metres_per_model_unit",
+     "type": "double",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "time_origin_days",
+     "type": "double",
+     "offset": 56,
+     "size": 8
+    },
+    {
+     "name": "results_size",
+     "type": "double",
+     "offset": 64,
+     "size": 8
+    },
+    {
+     "name": "results_modified_ms",
+     "type": "double",
+     "offset": 72,
+     "size": 8
+    },
+    {
+     "name": "extent",
+     "type": "double[4]",
+     "offset": 80,
+     "size": 32,
+     "count": 4
+    },
+    {
+     "name": "range_age",
+     "type": "double[2]",
+     "offset": 112,
+     "size": 16,
+     "count": 2
+    },
+    {
+     "name": "range_mass",
+     "type": "double[2]",
+     "offset": 128,
+     "size": 16,
+     "count": 2
+    },
+    {
+     "name": "range_speed",
+     "type": "double[2]",
+     "offset": 144,
+     "size": 16,
+     "count": 2
+    },
+    {
+     "name": "range_depth",
+     "type": "double[2]",
+     "offset": 160,
+     "size": 16,
+     "count": 2
+    },
+    {
+     "name": "range_concentration",
+     "type": "double[2]",
+     "offset": 176,
+     "size": 16,
+     "count": 2
+    }
+   ]
+  },
+  "SWMM_ParticleRecord": {
+   "header": "openswmm_particle_tracking.h",
+   "size": 64,
+   "align": 8,
+   "fields": [
+    {
+     "name": "id",
+     "type": "int",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "source",
+     "type": "int",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "state",
+     "type": "int",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "cell",
+     "type": "int",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "x",
+     "type": "double",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "y",
+     "type": "double",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "age_s",
+     "type": "double",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "mass",
+     "type": "double",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "speed_mps",
+     "type": "double",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "depth_m",
+     "type": "double",
+     "offset": 56,
+     "size": 8
+    }
+   ]
+  },
   "SWMM_PassiveAmountV1": {
    "header": "openswmm_passive_exchange.h",
    "size": 520,
@@ -37587,6 +38918,24 @@
     ]
    ],
    "signature": "iiii"
+  },
+  "SWMM_ParticleProgress": {
+   "ret": "int",
+   "params": [
+    [
+     "double",
+     "fraction"
+    ],
+    [
+     "const char*",
+     "stage"
+    ],
+    [
+     "void*",
+     "user"
+    ]
+   ],
+   "signature": "idii"
   },
   "SWMM_SplitCallback": {
    "ret": "int",

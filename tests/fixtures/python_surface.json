@@ -1052,6 +1052,36 @@
     ],
     "members": {}
    },
+   "ParticleBalanceTerm": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "ParticleDispersion": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "ParticleRelease": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "ParticleSourceKind": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
+   "ParticleState": {
+    "bases": [
+     "IntEnum"
+    ],
+    "members": {}
+   },
    "PatternType": {
     "bases": [
      "IntEnum"
@@ -2997,6 +3027,223 @@
      "max_overflow": "property",
      "time_flooded": "property",
      "vol_flooded": "property"
+    }
+   }
+  },
+  "functions": []
+ },
+ "_particle_tracking": {
+  "classes": {
+   "ArrivalTarget": {
+    "bases": [],
+    "members": {
+     "cells": "property",
+     "name": "property"
+    }
+   },
+   "BoundaryExit": {
+    "bases": [],
+    "members": {
+     "edge": "property",
+     "mass": "property",
+     "triangle": "property"
+    }
+   },
+   "CouplingExit": {
+    "bases": [],
+    "members": {
+     "cell": "property",
+     "mass": "property"
+    }
+   },
+   "ParticleBalance": {
+    "bases": [],
+    "members": {
+     "active": "property",
+     "decayed": "property",
+     "exited_1d": "property",
+     "exited_boundary": "property",
+     "expired": "property",
+     "released": "property",
+     "stranded": "property"
+    }
+   },
+   "ParticleFrame": {
+    "bases": [],
+    "members": {
+     "__len__": "dunder",
+     "age_s": "property",
+     "cell": "property",
+     "depth_m": "property",
+     "id": "property",
+     "mass": "property",
+     "result_frame": "property",
+     "source": "property",
+     "speed_mps": "property",
+     "state": "property",
+     "time_days": "property",
+     "x": "property",
+     "y": "property"
+    }
+   },
+   "ParticleResultsInfo": {
+    "bases": [],
+    "members": {
+     "cell_count": "property",
+     "duration_s": "property",
+     "extent": "property",
+     "frame_count": "property",
+     "has_coupling_flux": "property",
+     "has_eddy_viscosity": "property",
+     "has_edge_flux": "property",
+     "has_mannings_n": "property",
+     "metres_per_model_unit": "property",
+     "time_origin_days": "property",
+     "triangle_count": "property",
+     "vertex_count": "property"
+    }
+   },
+   "ParticleRunInfo": {
+    "bases": [],
+    "members": {
+     "balance": "property",
+     "boundary_exits": "property",
+     "coupling_exits": "property",
+     "held_warnings": "property",
+     "output_frames": "property",
+     "output_path": "property",
+     "particle_count": "property",
+     "released": "property",
+     "target_count": "property",
+     "unplaced": "property"
+    }
+   },
+   "ParticleSchedule": {
+    "bases": [],
+    "members": {
+     "duration_s": "property",
+     "mass": "property",
+     "mode": "property",
+     "particle_count": "property",
+     "rate_per_s": "property",
+     "start_s": "property"
+    }
+   },
+   "ParticleSettings": {
+    "bases": [],
+    "members": {
+     "courant": "property",
+     "decay_rate_per_s": "property",
+     "decay_while_stranded": "property",
+     "diffusion_number": "property",
+     "dispersion": "property",
+     "dry_depth_m": "property",
+     "elder_longitudinal": "property",
+     "elder_transverse": "property",
+     "fischer_transverse": "property",
+     "fischer_width_m": "property",
+     "longitudinal_m2s": "property",
+     "max_life_s": "property",
+     "max_step_s": "property",
+     "max_substeps": "property",
+     "output_stride": "property",
+     "schmidt": "property",
+     "seed": "property",
+     "transverse_m2s": "property"
+    }
+   },
+   "ParticleSource": {
+    "bases": [],
+    "members": {
+     "cell": "property",
+     "kind": "property",
+     "points": "property",
+     "source_id": "property",
+     "weight": "property"
+    }
+   },
+   "ParticleTrace": {
+    "bases": [],
+    "members": {
+     "__enter__": "dunder",
+     "__exit__": "dunder",
+     "arrivals": "method",
+     "balance": "method",
+     "boundary_exits": "method",
+     "close": "method",
+     "concentration": "method",
+     "coupling_exits": "method",
+     "frame_size": "method",
+     "info": "property",
+     "path": "property",
+     "read_frame": "method",
+     "released": "property",
+     "result_frames": "property",
+     "schedule": "property",
+     "settings": "property",
+     "sources": "property",
+     "targets": "property",
+     "times_days": "property"
+    }
+   },
+   "ParticleTraceInfo": {
+    "bases": [],
+    "members": {
+     "cell_count": "property",
+     "crs": "property",
+     "extent": "property",
+     "format_version": "property",
+     "frame_count": "property",
+     "has_arrival_mass": "property",
+     "held_warnings": "property",
+     "metres_per_model_unit": "property",
+     "particle_count": "property",
+     "range_age": "property",
+     "range_concentration": "property",
+     "range_depth": "property",
+     "range_mass": "property",
+     "range_speed": "property",
+     "results_frames": "property",
+     "results_modified_ms": "property",
+     "results_path": "property",
+     "results_size": "property",
+     "source_count": "property",
+     "target_count": "property",
+     "time_origin_days": "property",
+     "unplaced": "property"
+    }
+   },
+   "ParticleTracker": {
+    "bases": [],
+    "members": {
+     "__enter__": "dunder",
+     "__exit__": "dunder",
+     "add_source": "method",
+     "add_target": "method",
+     "available": "method",
+     "clear_sources": "method",
+     "clear_targets": "method",
+     "close": "method",
+     "default_path": "method",
+     "default_schedule": "method",
+     "default_settings": "method",
+     "info": "property",
+     "locate": "method",
+     "path": "property",
+     "run": "method",
+     "run_info": "property",
+     "schedule": "property",
+     "settings": "property",
+     "sources": "property",
+     "targets": "property"
+    }
+   },
+   "ReleaseTotal": {
+    "bases": [],
+    "members": {
+     "mass": "property",
+     "particles": "property",
+     "source_id": "property"
     }
    }
   },

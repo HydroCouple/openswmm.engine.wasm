@@ -444,3 +444,19 @@ export type {
   TraceResult,
   TraceProgress,
 } from "./Trace.js";
+export { ParticleTracker, ParticleTrace } from "./ParticleTracking.js";
+export type {
+  ParticleSettings,
+  ParticleSchedule,
+  ParticleSource,
+  ArrivalTarget,
+  ParticleResultsInfo,
+  ParticleBalance,
+  ReleaseTotal,
+  BoundaryExit,
+  CouplingExit,
+  ParticleRunInfo,
+  ParticleTraceInfo,
+  ParticleFrame,
+  ParticleProgress,
+} from "./ParticleTracking.js";
