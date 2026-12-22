@@ -142,6 +142,12 @@ static_assert(std::is_same_v<decltype(&swmm_2d_get_continuity_error), int (*)(SW
 static_assert(std::is_same_v<decltype(&swmm_2d_get_mass_balance), int (*)(SWMM_Engine, double*, double*, double*, double*, double*, double*, double*, double*, double*, double*)>, "swmm_2d_get_mass_balance: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_2d_force_rainfall), int (*)(SWMM_Engine, int, double, int, int)>, "swmm_2d_force_rainfall: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_2d_force_rainfall_uniform), int (*)(SWMM_Engine, double, int, int)>, "swmm_2d_force_rainfall_uniform: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_force_rainfall_bulk), int (*)(SWMM_Engine, const int*, const double*, int, int, int)>, "swmm_2d_force_rainfall_bulk: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_rainfall_tags_count), int (*)(SWMM_Engine, int*)>, "swmm_2d_rainfall_tags_count: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_rainfall_tags_get_tag), int (*)(SWMM_Engine, int, char*, int)>, "swmm_2d_rainfall_tags_get_tag: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_rainfall_tags_get), int (*)(SWMM_Engine, int, int*, double*)>, "swmm_2d_rainfall_tags_get: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_rainfall_tags_set), int (*)(SWMM_Engine, const char*, int, double)>, "swmm_2d_rainfall_tags_set: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_2d_rainfall_tags_remove), int (*)(SWMM_Engine, const char*)>, "swmm_2d_rainfall_tags_remove: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_2d_force_evap), int (*)(SWMM_Engine, int, double, int, int)>, "swmm_2d_force_evap: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_2d_force_evap_uniform), int (*)(SWMM_Engine, double, int, int)>, "swmm_2d_force_evap_uniform: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_2d_force_coupling_flux), int (*)(SWMM_Engine, int, double, int, int)>, "swmm_2d_force_coupling_flux: prototype drift");
@@ -1405,6 +1411,11 @@ static_assert(std::is_same_v<decltype(&swmm_scn_update_change_count), int (*)(SW
 static_assert(std::is_same_v<decltype(&swmm_scn_update_change_get), int (*)(SWMM_ScnUpdateReport, int, int, SWMM_ScnUpdateChange*)>, "swmm_scn_update_change_get: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_update_batch), const char* (*)(SWMM_ScnUpdateReport)>, "swmm_scn_update_batch: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_update_free), void (*)(SWMM_ScnUpdateReport)>, "swmm_scn_update_free: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_attach), int (*)(SWMM_Gpkg, const char*, const char*, const char*, const SWMM_ScnActor*)>, "swmm_scn_attach: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_attachments), int (*)(SWMM_Gpkg, const char*, const char*, SWMM_ScnAttachments*)>, "swmm_scn_attachments: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_attachments_count), int (*)(SWMM_ScnAttachments)>, "swmm_scn_attachments_count: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_attachments_get), int (*)(SWMM_ScnAttachments, int, SWMM_ScnAttachment*)>, "swmm_scn_attachments_get: prototype drift");
+static_assert(std::is_same_v<decltype(&swmm_scn_attachments_free), void (*)(SWMM_ScnAttachments)>, "swmm_scn_attachments_free: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_export_inp), int (*)(SWMM_Gpkg, const char*, const char*)>, "swmm_scn_export_inp: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_scn_export_prov), int (*)(SWMM_Gpkg, const char*, const char*)>, "swmm_scn_export_prov: prototype drift");
 static_assert(std::is_same_v<decltype(&swmm_snow_get_model), int (*)(SWMM_Engine, int*)>, "swmm_snow_get_model: prototype drift");
@@ -2586,6 +2597,12 @@ static_assert(offsetof(SWMM_ScnUpdateChange, value) == 44, "SWMM_ScnUpdateChange
 static_assert(offsetof(SWMM_ScnUpdateChange, can_keep) == 48, "SWMM_ScnUpdateChange.can_keep: offset");
 static_assert(offsetof(SWMM_ScnUpdateChange, can_take) == 52, "SWMM_ScnUpdateChange.can_take: offset");
 static_assert(offsetof(SWMM_ScnUpdateChange, can_value) == 56, "SWMM_ScnUpdateChange.can_value: offset");
+static_assert(sizeof(SWMM_ScnAttachment) == 20, "SWMM_ScnAttachment: size");
+static_assert(offsetof(SWMM_ScnAttachment, revision_id) == 0, "SWMM_ScnAttachment.revision_id: offset");
+static_assert(offsetof(SWMM_ScnAttachment, kind) == 4, "SWMM_ScnAttachment.kind: offset");
+static_assert(offsetof(SWMM_ScnAttachment, content) == 8, "SWMM_ScnAttachment.content: offset");
+static_assert(offsetof(SWMM_ScnAttachment, created_at) == 12, "SWMM_ScnAttachment.created_at: offset");
+static_assert(offsetof(SWMM_ScnAttachment, actor) == 16, "SWMM_ScnAttachment.actor: offset");
 static_assert(sizeof(SWMM_UebSnowpack) == 48, "SWMM_UebSnowpack: size");
 static_assert(offsetof(SWMM_UebSnowpack, model) == 0, "SWMM_UebSnowpack.model: offset");
 static_assert(offsetof(SWMM_UebSnowpack, forest_fraction) == 8, "SWMM_UebSnowpack.forest_fraction: offset");

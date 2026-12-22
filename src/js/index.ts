@@ -153,6 +153,7 @@ export type {
   PatchResolution,
   Revision,
   RunEvent,
+  Attachment,
   UpdateAnswer,
   UpdateChange,
   UpdateMethod,
@@ -372,11 +373,12 @@ export type { Catalog, CatalogEntry } from "./catalog.js";
 // ---------------------------------------------------------------------------
 export { RefinementForest } from "./RefinementForest.js";
 export type { ForestClosure, ForestNode, IntRows } from "./RefinementForest.js";
-export { Surface2D, Infiltration2D, Infil2DDefaults } from "./Surface2D.js";
+export { Surface2D, Infiltration2D, Infil2DDefaults, Rainfall2DTags } from "./Surface2D.js";
 export type {
   SurfaceForcingOptions,
   TriangleCouplingRow,
   RainfallWeights,
+  Rainfall2DRow,
   EdgeGeometry,
   MassBalance2D,
   RunStats2D,

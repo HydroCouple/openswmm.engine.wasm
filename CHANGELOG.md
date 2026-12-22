@@ -13,11 +13,19 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to ee56467a. Every one of its 3,002 Python
+The engine pin moves from 6d1a6f9e to 1dd61b13. Every one of its 3,021 Python
 members has a TypeScript counterpart or a recorded exclusion; none is pending.
 
 ### Added
 
+- 2D rainfall by region and in bulk (HydroCouple/openswmm.engine#411).
+  `solver.surface2d.rainfallTags` (`Rainfall2DTags`, `Rainfall2DRow`) is a live
+  mapping of the `[2D_RAINFALL]` rows, which give the cells of a region tag
+  their own gage and factor; `surface2d.forceRainfallBulk(values, idx?, options?)`
+  forces every cell, or the listed ones, in one call.
+- `history.attach(kind, content, author, ref?, who?)` and
+  `history.attachments(ref?, kind?)` (`Attachment`) keep text with a revision,
+  such as a map view.
 - Merges and updates of scenario history, mirroring Python's `_geopackage`:
   `history.merge(theirs)` combines a revision into the working copy and
   `history.resolve(seq, choice)` answers one conflict (`MergeResult`,

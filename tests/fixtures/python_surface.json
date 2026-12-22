@@ -99,6 +99,27 @@
      "tag": "property"
     }
    },
+   "Rainfall2DRow": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "factor": "property",
+     "gage": "property"
+    }
+   },
+   "Rainfall2DTags": {
+    "bases": [
+     "MutableMapping[str, Rainfall2DRow]"
+    ],
+    "members": {
+     "__delitem__": "dunder",
+     "__getitem__": "dunder",
+     "__iter__": "dunder",
+     "__len__": "dunder",
+     "__setitem__": "dunder"
+    }
+   },
    "RefinementForest": {
     "bases": [],
     "members": {
@@ -140,6 +161,7 @@
      "force_evap": "method",
      "force_evap_uniform": "method",
      "force_rainfall": "method",
+     "force_rainfall_bulk": "method",
      "force_rainfall_uniform": "method",
      "geometry_scale_to_si": "property",
      "get_cell_neighbours": "method",
@@ -218,6 +240,7 @@
      "prepare_for_edit": "method",
      "preview_surface_owners": "method",
      "quality": "property",
+     "rainfall_tags": "property",
      "rainfall_weights": "method",
      "refinement_check": "method",
      "refinement_rows": "method",
@@ -1555,6 +1578,18 @@
  },
  "_geopackage": {
   "classes": {
+   "Attachment": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "actor": "property",
+     "content": "property",
+     "created_at": "property",
+     "kind": "property",
+     "revision_id": "property"
+    }
+   },
    "ControlAction": {
     "bases": [
      "NamedTuple"
@@ -1607,6 +1642,8 @@
     "members": {
      "adopt": "method",
      "apply_patch": "method",
+     "attach": "method",
+     "attachments": "method",
      "check_patch": "method",
      "commit": "method",
      "compare": "method",

@@ -149,6 +149,7 @@ STRUCTS_OF_INTEREST = [
     "SWMM_TraceSummary",
     # Scenario history (wave S): openswmm_scenario.h
     "SWMM_ScnActor",
+    "SWMM_ScnAttachment",
     "SWMM_ScnStatus",
     "SWMM_ScnChange",
     "SWMM_ScnRevision",

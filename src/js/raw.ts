@@ -190,6 +190,18 @@ export interface RawApi {
   /** `openswmm_2d.h` */
   swmm_2d_force_rainfall_uniform(engine: number, value: number, mode: number, persist: number): number;
   /** `openswmm_2d.h` */
+  swmm_2d_force_rainfall_bulk(engine: number, idx: number, values: number, count: number, mode: number, persist: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_rainfall_tags_count(engine: number, count: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_rainfall_tags_get_tag(engine: number, row: number, buf: number, buflen: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_rainfall_tags_get(engine: number, row: number, gage_idx: number, factor: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_rainfall_tags_set(engine: number, tag: string | null, gage_idx: number, factor: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_rainfall_tags_remove(engine: number, tag: string | null): number;
+  /** `openswmm_2d.h` */
   swmm_2d_force_evap(engine: number, idx: number, value: number, mode: number, persist: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_force_evap_uniform(engine: number, value: number, mode: number, persist: number): number;
@@ -2716,6 +2728,16 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_update_free(report: number): void;
   /** `openswmm_scenario.h` */
+  swmm_scn_attach(g: number, ref: string | null, kind: string | null, content: string | null, who: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_attachments(g: number, ref: string | null, kind: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_attachments_count(list: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_attachments_get(list: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_attachments_free(list: number): void;
+  /** `openswmm_scenario.h` */
   swmm_scn_export_inp(g: number, ref: string | null, inp_path: string | null): number;
   /** `openswmm_scenario.h` */
   swmm_scn_export_prov(g: number, simulation_id: string | null, path: string | null): number;
@@ -3591,6 +3613,12 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_2d_get_mass_balance", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
   bind("swmm_2d_force_rainfall", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_2d_force_rainfall_uniform", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_force_rainfall_bulk", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_rainfall_tags_count", "number", ["number", "number"]);
+  bind("swmm_2d_rainfall_tags_get_tag", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_rainfall_tags_get", "number", ["number", "number", "number", "number"]);
+  bind("swmm_2d_rainfall_tags_set", "number", ["number", "string", "number", "number"]);
+  bind("swmm_2d_rainfall_tags_remove", "number", ["number", "string"]);
   bind("swmm_2d_force_evap", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_2d_force_evap_uniform", "number", ["number", "number", "number", "number"]);
   bind("swmm_2d_force_coupling_flux", "number", ["number", "number", "number", "number", "number"]);
@@ -4854,6 +4882,11 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_update_change_get", "number", ["number", "number", "number", "number"]);
   bind("swmm_scn_update_batch", "string", ["number"]);
   bind("swmm_scn_update_free", null, ["number"]);
+  bind("swmm_scn_attach", "number", ["number", "string", "string", "string", "number"]);
+  bind("swmm_scn_attachments", "number", ["number", "string", "string", "number"]);
+  bind("swmm_scn_attachments_count", "number", ["number"]);
+  bind("swmm_scn_attachments_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_attachments_free", null, ["number"]);
   bind("swmm_scn_export_inp", "number", ["number", "string", "string"]);
   bind("swmm_scn_export_prov", "number", ["number", "string", "string"]);
   bind("swmm_snow_get_model", "number", ["number", "number"]);
@@ -8568,6 +8601,31 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_ScnAttachment": {
+    "size": 20,
+    "fields": {
+      "revision_id": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "kind": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "content": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "created_at": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "actor": {
+        "offset": 16,
+        "type": "const char*"
+      }
+    }
+  },
   "SWMM_UebSnowpack": {
     "size": 48,
     "fields": {
@@ -9356,4 +9414,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1713;
+export const RAW_FUNCTION_COUNT = 1724;

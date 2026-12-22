@@ -99,6 +99,14 @@ export interface RainfallWeights {
   readonly weights: Float64Array;
 }
 
+/** One `[2D_RAINFALL]` row: the gage and factor a region's cells take. */
+export interface Rainfall2DRow {
+  /** Rain gage index. */
+  readonly gage: number;
+  /** Multiplier on the gage's rainfall, `>= 0`. */
+  readonly factor: number;
+}
+
 /** Time-invariant edge geometry, `[cell * edgeStride + localEdge]`. */
 export interface EdgeGeometry {
   readonly length: Float64Array;
@@ -657,6 +665,33 @@ export class Surface2D {
   forceRainfallUniform(value: number, opts: SurfaceForcingOptions = {}): void {
     const [mode, persist] = forcing(opts);
     raiseForCode(this.raw.swmm_2d_force_rainfall_uniform(this.handle, value, mode, persist));
+  }
+  /**
+   * Force rainfall rates (m/s) in one call, which syncs a GPU backend once.
+   * @param values One rate per cell, or one per entry of `idx`.
+   * @param idx    The cells to force; `null` for every cell. Cells not listed
+   *               keep what they had. A bad cell or rate changes nothing.
+   */
+  forceRainfallBulk(
+    values: ArrayLike<number>,
+    idx: ArrayLike<number> | null = null,
+    opts: SurfaceForcingOptions = {},
+  ): void {
+    const [mode, persist] = forcing(opts);
+    if (idx !== null && idx.length !== values.length)
+      throw new BadParamError(`${idx.length} cells but ${values.length} rainfall rates`);
+    const call = (cells: number) =>
+      withDoubleInput(this.mod, values, (p, n) =>
+        this.raw.swmm_2d_force_rainfall_bulk(this.handle, cells, p, n, mode, persist),
+      );
+    if (idx === null) {
+      call(0);
+      return;
+    }
+    scratch(this.mod, 4 * Math.max(idx.length, 1), (cells) => {
+      this.mod.HEAP32.set(Array.from(idx), cells / 4);
+      call(cells);
+    });
   }
   /** Force an evaporation demand (m/s) on one cell; dry cells stop losing water. */
   forceEvap(idx: number, value: number, opts: SurfaceForcingOptions = {}): void {
@@ -1441,6 +1476,11 @@ export class Surface2D {
     return this._infiltration;
   }
 
+  /** `[2D_RAINFALL]` rows by region tag, a live mapping (Python `surface2d.rainfall_tags`). */
+  get rainfallTags(): Rainfall2DTags {
+    return new Rainfall2DTags(this.mod, this.handle, this.raw);
+  }
+
   /** Mesh snow configuration and cell snapshots (Python `surface2d.snow`). */
   get snow(): MeshSnow {
     return new MeshSnow(this.mod, this.handle, this.raw);
@@ -1879,5 +1919,70 @@ export class Infil2DDefaults {
   delete(tag: string): void {
     if (!this.has(tag)) throw new ElementNotFoundError(tag);
     this._view.setDefault(tag, null);
+  }
+}
+
+/**
+ * `[2D_RAINFALL]`: region tag to rain gage and factor (`solver.surface2d.rainfallTags`).
+ *
+ * A cell whose tag has a row takes that gage's rainfall times the factor; every
+ * other cell follows `RAINFALL_MODE`. Rows can change until initialize.
+ */
+export class Rainfall2DTags {
+  /** @internal Obtain through {@link Surface2D.rainfallTags}. */
+  constructor(
+    private readonly mod: OpenSwmmWasmModule,
+    private readonly handle: number,
+    private readonly raw: RawApi,
+  ) {}
+
+  get length(): number {
+    return withInt(this.mod, (p) => this.raw.swmm_2d_rainfall_tags_count(this.handle, p));
+  }
+
+  private _tags(): string[] {
+    return Array.from({ length: this.length }, (_, i) =>
+      withCString(this.mod, TAG_BYTES, (b, len) =>
+        this.raw.swmm_2d_rainfall_tags_get_tag(this.handle, i, b, len),
+      ),
+    );
+  }
+
+  /** The tags, in file order. */
+  [Symbol.iterator](): Iterator<string> {
+    return this._tags()[Symbol.iterator]();
+  }
+
+  /** `[tag, row]` pairs in file order. */
+  entries(): [string, Rainfall2DRow][] {
+    return this._tags().map((tag) => [tag, this.get(tag)]);
+  }
+
+  has(tag: string): boolean {
+    return this._tags().includes(tag);
+  }
+
+  get(tag: string): Rainfall2DRow {
+    const i = this._tags().indexOf(tag);
+    if (i < 0) throw new ElementNotFoundError(tag);
+    return scratch(this.mod, 16, (p) => {
+      raiseForCode(this.raw.swmm_2d_rainfall_tags_get(this.handle, i, p + 8, p));
+      return { gage: this.mod.HEAP32[(p + 8) >> 2], factor: this.mod.HEAPF64[p >> 3] };
+    });
+  }
+
+  /** Set the row of a tag; `gage` is an index or a gage ID, and `factor` defaults to 1. */
+  set(tag: string, row: { gage: number | string; factor?: number }): void {
+    let gage = row.gage;
+    if (typeof gage === "string") {
+      gage = this.raw.swmm_gage_index(this.handle, gage);
+      if (gage < 0) throw new ElementNotFoundError(String(row.gage));
+    }
+    raiseForCode(this.raw.swmm_2d_rainfall_tags_set(this.handle, tag, gage, row.factor ?? 1));
+  }
+
+  delete(tag: string): void {
+    if (!this.has(tag)) throw new ElementNotFoundError(tag);
+    raiseForCode(this.raw.swmm_2d_rainfall_tags_remove(this.handle, tag));
   }
 }

@@ -1552,6 +1552,130 @@
     ]
    ]
   },
+  "swmm_2d_force_rainfall_bulk": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const int*",
+     "idx"
+    ],
+    [
+     "const double*",
+     "values"
+    ],
+    [
+     "int",
+     "count"
+    ],
+    [
+     "int",
+     "mode"
+    ],
+    [
+     "int",
+     "persist"
+    ]
+   ]
+  },
+  "swmm_2d_rainfall_tags_count": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int*",
+     "count"
+    ]
+   ]
+  },
+  "swmm_2d_rainfall_tags_get_tag": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "row"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "buflen"
+    ]
+   ]
+  },
+  "swmm_2d_rainfall_tags_get": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "row"
+    ],
+    [
+     "int*",
+     "gage_idx"
+    ],
+    [
+     "double*",
+     "factor"
+    ]
+   ]
+  },
+  "swmm_2d_rainfall_tags_set": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const char*",
+     "tag"
+    ],
+    [
+     "int",
+     "gage_idx"
+    ],
+    [
+     "double",
+     "factor"
+    ]
+   ]
+  },
+  "swmm_2d_rainfall_tags_remove": {
+   "header": "openswmm_2d.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const char*",
+     "tag"
+    ]
+   ]
+  },
   "swmm_2d_force_evap": {
    "header": "openswmm_2d.h",
    "ret": "int",
@@ -25955,6 +26079,92 @@
     ]
    ]
   },
+  "swmm_scn_attach": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "const char*",
+     "kind"
+    ],
+    [
+     "const char*",
+     "content"
+    ],
+    [
+     "const SWMM_ScnActor*",
+     "who"
+    ]
+   ]
+  },
+  "swmm_scn_attachments": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "g"
+    ],
+    [
+     "const char*",
+     "ref"
+    ],
+    [
+     "const char*",
+     "kind"
+    ],
+    [
+     "SWMM_ScnAttachments*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_attachments_count": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnAttachments",
+     "list"
+    ]
+   ]
+  },
+  "swmm_scn_attachments_get": {
+   "header": "openswmm_scenario.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_ScnAttachments",
+     "list"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ScnAttachment*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_scn_attachments_free": {
+   "header": "openswmm_scenario.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_ScnAttachments",
+     "list"
+    ]
+   ]
+  },
   "swmm_scn_export_inp": {
    "header": "openswmm_scenario.h",
    "ret": "int",
@@ -38434,6 +38644,43 @@
      "name": "can_value",
      "type": "int",
      "offset": 56,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_ScnAttachment": {
+   "header": "openswmm_scenario.h",
+   "size": 20,
+   "align": 4,
+   "fields": [
+    {
+     "name": "revision_id",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "kind",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "content",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "created_at",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "actor",
+     "type": "const char*",
+     "offset": 16,
      "size": 4
     }
    ]

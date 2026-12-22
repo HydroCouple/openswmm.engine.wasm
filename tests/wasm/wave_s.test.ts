@@ -74,6 +74,28 @@ async function project() {
 }
 
 describe.skipIf(!built)(title("real module: wave S (history and patches)"), () => {
+  it("keeps attachments with a revision", async () => {
+    const p = await project();
+    try {
+      const { history } = p;
+      const id = history.commit("First", ADA);
+      history.attach("view", '{"first":1}', ADA);
+      history.attach("view", '{"second":2}', ADA, id);
+      history.attach("note", "Calibrated", ADA);
+      expect(history.attachments().map((a) => [a.kind, a.content])).toEqual([
+        ["note", "Calibrated"],
+        ["view", '{"second":2}'],
+      ]);
+      const [view] = history.attachments(id, "view");
+      expect(view).toMatchObject({ revisionId: id, actor: expect.stringContaining(ADA) });
+      expect(view.createdAt).toMatch(/^\d{4}-/);
+      expect(p.caught(() => history.attach("", "x", ADA)).reason).toBe("invalid");
+      expect(p.caught(() => history.attachments("nothere")).reason).toBe("not_found");
+    } finally {
+      p.close();
+    }
+  });
+
   it("commits, reports the status and logs the revision", async () => {
     const p = await project();
     try {

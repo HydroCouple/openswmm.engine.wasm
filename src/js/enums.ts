@@ -457,6 +457,7 @@ export enum RefType {
   INLET_DESIGN = 19,
   LANDUSE = 20,
   CONTROL_RULE = 21,
+  RAINFALL_2D = 22,
 }
 
 export enum TableType {

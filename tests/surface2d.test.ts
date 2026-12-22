@@ -159,6 +159,16 @@ function makeMock(): Mock {
       calls.push(["force_rainfall", i, v, mode, persist]);
       return 0;
     },
+    _swmm_2d_force_rainfall_bulk: (h, idx, values, n, mode, persist) => {
+      calls.push([
+        "force_rainfall_bulk",
+        idx ? Array.from(HEAP32.subarray(idx / 4, idx / 4 + n)) : null,
+        Array.from(HEAPF64.subarray(values / 8, values / 8 + n)),
+        mode,
+        persist,
+      ]);
+      return 0;
+    },
     _swmm_2d_force_evap_uniform: (h, v, mode, persist) => {
       calls.push(["force_evap_uniform", v, mode, persist]);
       return 0;
@@ -332,6 +342,24 @@ describe("Surface2D", () => {
     expect(m.calls).toEqual([
       ["force_rainfall", 1, 2e-5, SurfaceForcingMode.OVERRIDE, ForcingPersist.RESET],
       ["force_evap_uniform", 1e-7, SurfaceForcingMode.ADD, ForcingPersist.PERSIST],
+    ]);
+  });
+
+  it("forces rainfall in bulk on every cell or on the listed ones", () => {
+    const m = makeMock();
+    const s = surface(m);
+    s.forceRainfallBulk([1e-5, 2e-5]);
+    s.forceRainfallBulk([3e-5], [1], { persist: ForcingPersist.PERSIST });
+    expect(() => s.forceRainfallBulk([1e-5, 2e-5], [0])).toThrow(BadParamError);
+    expect(m.calls).toEqual([
+      [
+        "force_rainfall_bulk",
+        null,
+        [1e-5, 2e-5],
+        SurfaceForcingMode.OVERRIDE,
+        ForcingPersist.RESET,
+      ],
+      ["force_rainfall_bulk", [1], [3e-5], SurfaceForcingMode.OVERRIDE, ForcingPersist.PERSIST],
     ]);
   });
 

@@ -568,6 +568,17 @@ export interface JournalEntry {
   revisionId: string | null;
 }
 
+/** Content kept with a revision under a kind (Python `Attachment`). */
+export interface Attachment {
+  revisionId: string;
+  /** What the content is, for example `"view"`. */
+  kind: string;
+  content: string;
+  /** UTC, ISO 8601. */
+  createdAt: string;
+  actor: string;
+}
+
 /** The header and change counts of a patch file; absent text is `""`. */
 export interface PatchInfo {
   patchId: string;
@@ -1147,6 +1158,44 @@ export class History {
       this._revisionId(`Run ${simulationId}`, (buf, size) =>
         this._raw.swmm_scn_run_revision(this._gpkg._h, simulationId, buf, size),
       ) || null
+    );
+  }
+
+  /**
+   * Keep content with a revision under a kind, such as SWMMVis's map view,
+   * replacing what it had under that kind. The content is not part of the
+   * model: the revision's ID and model hash do not change.
+   * @param ref The revision; `null` for the working copy's base.
+   */
+  attach(
+    kind: string,
+    content: string,
+    author: string,
+    ref: string | null = null,
+    who: HistoryActor = {},
+  ): void {
+    withActor(this._gpkg._mod, author, who, (p) =>
+      this._check(
+        this._raw.swmm_scn_attach(this._gpkg._h, ref, kind, content, p),
+        `Attaching ${kind} failed`,
+      ),
+    );
+  }
+
+  /** The attachments of a revision (`null`: the working copy's base), by kind; `kind` picks one. */
+  attachments(ref: string | null = null, kind: string | null = null): Attachment[] {
+    const raw = this._raw;
+    const mod = this._gpkg._mod;
+    return this._list(
+      "Listing attachments failed",
+      (out) => raw.swmm_scn_attachments(this._gpkg._h, ref, kind, out),
+      (list) =>
+        times(raw.swmm_scn_attachments_count(list), (i) =>
+          readRow<Attachment>(mod, "SWMM_ScnAttachment", (p) =>
+            raw.swmm_scn_attachments_get(list, i, p),
+          ),
+        ),
+      (list) => raw.swmm_scn_attachments_free(list),
     );
   }
 
