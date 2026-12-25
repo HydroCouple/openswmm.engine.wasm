@@ -6,8 +6,8 @@ The TypeScript classes are tracked against the engine's Python bindings. The gen
 `tools/gen_python_surface.py` writes the pinned engine's public Python surface to
 `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts` requires a camelCase
 counterpart for every member that `tools/python_surface_map.json` does not exclude, with a reason.
-For the pinned engine, all 2,764 members have a counterpart or a recorded exclusion, and no module
-is pending.
+For the pinned engine, 3,031 of 3,115 members have a counterpart. The other 84 are listed there as
+pending: the newer project history calls and the 2D wind stress arrays.
 
 Names change case and some Python idioms change form:
 

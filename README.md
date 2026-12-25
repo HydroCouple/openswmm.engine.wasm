@@ -854,8 +854,8 @@ See also: [CLA.md](CLA.md) · [CCLA.md](CCLA.md)
 ## Compatibility and gaps
 
 The engine submodule is the reproducible source of truth for generation and
-compilation. Generation against the pinned engine yields **1,724 C functions**
-(1,430 without the 2D headers), **103 enum classes** and the fourteen callback
+compilation. Generation against the pinned engine yields **1,769 C functions**
+(1,467 without the 2D headers), **103 enum classes** and the fourteen callback
 typedefs (`openswmm_callbacks.h` and those next to the API that takes them)
 with their `addFunction()` signatures; no header is excluded.
 The sibling engine working tree can contain newer uncommitted APIs; those are
@@ -928,8 +928,9 @@ to `tests/fixtures/python_surface.json`, and `tests/python_surface.test.ts`
 requires a TypeScript counterpart (camelCase) for every entry of each module that
 `tools/python_surface_map.json` neither excludes (with a reason) nor lists as
 pending. Each run writes per-module coverage, pending modules included, to
-`tests/_work/python_parity_report.json`. All 2,764 Python members have a
-TypeScript counterpart or a recorded exclusion, and none is pending.
+`tests/_work/python_parity_report.json`. Of 3,115 Python members, 3,031
+have a TypeScript counterpart; 84 are pending: the newer project history calls and
+the 2D wind stress arrays.
 
 ### Groundwater clock and source authoring
 

@@ -99,6 +99,17 @@ export interface RainfallWeights {
   readonly weights: Float64Array;
 }
 
+/** The cells around the mesh hole holding one outline ({@link Surface2D.holeCells}). */
+export interface HoleCells2D {
+  /** Equal for outlines in one hole; -1 in no hole, -2 for no usable shape. */
+  readonly hole: number;
+  /** Length of cell edges on the hole. */
+  readonly perimeter: number;
+  readonly cells: Int32Array;
+  /** Share of the runoff per cell, summing to 1. */
+  readonly fractions: Float64Array;
+}
+
 /** One `[2D_RAINFALL]` row: the gage and factor a region's cells take. */
 export interface Rainfall2DRow {
   /** Rain gage index. */
@@ -402,6 +413,193 @@ export class Surface2D {
       this.raw.swmm_2d_triangle_get_coupled_node(this.handle, triIdx, p),
     );
   }
+  private subcatchIndex(subcatch: number | string): number {
+    if (typeof subcatch === "number") return subcatch;
+    const i = this.raw.swmm_subcatch_index(this.handle, subcatch);
+    if (i < 0) throw new ElementNotFoundError(subcatch);
+    return i;
+  }
+
+  /**
+   * Send a subcatchment's runoff straight to mesh cells (`[2D_SUBCATCHMENT_CELL_MAP]`),
+   * replacing its outlet. Built for roofs: a building is a hole in the mesh and its
+   * roof drains to the cells around the hole.
+   * @param subcatch  Index or ID.
+   * @param cells     Receiving cells; `null` for the automatic row: the cells around the hole
+   *                  that holds the subcatchment's polygon, shared by edge length and found
+   *                  when the solver initializes.
+   * @param fractions Share per cell, summing to 1; `null` shares equally.
+   */
+  setSubcatchCells(
+    subcatch: number | string,
+    cells: ArrayLike<number> | null = null,
+    fractions: ArrayLike<number> | null = null,
+  ): void {
+    const index = this.subcatchIndex(subcatch);
+    if (cells === null) {
+      if (fractions !== null) throw new BadParamError("fractions need cells");
+      raiseForCode(this.raw.swmm_2d_subcatch_cells_set(this.handle, index, 0, 0, 0));
+      return;
+    }
+    const n = cells.length;
+    if (n === 0) throw new BadParamError("cells is empty; pass null for the automatic row");
+    if (fractions !== null && fractions.length !== n)
+      throw new BadParamError(`${n} cells but ${fractions.length} fractions`);
+    scratch(this.mod, 12 * n, (p) => {
+      if (fractions !== null) this.mod.HEAPF64.set(Array.from(fractions), p >> 3);
+      this.mod.HEAP32.set(Array.from(cells), (p >> 2) + 2 * n);
+      raiseForCode(
+        this.raw.swmm_2d_subcatch_cells_set(
+          this.handle,
+          index,
+          n,
+          p + 8 * n,
+          fractions === null ? 0 : p,
+        ),
+      );
+    });
+  }
+
+  /** Stop a subcatchment delivering to cells; it is left with no outlet. */
+  clearSubcatchCells(subcatch: number | string): void {
+    raiseForCode(this.raw.swmm_2d_subcatch_cells_clear(this.handle, this.subcatchIndex(subcatch)));
+  }
+
+  /**
+   * How a subcatchment delivers to mesh cells: `null` when it does not, `[]` for the automatic
+   * row, else `[cell, fraction]` pairs in file order.
+   */
+  getSubcatchCells(subcatch: number | string): [number, number][] | null {
+    const index = this.subcatchIndex(subcatch);
+    const n = withInt(this.mod, (p) =>
+      this.raw.swmm_2d_subcatch_cells_count(this.handle, index, p),
+    );
+    if (n < 0) return null;
+    if (n === 0) return [];
+    return scratch(this.mod, 12 * n, (p) => {
+      raiseForCode(this.raw.swmm_2d_subcatch_cells_get(this.handle, index, p + 8 * n, p, n));
+      return Array.from({ length: n }, (_, i): [number, number] => [
+        this.mod.HEAP32[(p >> 2) + 2 * n + i],
+        this.mod.HEAPF64[(p >> 3) + i],
+      ]);
+    });
+  }
+
+  /**
+   * Every subcatchment's cell rows in one call, in file order: `[subcatchment, cell, fraction]`.
+   * The cell is `null` for an automatic row and -2 for a tag that resolved to no cell.
+   */
+  subcatchCellRows(): [number, number | null, number][] {
+    const n = withInt(this.mod, (p) =>
+      this.raw.swmm_2d_subcatch_cells_rows(this.handle, 0, 0, 0, 0, p),
+    );
+    if (n === 0) return [];
+    return scratch(this.mod, 16 * n + 4, (p) => {
+      const subs = p + 8 * n;
+      const cells = subs + 4 * n;
+      raiseForCode(
+        this.raw.swmm_2d_subcatch_cells_rows(this.handle, subs, cells, p, n, cells + 4 * n),
+      );
+      return Array.from({ length: n }, (_, i): [number, number | null, number] => {
+        const cell = this.mod.HEAP32[(cells >> 2) + i];
+        return [
+          this.mod.HEAP32[(subs >> 2) + i],
+          cell === -1 ? null : cell,
+          this.mod.HEAPF64[(p >> 3) + i],
+        ];
+      });
+    });
+  }
+
+  /**
+   * The cells an automatic row would give each outline, on any mesh. Uses the run's own search
+   * and needs no model.
+   * @param cells    Four vertex indices per cell, flat; -1 in the fourth for a triangle.
+   * @param outlines One flat `[x0, y0, x1, y1, …]` ring per outline.
+   */
+  holeCells(
+    x: ArrayLike<number>,
+    y: ArrayLike<number>,
+    cells: ArrayLike<number>,
+    outlines: readonly ArrayLike<number>[],
+  ): HoleCells2D[] {
+    const nv = x.length;
+    const nc = cells.length / 4;
+    const n = outlines.length;
+    if (y.length !== nv) throw new BadParamError("x and y differ in length");
+    if (!Number.isInteger(nc)) throw new BadParamError("cells needs four vertices per cell");
+    if (nv === 0 || nc === 0) throw new BadParamError("the mesh is empty");
+    const ptr = [0];
+    const ringX: number[] = [];
+    const ringY: number[] = [];
+    for (const ring of outlines) {
+      if (ring.length % 2) throw new BadParamError("an outline needs x, y pairs");
+      for (let i = 0; i < ring.length; i += 2) {
+        ringX.push(ring[i]);
+        ringY.push(ring[i + 1]);
+      }
+      ptr.push(ringX.length);
+    }
+    const nr = ringX.length;
+    // Doubles first, so every pointer stays aligned.
+    const doubles = 2 * nv + 2 * nr + n;
+    return scratch(this.mod, 8 * doubles + 4 * (4 * nc + 3 * n + 2), (p) => {
+      const vy = p + 8 * nv;
+      const rx = vy + 8 * nv;
+      const ry = rx + 8 * nr;
+      const perimeter = ry + 8 * nr;
+      const verts = p + 8 * doubles;
+      const ringPtr = verts + 16 * nc;
+      const hole = ringPtr + 4 * (n + 1);
+      const roofPtr = hole + 4 * n;
+      const { HEAP32, HEAPF64 } = this.mod;
+      HEAPF64.set(Array.from(x), p >> 3);
+      HEAPF64.set(Array.from(y), vy >> 3);
+      HEAPF64.set(ringX, rx >> 3);
+      HEAPF64.set(ringY, ry >> 3);
+      HEAP32.set(Array.from(cells), verts >> 2);
+      HEAP32.set(ptr, ringPtr >> 2);
+      const find = (out: number, shares: number, capacity: number): void =>
+        raiseForCode(
+          this.raw.swmm_2d_hole_cells(
+            nv,
+            p,
+            vy,
+            nc,
+            verts,
+            n,
+            ringPtr,
+            rx,
+            ry,
+            hole,
+            perimeter,
+            roofPtr,
+            out,
+            shares,
+            capacity,
+          ),
+        );
+      find(0, 0, 0);
+      const total = this.mod.HEAP32[(roofPtr >> 2) + n];
+      return scratch(this.mod, 12 * total, (q) => {
+        if (total > 0) find(q + 8 * total, q, total);
+        const ints = this.mod.HEAP32;
+        const reals = this.mod.HEAPF64;
+        return outlines.map((_, i) => {
+          const from = ints[(roofPtr >> 2) + i];
+          const to = ints[(roofPtr >> 2) + i + 1];
+          const first = (q >> 2) + 2 * total;
+          return {
+            hole: ints[(hole >> 2) + i],
+            perimeter: reals[(perimeter >> 3) + i],
+            cells: ints.slice(first + from, first + to),
+            fractions: reals.slice((q >> 3) + from, (q >> 3) + to),
+          };
+        });
+      });
+    });
+  }
+
   addTriangleCoupling(triIdx: number, nodeName: string, cd: number, area: number): void {
     raiseForCode(this.raw.swmm_2d_add_triangle_coupling(this.handle, triIdx, nodeName, cd, area));
   }

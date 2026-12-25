@@ -50,5 +50,35 @@
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },
-  "pending": {}
+  "pending": {
+    "_2d.Surface2D.force_wind_bulk": "wind stress",
+    "_2d.Surface2D.get_wind_stress": "wind stress",
+    "_geopackage.DirtyObject": "project history",
+    "_geopackage.ExportFile": "project history",
+    "_geopackage.ExportReport": "project history",
+    "_geopackage.History.apply_patch_series": "project history",
+    "_geopackage.History.check_patch_series": "project history",
+    "_geopackage.History.delete": "project history",
+    "_geopackage.History.dirty": "project history",
+    "_geopackage.History.export_project": "project history",
+    "_geopackage.History.export_project_check": "project history",
+    "_geopackage.History.follow_report": "project history",
+    "_geopackage.History.merge_check": "project history",
+    "_geopackage.History.patch_create_series": "project history",
+    "_geopackage.History.prune": "project history",
+    "_geopackage.History.prune_check": "project history",
+    "_geopackage.History.rename": "project history",
+    "_geopackage.History.set_follow": "project history",
+    "_geopackage.HistoryRef.follows": "project history",
+    "_geopackage.MatchCandidate": "project history",
+    "_geopackage.PatchChange.candidates": "project history",
+    "_geopackage.PatchChange.match_distance": "project history",
+    "_geopackage.PatchChange.matched_by": "project history",
+    "_geopackage.PruneReport": "project history",
+    "_geopackage.PruneRun": "project history",
+    "_geopackage.PrunedRevision": "project history",
+    "_geopackage.Revision.patch_author": "project history",
+    "_geopackage.SeriesPatch": "project history",
+    "_geopackage.SeriesReport": "project history"
+  }
 }

@@ -379,6 +379,7 @@ export type {
   TriangleCouplingRow,
   RainfallWeights,
   Rainfall2DRow,
+  HoleCells2D,
   EdgeGeometry,
   MassBalance2D,
   RunStats2D,

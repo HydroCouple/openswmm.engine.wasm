@@ -104,6 +104,18 @@ export interface RawApi {
   /** `openswmm_2d.h` */
   swmm_2d_get_triangle_coupling_row(engine: number, row_idx: number, tri_idx: number, node_idx: number, cd: number, area: number): number;
   /** `openswmm_2d.h` */
+  swmm_2d_subcatch_cells_set(engine: number, subcatch: number, count: number, cells: number, fractions: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_subcatch_cells_clear(engine: number, subcatch: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_subcatch_cells_count(engine: number, subcatch: number, count: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_subcatch_cells_get(engine: number, subcatch: number, cells: number, fractions: number, capacity: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_subcatch_cells_rows(engine: number, subcatch: number, cells: number, fractions: number, capacity: number, count: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_hole_cells(n_vertices: number, vx: number, vy: number, n_cells: number, cell_verts: number, n_roofs: number, ring_ptr: number, ring_x: number, ring_y: number, hole: number, perimeter: number, roof_ptr: number, cells: number, fractions: number, capacity: number): number;
+  /** `openswmm_2d.h` */
   swmm_2d_get_vertex_coupling_cd(engine: number, vertex_idx: number, cd: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_set_vertex_coupling_cd(engine: number, vertex_idx: number, cd: number): number;
@@ -133,6 +145,8 @@ export interface RawApi {
   swmm_2d_get_coupling_fluxes_bulk(engine: number, fluxes: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_get_rainfall_bulk(engine: number, rainfall: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_get_wind_stress_bulk(engine: number, kx: number, ky: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_get_report_rainfall_bulk(engine: number, report_date: number, rainfall: number): number;
   /** `openswmm_2d.h` */
@@ -191,6 +205,8 @@ export interface RawApi {
   swmm_2d_force_rainfall_uniform(engine: number, value: number, mode: number, persist: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_force_rainfall_bulk(engine: number, idx: number, values: number, count: number, mode: number, persist: number): number;
+  /** `openswmm_2d.h` */
+  swmm_2d_force_wind_bulk(engine: number, idx: number, u10: number, v10: number, count: number, mode: number, persist: number): number;
   /** `openswmm_2d.h` */
   swmm_2d_rainfall_tags_count(engine: number, count: number): number;
   /** `openswmm_2d.h` */
@@ -2624,6 +2640,10 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_create(g: number, name: string | null, from_ref: string | null, description: string | null): number;
   /** `openswmm_scenario.h` */
+  swmm_scn_rename(g: number, name: string | null, new_name: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_delete(g: number, name: string | null): number;
+  /** `openswmm_scenario.h` */
   swmm_scn_tag(g: number, name: string | null, ref: string | null, note: string | null): number;
   /** `openswmm_scenario.h` */
   swmm_scn_refs(g: number, out: number): number;
@@ -2631,6 +2651,8 @@ export interface RawApi {
   swmm_scn_refs_count(refs: number): number;
   /** `openswmm_scenario.h` */
   swmm_scn_refs_get(refs: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_refs_follows(refs: number, index: number): string;
   /** `openswmm_scenario.h` */
   swmm_scn_refs_free(refs: number): void;
   /** `openswmm_scenario.h` */
@@ -2655,6 +2677,8 @@ export interface RawApi {
   swmm_scn_log_milestone(log: number, index: number, k: number): string;
   /** `openswmm_scenario.h` */
   swmm_scn_log_run(log: number, index: number, k: number): string;
+  /** `openswmm_scenario.h` */
+  swmm_scn_log_patch_author(log: number, index: number): string;
   /** `openswmm_scenario.h` */
   swmm_scn_log_free(log: number): void;
   /** `openswmm_scenario.h` */
@@ -2694,11 +2718,35 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_apply_get(report: number, index: number, out: number): number;
   /** `openswmm_scenario.h` */
+  swmm_scn_apply_match(report: number, index: number, matched_by: number, distance: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_candidate_count(report: number, index: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_apply_candidate(report: number, index: number, candidate: number, out: number): number;
+  /** `openswmm_scenario.h` */
   swmm_scn_apply_message(report: number, which: number, index: number): string;
   /** `openswmm_scenario.h` */
   swmm_scn_apply_free(report: number): void;
   /** `openswmm_scenario.h` */
+  swmm_scn_patch_create_series(g: number, from_ref: string | null, to_ref: string | null, filter: number, folder: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_check_series(g: number, paths: number, n: number, options: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_patch_apply_series(g: number, paths: number, n: number, options: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_series_summary(report: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_series_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_series_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_series_report(report: number, index: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_series_free(report: number): void;
+  /** `openswmm_scenario.h` */
   swmm_scn_merge(g: number, theirs_ref: string | null, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_merge_check(g: number, theirs_ref: string | null, out: number): number;
   /** `openswmm_scenario.h` */
   swmm_scn_resolve(g: number, conflict: number, choice: number, value: string | null): number;
   /** `openswmm_scenario.h` */
@@ -2728,6 +2776,18 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_update_free(report: number): void;
   /** `openswmm_scenario.h` */
+  swmm_scn_set_follow(g: number, scenario: string | null, source: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_follow_report(g: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_dirty(g: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_dirty_count(list: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_dirty_get(list: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_dirty_free(list: number): void;
+  /** `openswmm_scenario.h` */
   swmm_scn_attach(g: number, ref: string | null, kind: string | null, content: string | null, who: number): number;
   /** `openswmm_scenario.h` */
   swmm_scn_attachments(g: number, ref: string | null, kind: string | null, out: number): number;
@@ -2740,7 +2800,37 @@ export interface RawApi {
   /** `openswmm_scenario.h` */
   swmm_scn_export_inp(g: number, ref: string | null, inp_path: string | null): number;
   /** `openswmm_scenario.h` */
+  swmm_scn_export_project_check(g: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_project_summary(report: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_project_file_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_project_file_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_project_free(report: number): void;
+  /** `openswmm_scenario.h` */
+  swmm_scn_export_project(g: number, path: string | null, opt: number): number;
+  /** `openswmm_scenario.h` */
   swmm_scn_export_prov(g: number, simulation_id: string | null, path: string | null): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_check(g: number, opt: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune(g: number, opt: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_summary(report: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_kept(report: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_revision_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_revision_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_run_count(report: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_run_get(report: number, index: number, out: number): number;
+  /** `openswmm_scenario.h` */
+  swmm_scn_prune_free(report: number): void;
   /** `openswmm_snow.h` */
   swmm_snow_get_model(engine: number, model: number): number;
   /** `openswmm_snow.h` */
@@ -3570,6 +3660,12 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_2d_clear_triangle_couplings", "number", ["number"]);
   bind("swmm_2d_triangle_coupling_rows", "number", ["number", "number"]);
   bind("swmm_2d_get_triangle_coupling_row", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_subcatch_cells_set", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_subcatch_cells_clear", "number", ["number", "number"]);
+  bind("swmm_2d_subcatch_cells_count", "number", ["number", "number", "number"]);
+  bind("swmm_2d_subcatch_cells_get", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_2d_subcatch_cells_rows", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_hole_cells", "number", ["number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number", "number"]);
   bind("swmm_2d_get_vertex_coupling_cd", "number", ["number", "number", "number"]);
   bind("swmm_2d_set_vertex_coupling_cd", "number", ["number", "number", "number"]);
   bind("swmm_2d_get_vertex_coupling_area", "number", ["number", "number", "number"]);
@@ -3585,6 +3681,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_2d_get_velocities_bulk", "number", ["number", "number", "number"]);
   bind("swmm_2d_get_coupling_fluxes_bulk", "number", ["number", "number"]);
   bind("swmm_2d_get_rainfall_bulk", "number", ["number", "number"]);
+  bind("swmm_2d_get_wind_stress_bulk", "number", ["number", "number", "number"]);
   bind("swmm_2d_get_report_rainfall_bulk", "number", ["number", "number", "number"]);
   bind("swmm_2d_get_rain_volume_bulk", "number", ["number", "number"]);
   bind("swmm_2d_get_coupling_volume_bulk", "number", ["number", "number"]);
@@ -3614,6 +3711,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_2d_force_rainfall", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_2d_force_rainfall_uniform", "number", ["number", "number", "number", "number"]);
   bind("swmm_2d_force_rainfall_bulk", "number", ["number", "number", "number", "number", "number", "number"]);
+  bind("swmm_2d_force_wind_bulk", "number", ["number", "number", "number", "number", "number", "number", "number"]);
   bind("swmm_2d_rainfall_tags_count", "number", ["number", "number"]);
   bind("swmm_2d_rainfall_tags_get_tag", "number", ["number", "number", "number", "number"]);
   bind("swmm_2d_rainfall_tags_get", "number", ["number", "number", "number", "number"]);
@@ -4830,10 +4928,13 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_switch_as", "number", ["number", "string", "number", "number"]);
   bind("swmm_scn_revert", "number", ["number", "string", "string", "number", "number", "number"]);
   bind("swmm_scn_create", "number", ["number", "string", "string", "string"]);
+  bind("swmm_scn_rename", "number", ["number", "string", "string"]);
+  bind("swmm_scn_delete", "number", ["number", "string"]);
   bind("swmm_scn_tag", "number", ["number", "string", "string", "string"]);
   bind("swmm_scn_refs", "number", ["number", "number"]);
   bind("swmm_scn_refs_count", "number", ["number"]);
   bind("swmm_scn_refs_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_refs_follows", "string", ["number", "number"]);
   bind("swmm_scn_refs_free", null, ["number"]);
   bind("swmm_scn_compare", "number", ["number", "string", "string", "number"]);
   bind("swmm_scn_changes_count", "number", ["number"]);
@@ -4846,6 +4947,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_log_scenario", "string", ["number", "number", "number"]);
   bind("swmm_scn_log_milestone", "string", ["number", "number", "number"]);
   bind("swmm_scn_log_run", "string", ["number", "number", "number"]);
+  bind("swmm_scn_log_patch_author", "string", ["number", "number"]);
   bind("swmm_scn_log_free", null, ["number"]);
   bind("swmm_scn_run_revision", "number", ["number", "string", "number", "number"]);
   bind("swmm_scn_journal_append", "number", ["number", "string", "string", "string", "number"]);
@@ -4865,9 +4967,21 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_apply_summary", "number", ["number", "number"]);
   bind("swmm_scn_apply_count", "number", ["number"]);
   bind("swmm_scn_apply_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_apply_match", "number", ["number", "number", "number", "number"]);
+  bind("swmm_scn_apply_candidate_count", "number", ["number", "number"]);
+  bind("swmm_scn_apply_candidate", "number", ["number", "number", "number", "number"]);
   bind("swmm_scn_apply_message", "string", ["number", "number", "number"]);
   bind("swmm_scn_apply_free", null, ["number"]);
+  bind("swmm_scn_patch_create_series", "number", ["number", "string", "string", "number", "string", "number"]);
+  bind("swmm_scn_patch_check_series", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_scn_patch_apply_series", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_scn_series_summary", "number", ["number", "number"]);
+  bind("swmm_scn_series_count", "number", ["number"]);
+  bind("swmm_scn_series_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_series_report", "number", ["number", "number"]);
+  bind("swmm_scn_series_free", null, ["number"]);
   bind("swmm_scn_merge", "number", ["number", "string", "number"]);
+  bind("swmm_scn_merge_check", "number", ["number", "string", "number"]);
   bind("swmm_scn_resolve", "number", ["number", "number", "number", "string"]);
   bind("swmm_scn_merge_summary", "number", ["number", "number"]);
   bind("swmm_scn_merge_report", "number", ["number"]);
@@ -4882,13 +4996,34 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_scn_update_change_get", "number", ["number", "number", "number", "number"]);
   bind("swmm_scn_update_batch", "string", ["number"]);
   bind("swmm_scn_update_free", null, ["number"]);
+  bind("swmm_scn_set_follow", "number", ["number", "string", "string"]);
+  bind("swmm_scn_follow_report", "number", ["number", "number"]);
+  bind("swmm_scn_dirty", "number", ["number", "number"]);
+  bind("swmm_scn_dirty_count", "number", ["number"]);
+  bind("swmm_scn_dirty_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_dirty_free", null, ["number"]);
   bind("swmm_scn_attach", "number", ["number", "string", "string", "string", "number"]);
   bind("swmm_scn_attachments", "number", ["number", "string", "string", "number"]);
   bind("swmm_scn_attachments_count", "number", ["number"]);
   bind("swmm_scn_attachments_get", "number", ["number", "number", "number"]);
   bind("swmm_scn_attachments_free", null, ["number"]);
   bind("swmm_scn_export_inp", "number", ["number", "string", "string"]);
+  bind("swmm_scn_export_project_check", "number", ["number", "number"]);
+  bind("swmm_scn_export_project_summary", "number", ["number", "number"]);
+  bind("swmm_scn_export_project_file_count", "number", ["number"]);
+  bind("swmm_scn_export_project_file_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_export_project_free", null, ["number"]);
+  bind("swmm_scn_export_project", "number", ["number", "string", "number"]);
   bind("swmm_scn_export_prov", "number", ["number", "string", "string"]);
+  bind("swmm_scn_prune_check", "number", ["number", "number", "number"]);
+  bind("swmm_scn_prune", "number", ["number", "number", "number"]);
+  bind("swmm_scn_prune_summary", "number", ["number", "number"]);
+  bind("swmm_scn_prune_kept", "number", ["number", "number"]);
+  bind("swmm_scn_prune_revision_count", "number", ["number"]);
+  bind("swmm_scn_prune_revision_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_prune_run_count", "number", ["number"]);
+  bind("swmm_scn_prune_run_get", "number", ["number", "number", "number"]);
+  bind("swmm_scn_prune_free", null, ["number"]);
   bind("swmm_snow_get_model", "number", ["number", "number"]);
   bind("swmm_snow_set_model", "number", ["number", "number"]);
   bind("swmm_snow_get_step", "number", ["number", "number"]);
@@ -8157,7 +8292,7 @@ export const STRUCTS = {
     }
   },
   "SWMM_ScnApplyOptions": {
-    "size": 32,
+    "size": 48,
     "fields": {
       "mode": {
         "offset": 0,
@@ -8190,6 +8325,14 @@ export const STRUCTS = {
       "resolution_count": {
         "offset": 28,
         "type": "int"
+      },
+      "match_tolerance": {
+        "offset": 32,
+        "type": "double"
+      },
+      "write_map_path": {
+        "offset": 40,
+        "type": "const char*"
       }
     }
   },
@@ -9414,4 +9557,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1724;
+export const RAW_FUNCTION_COUNT = 1769;

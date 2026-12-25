@@ -13,11 +13,16 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to 1dd61b13. Every one of its 3,021 Python
-members has a TypeScript counterpart or a recorded exclusion; none is pending.
+The engine pin moves from 6d1a6f9e to 3c82b5a4. Of its 3,115 Python members,
+3,031 have a TypeScript counterpart. The other 84 are pending: the newer project
+history calls and the 2D wind stress arrays, which the raw layer reaches.
 
 ### Added
 
+- Subcatchments that deliver to 2D cells (`[2D_SUBCATCHMENT_CELL_MAP]`):
+  `solver.surface2d.setSubcatchCells`, `clearSubcatchCells`,
+  `getSubcatchCells` and `subcatchCellRows`, and `holeCells` (`HoleCells2D`), which finds the cells
+  around a building on any mesh.
 - 2D rainfall by region and in bulk (HydroCouple/openswmm.engine#411).
   `solver.surface2d.rainfallTags` (`Rainfall2DTags`, `Rainfall2DRow`) is a live
   mapping of the `[2D_RAINFALL]` rows, which give the cells of a region tag

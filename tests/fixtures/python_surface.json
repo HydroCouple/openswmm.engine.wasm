@@ -38,6 +38,17 @@
      "v3": "property"
     }
    },
+   "HoleCells2D": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "cells": "property",
+     "fractions": "property",
+     "hole": "property",
+     "perimeter": "property"
+    }
+   },
    "Infil2DCell": {
     "bases": [
      "NamedTuple"
@@ -150,6 +161,7 @@
      "clear_boundary": "method",
      "clear_edge_bc": "method",
      "clear_source": "method",
+     "clear_subcatch_cells": "method",
      "clear_triangle_couplings": "method",
      "concentrations": "method",
      "continuity_error": "property",
@@ -163,6 +175,7 @@
      "force_rainfall": "method",
      "force_rainfall_bulk": "method",
      "force_rainfall_uniform": "method",
+     "force_wind_bulk": "method",
      "geometry_scale_to_si": "property",
      "get_cell_neighbours": "method",
      "get_cell_vertex_count": "method",
@@ -202,6 +215,7 @@
      "get_stat_max_continuity_err": "method",
      "get_stat_max_depths": "method",
      "get_stat_max_velocities": "method",
+     "get_subcatch_cells": "method",
      "get_surface_owners": "method",
      "get_triangle_area": "method",
      "get_triangle_centroid": "method",
@@ -224,7 +238,9 @@
      "get_vertex_render_depths": "method",
      "get_vertex_tag": "method",
      "get_vertex_xyz": "method",
+     "get_wind_stress": "method",
      "groundwater": "property",
+     "hole_cells": "method",
      "infiltration": "property",
      "initial_bed_quality": "property",
      "initial_quality": "property",
@@ -275,6 +291,7 @@
      "set_refinement": "method",
      "set_results_file": "method",
      "set_species_source": "method",
+     "set_subcatch_cells": "method",
      "set_triangle_init_depth": "method",
      "set_triangle_init_hgl": "method",
      "set_triangle_init_velocity": "method",
@@ -294,6 +311,7 @@
      "sources": "property",
      "species": "property",
      "species_ledger": "method",
+     "subcatch_cell_rows": "method",
      "total_exchange_flow": "property",
      "total_volume": "property",
      "triangle_coupling_count": "property",
@@ -1606,6 +1624,46 @@
      "source": "property"
     }
    },
+   "DirtyObject": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "change": "property",
+     "first_at": "property",
+     "object_id": "property",
+     "object_kind": "property",
+     "renamed_from": "property",
+     "tables": "property"
+    }
+   },
+   "ExportFile": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "bytes": "property",
+     "name": "property",
+     "stored": "property"
+    }
+   },
+   "ExportReport": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "files": "property",
+     "history_bytes": "property",
+     "milestones": "property",
+     "model_bytes": "property",
+     "newest_run_bytes": "property",
+     "newest_runs": "property",
+     "revisions": "property",
+     "run_bytes": "property",
+     "runs": "property",
+     "scenarios": "property"
+    }
+   },
    "GeoPackage": {
     "bases": [],
     "members": {
@@ -1642,15 +1700,22 @@
     "members": {
      "adopt": "method",
      "apply_patch": "method",
+     "apply_patch_series": "method",
      "attach": "method",
      "attachments": "method",
      "check_patch": "method",
+     "check_patch_series": "method",
      "commit": "method",
      "compare": "method",
      "create": "method",
+     "delete": "method",
+     "dirty": "method",
      "enable": "method",
      "export_inp": "method",
+     "export_project": "method",
+     "export_project_check": "method",
      "export_prov": "method",
+     "follow_report": "method",
      "journal": "method",
      "journal_append": "method",
      "journal_draft": "method",
@@ -1658,12 +1723,18 @@
      "journal_undo": "method",
      "log": "method",
      "merge": "method",
+     "merge_check": "method",
      "patch_create": "method",
+     "patch_create_series": "method",
      "patch_text": "method",
+     "prune": "method",
+     "prune_check": "method",
      "refs": "method",
+     "rename": "method",
      "resolve": "method",
      "revert": "method",
      "run_revision": "method",
+     "set_follow": "method",
      "status": "method",
      "switch": "method",
      "tag": "method",
@@ -1703,6 +1774,7 @@
     "members": {
      "created_at": "property",
      "description": "property",
+     "follows": "property",
      "kind": "property",
      "name": "property",
      "revision_id": "property",
@@ -1742,6 +1814,17 @@
      "seq": "property",
      "session_id": "property",
      "undone": "property"
+    }
+   },
+   "MatchCandidate": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "distance": "property",
+     "kind": "property",
+     "source": "property",
+     "target_id": "property"
     }
    },
    "MergeConflict": {
@@ -1789,11 +1872,14 @@
     "members": {
      "action": "property",
      "block": "property",
+     "candidates": "property",
      "change": "property",
      "column_name": "property",
      "expected": "property",
      "extent": "property",
      "key": "property",
+     "match_distance": "property",
+     "matched_by": "property",
      "object_id": "property",
      "object_kind": "property",
      "patch": "property",
@@ -1860,6 +1946,45 @@
      "written": "property"
     }
    },
+   "PruneReport": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "compacted_bytes": "property",
+     "file_bytes": "property",
+     "free_bytes": "property",
+     "kept": "property",
+     "model_bytes": "property",
+     "model_rows": "property",
+     "revisions": "property",
+     "runs": "property",
+     "snapshots": "property"
+    }
+   },
+   "PruneRun": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "bytes": "property",
+     "created_at": "property",
+     "removed": "property",
+     "revision_id": "property",
+     "run_id": "property"
+    }
+   },
+   "PrunedRevision": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "created_at": "property",
+     "kind": "property",
+     "message": "property",
+     "revision_id": "property"
+    }
+   },
    "Revision": {
     "bases": [
      "NamedTuple"
@@ -1874,6 +1999,7 @@
      "milestones": "property",
      "model_hash": "property",
      "parents": "property",
+     "patch_author": "property",
      "rebased_from": "property",
      "revision_id": "property",
      "runs": "property",
@@ -1893,6 +2019,34 @@
      "rule_text_after": "property",
      "rule_text_before": "property",
      "seq": "property"
+    }
+   },
+   "SeriesPatch": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "author": "property",
+     "number": "property",
+     "patch_id": "property",
+     "path": "property",
+     "reason": "property",
+     "report": "property",
+     "revision_id": "property",
+     "status": "property",
+     "title": "property"
+    }
+   },
+   "SeriesReport": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "patches": "property",
+     "refused": "property",
+     "skipped": "property",
+     "stopped_at": "property",
+     "written": "property"
     }
    },
    "UpdateChange": {
