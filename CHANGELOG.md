@@ -13,9 +13,10 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to 3c82b5a4. Of its 3,115 Python members,
-3,031 have a TypeScript counterpart. The other 84 are pending: the newer project
-history calls and the 2D wind stress arrays, which the raw layer reaches.
+The engine pin moves from 6d1a6f9e to 9e4ffb7b. Its Python members have a
+TypeScript counterpart, apart from a few that only make sense in Python and 84
+that are pending: the newer project history calls and the 2D wind stress arrays,
+which the raw layer reaches.
 
 ### Added
 
@@ -29,6 +30,8 @@ history calls and the 2D wind stress arrays, which the raw layer reaches.
   `runSurfaceFile`. `readResultTs` and `readSummary` take a part of an object as
   their last argument.
 - `compatibilityKey(mod)`.
+- Groundwater aquifer settings `SIGMA_LAYERS`, `TOP_LAYER`, `GW_SOLVER` and
+  `GW_TOLERANCE`.
 - Subcatchments that deliver to 2D cells (`[2D_SUBCATCHMENT_CELL_MAP]`):
   `solver.surface2d.setSubcatchCells`, `clearSubcatchCells`,
   `getSubcatchCells` and `subcatchCellRows`, and `holeCells` (`HoleCells2D`), which finds the cells
