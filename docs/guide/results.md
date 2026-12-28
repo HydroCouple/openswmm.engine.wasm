@@ -51,6 +51,28 @@ dataset path (`datasets`, `attributes`, `shape`, `read`); `results.surface` arra
 as a mesh (`surface.mesh`: vertices, cells) and per-cell variables. Both readers own native
 memory: `close()` them, or use them with `using`.
 
+## Optional series
+
+`SERIES RDII ALL` or `SERIES LANDUSES ALL` in `[REPORT]`, or `solver.setRunSeries("RDII")` before
+`start()`, makes a run also write each node's RDII inflow by unit hydrograph group, or each
+subcatchment's pollutant buildup and washoff by land use. The engine manual lists the other groups. `solver.statistics.reportSeries()` lists what the run writes and
+`reportSeriesValues()` gives the present values in that order. On the saved file:
+
+```ts
+using reader = new OutputReader(mod, "/model.out");
+reader.reportSeries().forEach((s, i) => {
+  // { objectType: "COVERAGE", objectId: "S1", subId: "RES", variable: "washoff:TSS", units: ... }
+  const values = reader.reportSeriesValues(i);
+});
+```
+
+`results.rdii`, `results.coverages` and `results.series(type)` give the same series as fields:
+`results.rdii.get("J1 UH2").variables.get("rdii_flow")!.read()`.
+
+A run stored in a GeoPackage or an HDF5 file is read with `GeoPackage`: `resultObjects`,
+`resultVariables` and `resultTimes` list what it holds, `readResultTs(run, type, id, variable, subId)`
+reads one series and `readResultStep` every object at one report step.
+
 ## The report
 
 `solver.report()` writes the `.rpt` text. The same numbers are available as data:

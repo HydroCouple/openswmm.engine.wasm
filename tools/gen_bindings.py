@@ -88,6 +88,12 @@ STRUCTS_OF_INTEREST = [
     "SWMM_EvapPreviewSample",
     "SWMM_EvapPreviewSummary",
     "SWMM_EvapPreviewConfig",
+    # Optional result series: openswmm_statistics.h, openswmm_output.h, openswmm_geopackage.h
+    "SWMM_ResultSeries",
+    "SWMM_OutputColumn",
+    "SWMM_GpkgRunFacts",
+    "SWMM_GpkgResultObject",
+    "SWMM_GpkgResultVariable",
     # Checkpoints (wave C): openswmm_checkpoint.h
     "SWMM_CheckpointSessionOptions",
     # Infrastructure (wave D): openswmm_infrastructure.h

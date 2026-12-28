@@ -680,6 +680,8 @@ export interface RawApi {
   /** `openswmm_engine.h` */
   swmm_engine_abi_tag(): string;
   /** `openswmm_engine.h` */
+  swmm_engine_compatibility_key(): string;
+  /** `openswmm_engine.h` */
   swmm_engine_open(engine: number, inp: string | null, rpt: string | null, out: string | null, input_plugin_lib: string | null): number;
   /** `openswmm_engine.h` */
   swmm_engine_open_metadata(engine: number, inp: string | null): number;
@@ -693,6 +695,8 @@ export interface RawApi {
   swmm_engine_set_run_actor(engine: number, author: string | null, agent_session: string | null, app: string | null): number;
   /** `openswmm_engine.h` */
   swmm_engine_set_run_controller(engine: number, name: string | null, version: string | null, digest: string | null, uri: string | null): number;
+  /** `openswmm_engine.h` */
+  swmm_engine_set_run_series(engine: number, family: string | null): number;
   /** `openswmm_engine.h` */
   swmm_engine_set_run_writers(engine: number, output_writer: string | null, report_writer: string | null, path: string | null): number;
   /** `openswmm_engine.h` */
@@ -965,6 +969,34 @@ export interface RawApi {
   swmm_gpkg_read_result_ts(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, variable_name: string | null, times: number, values: number, max_count: number): number;
   /** `openswmm_geopackage.h` */
   swmm_gpkg_result_ts_count(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, variable_name: string | null): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_read_result_part_ts(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, sub_id: string | null, variable_name: string | null, times: number, values: number, max_count: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_read_part_summary(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, sub_id: string | null, variable_name: string | null, value: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_objects(gpkg: number, simulation_id: string | null, object_type: string | null, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_object_count(objects: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_object_get(objects: number, index: number, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_objects_free(objects: number): void;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_variables(gpkg: number, simulation_id: string | null, object_type: string | null, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_variable_count(variables: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_variable_get(variables: number, index: number, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_result_variables_free(variables: number): void;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_read_result_times(gpkg: number, simulation_id: string | null, times: number, max_count: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_read_result_step(gpkg: number, simulation_id: string | null, object_type: string | null, variable_name: string | null, step: number, values: number, max_count: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_facts(gpkg: number, simulation_id: string | null, out: number): number;
+  /** `openswmm_geopackage.h` */
+  swmm_gpkg_run_surface_file(gpkg: number, simulation_id: string | null, buf: number, bufsz: number): number;
   /** `openswmm_geopackage.h` */
   swmm_gpkg_read_summary(gpkg: number, simulation_id: string | null, object_type: string | null, object_id: string | null, variable_name: string | null, value: number): number;
   /** `openswmm_geopackage.h` */
@@ -1952,6 +1984,8 @@ export interface RawApi {
   /** `openswmm_model.h` */
   swmm_plugin_remove(engine: number, path_or_id: string | null): number;
   /** `openswmm_model.h` */
+  swmm_plugin_search_path_add(dir: string | null): number;
+  /** `openswmm_model.h` */
   swmm_files_get(engine: number, key: string | null, buf: number, buflen: number): number;
   /** `openswmm_model.h` */
   swmm_files_set(engine: number, key: string | null, value: string | null): number;
@@ -2275,6 +2309,16 @@ export interface RawApi {
   swmm_output_get_node_attribute(handle: number, node_idx: number, period: number, values: number, count: number): number;
   /** `openswmm_output.h` */
   swmm_output_get_link_attribute(handle: number, link_idx: number, period: number, values: number, count: number): number;
+  /** `openswmm_output.h` */
+  swmm_output_has_node_variable(handle: number, code: number): number;
+  /** `openswmm_output.h` */
+  swmm_output_column_count(handle: number): number;
+  /** `openswmm_output.h` */
+  swmm_output_get_column(handle: number, index: number, out: number): number;
+  /** `openswmm_output.h` */
+  swmm_output_get_column_series(handle: number, index: number, start_period: number, end_period: number, values: number): number;
+  /** `openswmm_output.h` */
+  swmm_output_get_column_result(handle: number, period: number, values: number): number;
   /** `openswmm_output.h` */
   swmm_output_get_period_time(handle: number, period: number, time: number): number;
   /** `openswmm_output.h` */
@@ -3105,6 +3149,12 @@ export interface RawApi {
   swmm_summary_values_read(engine: number, table: number, values: number, capacity: number): number;
   /** `openswmm_statistics.h` */
   swmm_summary_labels_read(engine: number, table: number, buf: number, buflen: number, needed: number): number;
+  /** `openswmm_statistics.h` */
+  swmm_result_series_count(engine: number): number;
+  /** `openswmm_statistics.h` */
+  swmm_result_series_get(engine: number, index: number, out: number): number;
+  /** `openswmm_statistics.h` */
+  swmm_result_series_values(engine: number, values: number, count: number): number;
   /** `openswmm_subcatchments.h` */
   swmm_subcatch_count(engine: number): number;
   /** `openswmm_subcatchments.h` */
@@ -3948,6 +3998,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_inlet_junction_fuse", "number", ["number", "number", "number"]);
   bind("swmm_engine_create", "number", []);
   bind("swmm_engine_abi_tag", "string", []);
+  bind("swmm_engine_compatibility_key", "string", []);
   bind("swmm_engine_open", "number", ["number", "string", "string", "string", "string"]);
   bind("swmm_engine_open_metadata", "number", ["number", "string"]);
   bind("swmm_engine_open_simulation_period", "number", ["number", "string"]);
@@ -3955,6 +4006,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_engine_start", "number", ["number", "number"]);
   bind("swmm_engine_set_run_actor", "number", ["number", "string", "string", "string"]);
   bind("swmm_engine_set_run_controller", "number", ["number", "string", "string", "string", "string"]);
+  bind("swmm_engine_set_run_series", "number", ["number", "string"]);
   bind("swmm_engine_set_run_writers", "number", ["number", "string", "string", "string"]);
   bind("swmm_engine_advance_to", "number", ["number", "number", "number"]);
   bind("swmm_engine_get_elapsed_seconds", "number", ["number", "number"]);
@@ -4091,6 +4143,20 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_gpkg_variable_count", "number", ["number"]);
   bind("swmm_gpkg_read_result_ts", "number", ["number", "string", "string", "string", "string", "number", "number", "number"]);
   bind("swmm_gpkg_result_ts_count", "number", ["number", "string", "string", "string", "string"]);
+  bind("swmm_gpkg_read_result_part_ts", "number", ["number", "string", "string", "string", "string", "string", "number", "number", "number"]);
+  bind("swmm_gpkg_read_part_summary", "number", ["number", "string", "string", "string", "string", "string", "number"]);
+  bind("swmm_gpkg_result_objects", "number", ["number", "string", "string", "number"]);
+  bind("swmm_gpkg_result_object_count", "number", ["number"]);
+  bind("swmm_gpkg_result_object_get", "number", ["number", "number", "number"]);
+  bind("swmm_gpkg_result_objects_free", null, ["number"]);
+  bind("swmm_gpkg_result_variables", "number", ["number", "string", "string", "number"]);
+  bind("swmm_gpkg_result_variable_count", "number", ["number"]);
+  bind("swmm_gpkg_result_variable_get", "number", ["number", "number", "number"]);
+  bind("swmm_gpkg_result_variables_free", null, ["number"]);
+  bind("swmm_gpkg_read_result_times", "number", ["number", "string", "number", "number"]);
+  bind("swmm_gpkg_read_result_step", "number", ["number", "string", "string", "string", "number", "number", "number"]);
+  bind("swmm_gpkg_run_facts", "number", ["number", "string", "number"]);
+  bind("swmm_gpkg_run_surface_file", "number", ["number", "string", "number", "number"]);
   bind("swmm_gpkg_read_summary", "number", ["number", "string", "string", "string", "string", "number"]);
   bind("swmm_gpkg_control_actions", "number", ["number", "string", "number"]);
   bind("swmm_gpkg_control_action_count", "number", ["number"]);
@@ -4584,6 +4650,7 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_plugin_get", "number", ["number", "number", "number", "number", "number", "number"]);
   bind("swmm_plugin_set", "number", ["number", "string", "string"]);
   bind("swmm_plugin_remove", "number", ["number", "string"]);
+  bind("swmm_plugin_search_path_add", "number", ["string"]);
   bind("swmm_files_get", "number", ["number", "string", "number", "number"]);
   bind("swmm_files_set", "number", ["number", "string", "string"]);
   bind("swmm_file_path_get", "number", ["number", "number", "string", "number", "number", "number", "number"]);
@@ -4746,6 +4813,11 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_output_get_subcatch_attribute", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_output_get_node_attribute", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_output_get_link_attribute", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_output_has_node_variable", "number", ["number", "number"]);
+  bind("swmm_output_column_count", "number", ["number"]);
+  bind("swmm_output_get_column", "number", ["number", "number", "number"]);
+  bind("swmm_output_get_column_series", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_output_get_column_result", "number", ["number", "number", "number"]);
   bind("swmm_output_get_period_time", "number", ["number", "number", "number"]);
   bind("swmm_output_get_node_stat_max_depth", "number", ["number", "number", "number"]);
   bind("swmm_output_get_node_stat_max_overflow", "number", ["number", "number", "number"]);
@@ -5161,6 +5233,9 @@ export function bindRaw(mod: RawModule): RawApi {
   bind("swmm_summary_rows_read", "number", ["number", "number", "number", "number", "number"]);
   bind("swmm_summary_values_read", "number", ["number", "number", "number", "number"]);
   bind("swmm_summary_labels_read", "number", ["number", "number", "number", "number", "number"]);
+  bind("swmm_result_series_count", "number", ["number"]);
+  bind("swmm_result_series_get", "number", ["number", "number", "number"]);
+  bind("swmm_result_series_values", "number", ["number", "number", "number"]);
   bind("swmm_subcatch_count", "number", ["number"]);
   bind("swmm_subcatch_index", "number", ["number", "string"]);
   bind("swmm_subcatch_id", "string", ["number", "number"]);
@@ -6045,6 +6120,87 @@ export const STRUCTS = {
       "groundwater": {
         "offset": 32,
         "type": "int"
+      }
+    }
+  },
+  "SWMM_GpkgResultObject": {
+    "size": 8,
+    "fields": {
+      "object_id": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "sub_id": {
+        "offset": 4,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_GpkgResultVariable": {
+    "size": 16,
+    "fields": {
+      "name": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "category": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "units": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "units_us": {
+        "offset": 12,
+        "type": "const char*"
+      }
+    }
+  },
+  "SWMM_GpkgRunFacts": {
+    "size": 152,
+    "fields": {
+      "start_date": {
+        "offset": 0,
+        "type": "double"
+      },
+      "end_date": {
+        "offset": 8,
+        "type": "double"
+      },
+      "report_step": {
+        "offset": 16,
+        "type": "double"
+      },
+      "continuity_error_runoff": {
+        "offset": 24,
+        "type": "double"
+      },
+      "continuity_error_flow": {
+        "offset": 32,
+        "type": "double"
+      },
+      "continuity_error_quality": {
+        "offset": 40,
+        "type": "double"
+      },
+      "flow_units": {
+        "offset": 48,
+        "type": "int"
+      },
+      "step_count": {
+        "offset": 52,
+        "type": "int"
+      },
+      "status": {
+        "offset": 56,
+        "type": "char[32]",
+        "count": 32
+      },
+      "engine_version": {
+        "offset": 88,
+        "type": "char[64]",
+        "count": 64
       }
     }
   },
@@ -7143,6 +7299,31 @@ export const STRUCTS = {
       "weir_coefficient": {
         "offset": 32,
         "type": "double"
+      }
+    }
+  },
+  "SWMM_OutputColumn": {
+    "size": 20,
+    "fields": {
+      "object_type": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "sub_id": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "variable": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "units": {
+        "offset": 16,
+        "type": "const char*"
       }
     }
   },
@@ -9122,6 +9303,31 @@ export const STRUCTS = {
       }
     }
   },
+  "SWMM_ResultSeries": {
+    "size": 20,
+    "fields": {
+      "object_type": {
+        "offset": 0,
+        "type": "const char*"
+      },
+      "object_id": {
+        "offset": 4,
+        "type": "const char*"
+      },
+      "sub_id": {
+        "offset": 8,
+        "type": "const char*"
+      },
+      "variable": {
+        "offset": 12,
+        "type": "const char*"
+      },
+      "units": {
+        "offset": 16,
+        "type": "const char*"
+      }
+    }
+  },
   "SWMM_SurfaceOwnerObject": {
     "size": 1104,
     "fields": {
@@ -9557,4 +9763,4 @@ export const CALLBACK_SIGNATURES = {
 } as const;
 
 /** Number of C functions in this layer. */
-export const RAW_FUNCTION_COUNT = 1769;
+export const RAW_FUNCTION_COUNT = 1794;

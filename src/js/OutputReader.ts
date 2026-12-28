@@ -21,6 +21,7 @@ import { oadateToDatetime } from "./dates.js";
 import { ElementNotFoundError, FileError, StaleObjectError, raiseForCode } from "./errors.js";
 import { checkedAlloc, rawOf, withDouble } from "./mem.js";
 import type { RawApi } from "./raw.js";
+import { readRecord, withStruct } from "./structs.js";
 import type { OpenSwmmWasmModule } from "./types.js";
 import { MS_PER_DAY } from "./units.js";
 
@@ -34,6 +35,22 @@ function periodDate(value: number): Date {
 }
 
 type Kind = "node" | "link" | "subcatchment";
+
+/** An optional series of `[REPORT] SERIES`: what it holds and its units. */
+export interface ReportSeries {
+  /** `NODE`, `LINK`, `SUBCATCH`, `RDII`, `COVERAGE`, `LID` or `INLET`. */
+  objectType: string;
+  /** The node, link or subcatchment. */
+  objectId: string;
+  /**
+   * Its unit hydrograph group, land use, LID unit (such as `RG#1`) or inlet;
+   * `null` for the whole object.
+   */
+  subId: string | null;
+  /** For example `rdii_flow` or `washoff:TSS`. */
+  variable: string;
+  units: string;
+}
 
 /** Flooding statistics of one node, re-derived from the file's report samples. */
 export class OutputNodeStats {
@@ -119,6 +136,28 @@ export class OutputReader {
   /** Whether the file holds a core or optional subcatchment variable. */
   hasSubcatchVariable(code: number): boolean {
     return this._raw.swmm_output_has_subcatch_variable(this._h, code) !== 0;
+  }
+
+  /** Whether the file holds a core or optional node variable. */
+  hasNodeVariable(code: number): boolean {
+    return this._raw.swmm_output_has_node_variable(this._h, code) > 0;
+  }
+
+  /**
+   * The optional series this file holds. Empty for a run that asked for none,
+   * and while the file is live: its writer names them when the run ends. The
+   * RDII inflow of a whole node is not listed; read it with
+   * `nodeSeries(node, OutNodeVar.RDII_INFLOW)`.
+   */
+  reportSeries(): ReportSeries[] {
+    const h = this._h;
+    const mod = this.module;
+    return withStruct(mod, "SWMM_OutputColumn", (p) =>
+      Array.from({ length: this._raw.swmm_output_column_count(h) }, (_, i) => {
+        this._raw.swmm_output_get_column(h, i, p);
+        return readRecord(mod, "SWMM_OutputColumn", p) as unknown as ReportSeries;
+      }),
+    );
   }
 
   /** Whether the reader is waiting for the writer's closing records. */
@@ -387,6 +426,29 @@ export class OutputReader {
     return this._floats(e - s + 1, (p) =>
       this._raw.swmm_output_get_system_series(h, variable, s, e, p),
     );
+  }
+
+  /** One optional series, by its position in {@link reportSeries} (inclusive range). */
+  reportSeriesValues(index: number, range: SeriesRange = {}): Float32Array {
+    const h = this._h;
+    if (!Number.isInteger(index) || index < 0 || index >= this._raw.swmm_output_column_count(h)) {
+      throw new RangeError(`no optional series ${index} in this file`);
+    }
+    const [s, e] = this._range(range);
+    return this._floats(e - s + 1, (p) =>
+      this._raw.swmm_output_get_column_series(h, index, s, e, p),
+    );
+  }
+
+  /** Every optional series at one period, in {@link reportSeries} order. */
+  reportSeriesAt(period: number): Float32Array {
+    const h = this._h;
+    const n = this._raw.swmm_output_column_count(h);
+    if (n === 0) return new Float32Array(0);
+    if (!Number.isInteger(period) || period < 0 || period >= this.periodCount) {
+      throw new RangeError(`period ${period} out of range`);
+    }
+    return this._floats(n, (p) => this._raw.swmm_output_get_column_result(h, period, p));
   }
 
   // ---- all attributes at one period ------------------------------------------------------

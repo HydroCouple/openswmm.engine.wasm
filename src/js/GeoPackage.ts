@@ -20,7 +20,7 @@ import {
   LifecycleError,
   StaleObjectError,
 } from "./errors.js";
-import { checkedAlloc, rawOf, withCString } from "./mem.js";
+import { checkedAlloc, rawOf, scratch, withCString } from "./mem.js";
 import type { RawApi } from "./raw.js";
 import { readRecord, type StructValue, withStruct, withStructs } from "./structs.js";
 import type { OpenSwmmWasmModule } from "./types.js";
@@ -31,6 +31,39 @@ const TRANSACTION_STATE = ["No active transaction", "Transaction already active"
 function gpkgError(what: string, detail: string): Error {
   if (TRANSACTION_STATE.includes(detail)) return new LifecycleError(`${what}: ${detail}`);
   return new GeoPackageError(detail ? `${what}: ${detail}` : what);
+}
+
+/** One object a run reports; from {@link GeoPackage.resultObjects}. */
+export interface ResultObjectRow {
+  objectId: string;
+  /** The part of the object, such as a unit hydrograph group; `null` for the object itself. */
+  subId: string | null;
+}
+
+/** One variable a run reports; from {@link GeoPackage.resultVariables}. */
+export interface ResultVariable {
+  name: string;
+  category: string;
+  units: string | null;
+  unitsUs: string | null;
+}
+
+/**
+ * What a run was and how it ended; from {@link GeoPackage.runFacts}. Dates are
+ * days since 12/30/1899, `reportStep` is seconds and the continuity errors are
+ * percent. A number the file does not hold is NaN.
+ */
+export interface RunFacts {
+  startDate: number;
+  endDate: number;
+  reportStep: number;
+  continuityErrorRunoff: number;
+  continuityErrorFlow: number;
+  continuityErrorQuality: number;
+  flowUnits: number | null;
+  stepCount: number;
+  status: string;
+  engineVersion: string;
 }
 
 /** GeoPackage database access for SWMM models, results and observed data. */
@@ -151,29 +184,32 @@ export class GeoPackage {
     return this._raw.swmm_gpkg_result_ts_count(this._h, simId, objType, objId, variable);
   }
 
-  /** A result series as `[times, values]`. */
+  /**
+   * A result series as `[times, values]`. `subId` names a part of the object as
+   * {@link resultObjects} gives it: a unit hydrograph group for `RDII`, a land
+   * use for `COVERAGE`.
+   */
   readResultTs(
     simId: string,
     objType: string,
     objId: string,
     variable: string,
+    subId: string | null = null,
   ): [Float64Array, Float64Array] {
     const h = this._h;
-    const n = this._raw.swmm_gpkg_result_ts_count(h, simId, objType, objId, variable);
+    // A part is in the run's blocks, which have every report step.
+    const n = subId
+      ? this._raw.swmm_gpkg_read_result_times(h, simId, 0, 0)
+      : this._raw.swmm_gpkg_result_ts_count(h, simId, objType, objId, variable);
     if (n <= 0) return [new Float64Array(0), new Float64Array(0)];
     const mod = this._mod;
     const p = checkedAlloc(mod, 16 * n);
     try {
-      const read = this._raw.swmm_gpkg_read_result_ts(
-        h,
-        simId,
-        objType,
-        objId,
-        variable,
-        p,
-        p + 8 * n,
-        n,
-      );
+      const raw = this._raw;
+      const v = p + 8 * n;
+      const read = subId
+        ? raw.swmm_gpkg_read_result_part_ts(h, simId, objType, objId, subId, variable, p, v, n)
+        : raw.swmm_gpkg_read_result_ts(h, simId, objType, objId, variable, p, v, n);
       const count = Math.max(0, Math.min(read, n));
       return [
         new Float64Array(mod.HEAPU8.buffer, p, count).slice(),
@@ -184,17 +220,146 @@ export class GeoPackage {
     }
   }
 
+  /** @internal */
+  private _list<T>(
+    name: string,
+    struct: string,
+    open: (out: number) => number,
+    count: (list: number) => number,
+    get: (list: number, index: number, out: number) => number,
+    free: (list: number) => void,
+  ): T[] {
+    const mod = this._mod;
+    const list = scratch(mod, 4, (p) => {
+      if (open(p) !== 0) throw gpkgError(name, this.lastError);
+      return mod.HEAPU32[p >> 2];
+    });
+    try {
+      return withStruct(mod, struct, (p) =>
+        Array.from({ length: count(list) }, (_, i) => {
+          get(list, i, p);
+          return readRecord(mod, struct, p) as T;
+        }),
+      );
+    } finally {
+      free(list);
+    }
+  }
+
   /**
-   * One summary statistic.
+   * The objects of one type a run reports, in the model's order; by ID for a
+   * run stored by an engine before GeoPackage schema 1.4.0. An unknown run
+   * gives an empty list.
+   */
+  resultObjects(simId: string, objType: string): ResultObjectRow[] {
+    const raw = this._raw;
+    return this._list(
+      "resultObjects",
+      "SWMM_GpkgResultObject",
+      (out) => raw.swmm_gpkg_result_objects(this._h, simId, objType, out),
+      raw.swmm_gpkg_result_object_count,
+      raw.swmm_gpkg_result_object_get,
+      raw.swmm_gpkg_result_objects_free,
+    );
+  }
+
+  /** The variables a run reports for one object type; an unknown run gives an empty list. */
+  resultVariables(simId: string, objType: string): ResultVariable[] {
+    const raw = this._raw;
+    return this._list(
+      "resultVariables",
+      "SWMM_GpkgResultVariable",
+      (out) => raw.swmm_gpkg_result_variables(this._h, simId, objType, out),
+      raw.swmm_gpkg_result_variable_count,
+      raw.swmm_gpkg_result_variable_get,
+      raw.swmm_gpkg_result_variables_free,
+    );
+  }
+
+  /** @internal */
+  private _doubles(name: string, n: number, read: (p: number) => number): Float64Array {
+    if (n < 0) throw gpkgError(name, this.lastError);
+    if (n === 0) return new Float64Array(0);
+    return scratch(this._mod, 8 * n, (p) => {
+      const count = read(p);
+      if (count < 0) throw gpkgError(name, this.lastError);
+      return new Float64Array(this._mod.HEAPU8.buffer, p, count).slice();
+    });
+  }
+
+  /** A run's report dates, as days since 12/30/1899; an unknown run has none. */
+  resultTimes(simId: string): Float64Array {
+    const h = this._h;
+    const n = this._raw.swmm_gpkg_read_result_times(h, simId, 0, 0);
+    return this._doubles("resultTimes", n, (p) =>
+      this._raw.swmm_gpkg_read_result_times(h, simId, p, n),
+    );
+  }
+
+  /**
+   * One variable of every reported object of a type at one report step (from
+   * 0), in the order of {@link resultObjects}; empty when the run has no such
+   * variable or step.
+   */
+  readResultStep(simId: string, objType: string, variable: string, step: number): Float64Array {
+    const h = this._h;
+    const n = this.resultObjects(simId, objType).length;
+    return this._doubles("readResultStep", n, (p) =>
+      this._raw.swmm_gpkg_read_result_step(h, simId, objType, variable, step, p, n),
+    );
+  }
+
+  /**
+   * A run's dates, report step, flow units, continuity errors and engine.
+   *
+   * @throws {@link GeoPackageError} if the file has no such run.
+   */
+  runFacts(simId: string): RunFacts {
+    return withStruct(this._mod, "SWMM_GpkgRunFacts", (p) => {
+      if (this._raw.swmm_gpkg_run_facts(this._h, simId, p) !== 0)
+        throw gpkgError("runFacts", this.lastError);
+      const f = readRecord(this._mod, "SWMM_GpkgRunFacts", p) as unknown as RunFacts;
+      return { ...f, flowUnits: f.flowUnits! < 0 ? null : f.flowUnits };
+    });
+  }
+
+  /**
+   * The file with the 2D results a run kept beside its HDF5 results, or `null`.
+   * The 2D results of any other run are in the file the model's `OUTPUT_FILE`
+   * names, which each run replaces.
+   */
+  runSurfaceFile(simId: string): string | null {
+    const h = this._h;
+    const n = this._raw.swmm_gpkg_run_surface_file(h, simId, 0, 0);
+    if (n < 0) throw gpkgError("runSurfaceFile", this.lastError);
+    if (n === 0) return null;
+    return scratch(this._mod, n + 1, (p) => {
+      if (this._raw.swmm_gpkg_run_surface_file(h, simId, p, n + 1) !== n)
+        throw gpkgError("runSurfaceFile", this.lastError);
+      return this._mod.UTF8ToString(p);
+    });
+  }
+
+  /**
+   * One summary statistic; `subId` names a part as in {@link readResultTs}.
    *
    * @throws {@link ElementNotFoundError} if the summary does not exist.
    */
-  readSummary(simId: string, objType: string, objId: string, variable: string): number {
+  readSummary(
+    simId: string,
+    objType: string,
+    objId: string,
+    variable: string,
+    subId: string | null = null,
+  ): number {
     const mod = this._mod;
     const p = checkedAlloc(mod, 8);
     try {
       mod.HEAPF64[p >> 3] = 0;
-      if (this._raw.swmm_gpkg_read_summary(this._h, simId, objType, objId, variable, p) !== 0) {
+      const rc = subId
+        ? this._raw.swmm_gpkg_read_part_summary(this._h, simId, objType, objId, subId, variable, p)
+        : this._raw.swmm_gpkg_read_summary(this._h, simId, objType, objId, variable, p);
+      if (rc !== 0) {
         throw new ElementNotFoundError(
           `${objType}/${objId}/${variable}`,
           `Summary not found: ${objType}/${objId}/${variable}`,

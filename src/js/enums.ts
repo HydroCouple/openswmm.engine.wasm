@@ -284,6 +284,7 @@ export enum OutNodeVar {
   TOTAL_INFLOW = 4,
   OVERFLOW = 5,
   POLLUT_BASE = 6,
+  RDII_INFLOW = 65536,
 }
 
 export enum OutLinkVar {

@@ -1656,8 +1656,10 @@
      "history_bytes": "property",
      "milestones": "property",
      "model_bytes": "property",
+     "newest_result_file_bytes": "property",
      "newest_run_bytes": "property",
      "newest_runs": "property",
+     "result_file_bytes": "property",
      "revisions": "property",
      "run_bytes": "property",
      "runs": "property",
@@ -1682,11 +1684,18 @@
      "query_int": "method",
      "query_text": "method",
      "read_observed_values": "method",
+     "read_result_step": "method",
      "read_result_ts": "method",
      "read_summary": "method",
+     "result_frame": "method",
+     "result_objects": "method",
+     "result_times": "method",
      "result_ts_count": "method",
+     "result_variables": "method",
      "rollback": "method",
      "run_events": "method",
+     "run_facts": "method",
+     "run_surface_file": "method",
      "simulation_count": "method",
      "simulation_ids": "method",
      "topology_edge_count": "method",
@@ -1985,6 +1994,26 @@
      "revision_id": "property"
     }
    },
+   "ResultObject": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "object_id": "property",
+     "sub_id": "property"
+    }
+   },
+   "ResultVariable": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "category": "property",
+     "name": "property",
+     "units": "property",
+     "units_us": "property"
+    }
+   },
    "Revision": {
     "bases": [
      "NamedTuple"
@@ -2019,6 +2048,23 @@
      "rule_text_after": "property",
      "rule_text_before": "property",
      "seq": "property"
+    }
+   },
+   "RunFacts": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "continuity_error_flow": "property",
+     "continuity_error_quality": "property",
+     "continuity_error_runoff": "property",
+     "end_date": "property",
+     "engine_version": "property",
+     "flow_units": "property",
+     "report_step": "property",
+     "start_date": "property",
+     "status": "property",
+     "step_count": "property"
     }
    },
    "SeriesPatch": {
@@ -3298,6 +3344,7 @@
      "close": "method",
      "error_code": "property",
      "flow_units": "property",
+     "has_node_variable": "method",
      "has_subcatch_variable": "method",
      "is_live": "property",
      "link_attributes": "method",
@@ -3317,6 +3364,9 @@
      "pollutant_ids": "property",
      "pollutant_units": "property",
      "refresh": "method",
+     "report_series": "method",
+     "report_series_at": "method",
+     "report_series_values": "method",
      "report_step": "property",
      "start_datetime": "property",
      "subcatchment_attributes": "method",
@@ -3327,6 +3377,18 @@
      "system_result": "method",
      "system_series": "method",
      "version": "property"
+    }
+   },
+   "ReportSeries": {
+    "bases": [
+     "NamedTuple"
+    ],
+    "members": {
+     "object_id": "property",
+     "object_type": "property",
+     "sub_id": "property",
+     "units": "property",
+     "variable": "property"
     }
    },
    "_OutputNodeStats": {
@@ -4077,6 +4139,12 @@
  },
  "_results": {
   "classes": {
+   "PartCollection": {
+    "bases": [
+     "ResultCollection"
+    ],
+    "members": {}
+   },
    "ResultCollection": {
     "bases": [
      "Mapping[str, _ResultObject]"
@@ -4118,8 +4186,11 @@
      "__enter__": "dunder",
      "__exit__": "dunder",
      "close": "method",
+     "coverages": "property",
      "open": "method",
+     "rdii": "property",
      "refresh": "method",
+     "series": "method",
      "times": "property"
     }
    },
@@ -4380,6 +4451,7 @@
      "set_progress_callback": "method",
      "set_run_actor": "method",
      "set_run_controller": "method",
+     "set_run_series": "method",
      "set_run_writers": "method",
      "set_step_begin_callback": "method",
      "set_step_end_callback": "method",
@@ -4460,10 +4532,12 @@
   "functions": [
    "abi_tag",
    "backend_info",
+   "compatibility_key",
    "gpu_active_device",
    "gpu_device",
    "gpu_devices",
    "gpu_set_device",
+   "plugin_search_path_add",
    "run",
    "run_with_callback"
   ]
@@ -4591,6 +4665,8 @@
      "node_time_flooded_at": "method",
      "node_vol_flooded": "property",
      "node_vol_flooded_at": "method",
+     "report_series": "method",
+     "report_series_values": "method",
      "subcatchment_max_runoff": "property",
      "subcatchment_max_runoff_at": "method",
      "subcatchment_precip": "property",

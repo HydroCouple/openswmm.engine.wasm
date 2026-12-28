@@ -38,6 +38,7 @@ export {
   Solver,
   abiTag,
   backendInfo,
+  compatibilityKey,
   gpuActiveDevice,
   gpuDevice,
   gpuDevices,
@@ -89,10 +90,11 @@ export type { InitialQualityEntry } from "./InitialQuality.js";
 export { MassBalance } from "./MassBalance.js";
 export { getReportSnapshot } from "./Report.js";
 export { OutputReader, OutputNodeStats } from "./OutputReader.js";
-export type { SeriesRange } from "./OutputReader.js";
+export type { ReportSeries, SeriesRange } from "./OutputReader.js";
 export { Output2DReader } from "./Output2D.js";
 export type { Output2DDType, Output2DSelection } from "./Output2D.js";
 export {
+  PartCollection,
   Results,
   ResultCollection,
   ResultField,
@@ -133,6 +135,7 @@ export {
 } from "./GeoPackage.js";
 export type {
   ApplyPatchOptions,
+  Attachment,
   ControlAction,
   Extent,
   HistoryActor,
@@ -151,9 +154,11 @@ export type {
   PatchOptions,
   PatchReport,
   PatchResolution,
+  ResultObjectRow,
+  ResultVariable,
   Revision,
   RunEvent,
-  Attachment,
+  RunFacts,
   UpdateAnswer,
   UpdateChange,
   UpdateMethod,

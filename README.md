@@ -272,6 +272,7 @@ The main lifecycle controller.
 | `setRunActor(author, agentSession?, app?)` | Name who starts the run, for the provenance of its GeoPackage results. |
 | `setRunController(name, version?, digest?, uri?)` | Name what drives the run (a controller, script or agent), stored with its GeoPackage results. |
 | `setRunWriters(outputWriter, reportWriter?, path?)` | Also write this run's results and report with plugin writers, for this run only. |
+| `setRunSeries(family)` | Also write an optional series family, such as `"RDII"` or `"LANDUSES"`, for this run only. |
 | `requestCancel()` | Stop at the next step (`EngineError` with `CANCELLED`); the run can go on. A progress callback may call it. |
 | `pluginsCount`, `pluginGet`, `pluginSet`, `pluginRemove` | `[PLUGINS]` rows. |
 | `editor` | `ModelEditor` — deletes with impact reports and undo, type conversion, conduit split and fuse, `changeFlowUnits`. |

@@ -14,6 +14,8 @@ import { SummaryObject, SummaryTable } from "./enums.js";
 import { raiseForCode } from "./errors.js";
 import { bulkRead } from "./element.js";
 import { checkedAlloc, withCString, withCStrings, withDouble, withInt } from "./mem.js";
+import type { ReportSeries } from "./OutputReader.js";
+import { readRecord, withStruct } from "./structs.js";
 import { SolverView } from "./view.js";
 
 /** A summary-table column. */
@@ -215,6 +217,33 @@ export class Statistics extends SolverView {
       }
     }
     return { table, title, columns, rows, values };
+  }
+
+  /**
+   * The optional series the run writes, as `[REPORT] SERIES` asks. The list is
+   * made when the run starts; before that it is empty.
+   */
+  reportSeries(): ReportSeries[] {
+    const h = this._h;
+    return withStruct(this._mod, "SWMM_ResultSeries", (p) =>
+      Array.from({ length: Math.max(this._raw.swmm_result_series_count(h), 0) }, (_, i) => {
+        raiseForCode(this._raw.swmm_result_series_get(h, i, p));
+        return readRecord(this._mod, "SWMM_ResultSeries", p) as unknown as ReportSeries;
+      }),
+    );
+  }
+
+  /**
+   * The present value of every optional series, in {@link reportSeries} order.
+   * Values of nodes, links and inlets are those of the latest routing step;
+   * those of subcatchments, land uses and LID units those of the latest runoff
+   * step, washoff before LID units.
+   */
+  reportSeriesValues(): Float64Array {
+    const h = this._h;
+    return bulkRead(this._mod, Math.max(this._raw.swmm_result_series_count(h), 0), (p, n) =>
+      this._raw.swmm_result_series_values(h, p, n),
+    );
   }
 
   /** Every summary table, in report order (tables without rows included). */

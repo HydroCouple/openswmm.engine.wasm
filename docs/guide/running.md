@@ -51,7 +51,8 @@ state: ENDED elapsed: 21600 s
 provenance of a GeoPackage results file ({doc}`scenarios`).
 `setRunWriters(outputWriter, reportWriter?, path?)`, also between `open()` and `start()`, adds
 plugin writers for this run only, such as `"org.hydrocouple.openswmm.plugins.geopackage"`; the
-model keeps its own writers and its hash.
+model keeps its own writers and its hash. `setRunSeries(family)` adds an optional series family of
+`[REPORT] SERIES` in the same way ({doc}`results`).
 
 `requestCancel()` stops the run at its next step: that `step()`, `stride()` or `advanceTo()`
 throws `EngineError` with `ErrorCode.CANCELLED` before advancing. The engine stays running, so

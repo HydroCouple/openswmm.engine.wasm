@@ -19,6 +19,7 @@
     "NodeStatsView": "NodeStats",
     "_OutputNodeStats": "OutputNodeStats",
     "_ResultObject": "ResultObject",
+    "ResultObject": "ResultObjectRow",
     "_SurfaceCell": "SurfaceCell",
     "_SurfaceCells": "SurfaceCells",
     "_WaterAgeGlobals": "WaterAgeGlobals",
@@ -47,6 +48,8 @@
   },
   "excluded": {
     "_access": "Python-internal owner registry and native-access locking; the TypeScript views use generation counters and guardedRaw (single-threaded WASM).",
+    "_geopackage.GeoPackage.result_frame": "Builds a pandas data frame, a Python library. resultObjects(), resultTimes() and readResultTs() give the same values.",
+    "_solver.plugin_search_path_add": "Adds a folder of shared libraries to load plugins from; a WebAssembly build loads none.",
     "_results.ResultField.to_pandas": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units.",
     "_results.ResultField.to_xarray": "Converts to a pandas/xarray object; those are Python libraries. read() returns the shaped array and the field carries its times, ids and units."
   },

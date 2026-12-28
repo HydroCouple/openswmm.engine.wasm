@@ -6485,6 +6485,11 @@
    "ret": "const char*",
    "params": []
   },
+  "swmm_engine_compatibility_key": {
+   "header": "openswmm_engine.h",
+   "ret": "const char*",
+   "params": []
+  },
   "swmm_engine_open": {
    "header": "openswmm_engine.h",
    "ret": "int",
@@ -6608,6 +6613,20 @@
     [
      "const char*",
      "uri"
+    ]
+   ]
+  },
+  "swmm_engine_set_run_series": {
+   "header": "openswmm_engine.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "const char*",
+     "family"
     ]
    ]
   },
@@ -8923,6 +8942,298 @@
     [
      "const char*",
      "variable_name"
+    ]
+   ]
+  },
+  "swmm_gpkg_read_result_part_ts": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "object_type"
+    ],
+    [
+     "const char*",
+     "object_id"
+    ],
+    [
+     "const char*",
+     "sub_id"
+    ],
+    [
+     "const char*",
+     "variable_name"
+    ],
+    [
+     "double*",
+     "times"
+    ],
+    [
+     "double*",
+     "values"
+    ],
+    [
+     "int",
+     "max_count"
+    ]
+   ]
+  },
+  "swmm_gpkg_read_part_summary": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "object_type"
+    ],
+    [
+     "const char*",
+     "object_id"
+    ],
+    [
+     "const char*",
+     "sub_id"
+    ],
+    [
+     "const char*",
+     "variable_name"
+    ],
+    [
+     "double*",
+     "value"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_objects": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "object_type"
+    ],
+    [
+     "SWMM_GpkgResultObjects*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_object_count": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_GpkgResultObjects",
+     "objects"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_object_get": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_GpkgResultObjects",
+     "objects"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_GpkgResultObject*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_objects_free": {
+   "header": "openswmm_geopackage.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_GpkgResultObjects",
+     "objects"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_variables": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "object_type"
+    ],
+    [
+     "SWMM_GpkgResultVariables*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_variable_count": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_GpkgResultVariables",
+     "variables"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_variable_get": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_GpkgResultVariables",
+     "variables"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_GpkgResultVariable*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpkg_result_variables_free": {
+   "header": "openswmm_geopackage.h",
+   "ret": "void",
+   "params": [
+    [
+     "SWMM_GpkgResultVariables",
+     "variables"
+    ]
+   ]
+  },
+  "swmm_gpkg_read_result_times": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "double*",
+     "times"
+    ],
+    [
+     "int",
+     "max_count"
+    ]
+   ]
+  },
+  "swmm_gpkg_read_result_step": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "const char*",
+     "object_type"
+    ],
+    [
+     "const char*",
+     "variable_name"
+    ],
+    [
+     "int",
+     "step"
+    ],
+    [
+     "double*",
+     "values"
+    ],
+    [
+     "int",
+     "max_count"
+    ]
+   ]
+  },
+  "swmm_gpkg_run_facts": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "SWMM_GpkgRunFacts*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_gpkg_run_surface_file": {
+   "header": "openswmm_geopackage.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Gpkg",
+     "gpkg"
+    ],
+    [
+     "const char*",
+     "simulation_id"
+    ],
+    [
+     "char*",
+     "buf"
+    ],
+    [
+     "int",
+     "bufsz"
     ]
    ]
   },
@@ -19026,6 +19337,16 @@
     ]
    ]
   },
+  "swmm_plugin_search_path_add": {
+   "header": "openswmm_model.h",
+   "ret": "int",
+   "params": [
+    [
+     "const char*",
+     "dir"
+    ]
+   ]
+  },
   "swmm_files_get": {
    "header": "openswmm_model.h",
    "ret": "int",
@@ -22006,6 +22327,92 @@
     [
      "int*",
      "count"
+    ]
+   ]
+  },
+  "swmm_output_has_node_variable": {
+   "header": "openswmm_output.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Output",
+     "handle"
+    ],
+    [
+     "int",
+     "code"
+    ]
+   ]
+  },
+  "swmm_output_column_count": {
+   "header": "openswmm_output.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Output",
+     "handle"
+    ]
+   ]
+  },
+  "swmm_output_get_column": {
+   "header": "openswmm_output.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Output",
+     "handle"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_OutputColumn*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_output_get_column_series": {
+   "header": "openswmm_output.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Output",
+     "handle"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "int",
+     "start_period"
+    ],
+    [
+     "int",
+     "end_period"
+    ],
+    [
+     "float*",
+     "values"
+    ]
+   ]
+  },
+  "swmm_output_get_column_result": {
+   "header": "openswmm_output.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Output",
+     "handle"
+    ],
+    [
+     "int",
+     "period"
+    ],
+    [
+     "float*",
+     "values"
     ]
    ]
   },
@@ -29727,6 +30134,52 @@
     ]
    ]
   },
+  "swmm_result_series_count": {
+   "header": "openswmm_statistics.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ]
+   ]
+  },
+  "swmm_result_series_get": {
+   "header": "openswmm_statistics.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "int",
+     "index"
+    ],
+    [
+     "SWMM_ResultSeries*",
+     "out"
+    ]
+   ]
+  },
+  "swmm_result_series_values": {
+   "header": "openswmm_statistics.h",
+   "ret": "int",
+   "params": [
+    [
+     "SWMM_Engine",
+     "engine"
+    ],
+    [
+     "double*",
+     "values"
+    ],
+    [
+     "int",
+     "count"
+    ]
+   ]
+  },
   "swmm_subcatch_count": {
    "header": "openswmm_subcatchments.h",
    "ret": "int",
@@ -35490,6 +35943,125 @@
     }
    ]
   },
+  "SWMM_GpkgResultObject": {
+   "header": "openswmm_geopackage.h",
+   "size": 8,
+   "align": 4,
+   "fields": [
+    {
+     "name": "object_id",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "sub_id",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_GpkgResultVariable": {
+   "header": "openswmm_geopackage.h",
+   "size": 16,
+   "align": 4,
+   "fields": [
+    {
+     "name": "name",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "category",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "units",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "units_us",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    }
+   ]
+  },
+  "SWMM_GpkgRunFacts": {
+   "header": "openswmm_geopackage.h",
+   "size": 152,
+   "align": 8,
+   "fields": [
+    {
+     "name": "start_date",
+     "type": "double",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "end_date",
+     "type": "double",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "report_step",
+     "type": "double",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "continuity_error_runoff",
+     "type": "double",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "continuity_error_flow",
+     "type": "double",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "continuity_error_quality",
+     "type": "double",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "flow_units",
+     "type": "int",
+     "offset": 48,
+     "size": 4
+    },
+    {
+     "name": "step_count",
+     "type": "int",
+     "offset": 52,
+     "size": 4
+    },
+    {
+     "name": "status",
+     "type": "char[32]",
+     "offset": 56,
+     "size": 32,
+     "count": 32
+    },
+    {
+     "name": "engine_version",
+     "type": "char[64]",
+     "offset": 88,
+     "size": 64,
+     "count": 64
+    }
+   ]
+  },
   "SWMM_GpkgControlAction": {
    "header": "openswmm_geopackage.h",
    "size": 56,
@@ -37109,6 +37681,43 @@
      "type": "double",
      "offset": 32,
      "size": 8
+    }
+   ]
+  },
+  "SWMM_OutputColumn": {
+   "header": "openswmm_output.h",
+   "size": 20,
+   "align": 4,
+   "fields": [
+    {
+     "name": "object_type",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "object_id",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "sub_id",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "variable",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "units",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
     }
    ]
   },
@@ -40031,6 +40640,43 @@
      "type": "double",
      "offset": 88,
      "size": 8
+    }
+   ]
+  },
+  "SWMM_ResultSeries": {
+   "header": "openswmm_statistics.h",
+   "size": 20,
+   "align": 4,
+   "fields": [
+    {
+     "name": "object_type",
+     "type": "const char*",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "object_id",
+     "type": "const char*",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "sub_id",
+     "type": "const char*",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "variable",
+     "type": "const char*",
+     "offset": 12,
+     "size": 4
+    },
+    {
+     "name": "units",
+     "type": "const char*",
+     "offset": 16,
+     "size": 4
     }
    ]
   },

@@ -123,13 +123,27 @@ function seriesUnits(reader: OutputReader, name: string): string | null {
   return FLOW_UNIT_LABELS[FlowUnits[flow]];
 }
 
+/** What a {@link SeriesField} reads from. */
+interface SeriesSource {
+  readonly reader: OutputReader;
+  readonly kind: string;
+  readonly ids: readonly string[];
+  readonly length: number;
+  readonly variables: ReadonlyMap<string, SeriesField>;
+  readonly species: ReadonlyMap<string, SeriesField>;
+  /** @internal */
+  _result(period: number, code: number): Float32Array;
+  /** @internal */
+  _series(index: number, code: number, start: number, end: number): Float32Array;
+}
+
 /** One recorded 1D variable, optionally bound to one object. */
 export class SeriesField extends ResultField {
   readonly dimensions: readonly string[];
 
   /** @internal */
   constructor(
-    private readonly _collection: ResultCollection,
+    private readonly _collection: SeriesSource,
     readonly name: string,
     /** @internal */ readonly _code: number,
     readonly units: string | null,
@@ -209,7 +223,7 @@ export class SeriesField extends ResultField {
 export class ResultObject {
   /** @internal */
   constructor(
-    private readonly _collection: ResultCollection,
+    private readonly _collection: SeriesSource,
     private readonly _index: number,
   ) {}
 
@@ -239,7 +253,7 @@ export class ResultObject {
 }
 
 /** Recorded objects of one kind and their variables; index by id or position. */
-export class ResultCollection {
+export class ResultCollection implements SeriesSource {
   readonly ids: readonly string[];
   readonly variables: ReadonlyMap<string, SeriesField>;
   readonly species: ReadonlyMap<string, SeriesField>;
@@ -271,6 +285,7 @@ export class ResultCollection {
       seen.add(code);
       if (key === "POLLUT_BASE") continue;
       if (kind === "subcatchment" && !reader.hasSubcatchVariable(code)) continue;
+      if (kind === "node" && !reader.hasNodeVariable(code)) continue;
       const name = key.toLowerCase();
       fields.set(name, new SeriesField(this, name, code, seriesUnits(reader, name)));
     }
@@ -318,6 +333,81 @@ export class ResultCollection {
     if (this.kind === "link") return r.linkSeries(index, code, range);
     if (this.kind === "subcatchment") return r.subcatchmentSeries(index, code, range);
     return r.systemSeries(code, range);
+  }
+}
+
+/**
+ * The optional series of one object type, such as RDII by unit hydrograph
+ * group. An id is the object's and its part's, as in `"J1 UH2"`; `parts` holds
+ * the two apart. A variable a part does not have reads as NaN.
+ */
+export class PartCollection implements SeriesSource {
+  readonly kind = "part";
+  readonly parts: readonly { objectId: string; subId: string | null }[];
+  readonly ids: readonly string[];
+  readonly variables: ReadonlyMap<string, SeriesField>;
+  readonly species: ReadonlyMap<string, SeriesField> = new Map();
+  /** File column of each variable (row) and part, or undefined. */
+  private readonly _columns: (number | undefined)[][] = [];
+
+  /** @internal */
+  constructor(
+    readonly reader: OutputReader,
+    readonly objectType: string,
+  ) {
+    const parts: { objectId: string; subId: string | null }[] = [];
+    const rows = new Map<string, number>();
+    const fields = new Map<string, SeriesField>();
+    reader.reportSeries().forEach((s, column) => {
+      if (s.objectType !== objectType) return;
+      const id = s.subId === null ? s.objectId : `${s.objectId} ${s.subId}`;
+      let row = rows.get(id);
+      if (row === undefined) {
+        row = parts.push({ objectId: s.objectId, subId: s.subId }) - 1;
+        rows.set(id, row);
+      }
+      let field = fields.get(s.variable);
+      if (!field) {
+        field = new SeriesField(this, s.variable, this._columns.push([]) - 1, s.units);
+        fields.set(s.variable, field);
+      }
+      this._columns[field._code][row] = column;
+    });
+    this.parts = parts;
+    this.ids = [...rows.keys()];
+    this.variables = fields;
+  }
+
+  get length(): number {
+    return this.ids.length;
+  }
+
+  [Symbol.iterator](): Iterator<string> {
+    return this.ids[Symbol.iterator]();
+  }
+
+  /** One part by id (`"J1 UH2"`) or index. */
+  get(key: number | string): ResultObject {
+    const [found, scalar] = indices(key, this.ids.length, this.ids);
+    if (!scalar) throw new TypeError("Select one object by name or index");
+    return new ResultObject(this, found[0]);
+  }
+
+  /** @internal */
+  _result(period: number, code: number): Float32Array {
+    const all = this.reader.reportSeriesAt(period);
+    const columns = this._columns[code];
+    return Float32Array.from(this.ids, (_, i) => {
+      const column = columns[i];
+      return column === undefined ? Number.NaN : all[column];
+    });
+  }
+
+  /** @internal */
+  _series(index: number, code: number, start: number, end: number): Float32Array {
+    const column = this._columns[code][index];
+    if (column === undefined) return new Float32Array(end - start + 1).fill(Number.NaN);
+    return this.reader.reportSeriesValues(column, { start, end });
   }
 }
 
@@ -705,6 +795,26 @@ export class Results {
     options: { surface?: string | null; live?: boolean } = {},
   ): Results {
     return new Results(mod, path, options);
+  }
+
+  /**
+   * The optional series of `[REPORT] SERIES` for one object type: `RDII`,
+   * `COVERAGE`, `NODE`, `LINK`, `SUBCATCH`, `LID` or `INLET`. Empty for a run
+   * that asked for none, and until a live file's run ends.
+   */
+  series(objectType: string): PartCollection {
+    if (!this.output) throw new RangeError("No 1D output was opened");
+    return new PartCollection(this.output, objectType);
+  }
+
+  /** RDII inflow by node and unit hydrograph group, as in `results.rdii.get("J1 UH2")`. */
+  get rdii(): PartCollection {
+    return this.series("RDII");
+  }
+
+  /** Pollutant buildup and washoff by subcatchment and land use. */
+  get coverages(): PartCollection {
+    return this.series("COVERAGE");
   }
 
   /** 1D report dates; the surface has its own `periodTimes`. */

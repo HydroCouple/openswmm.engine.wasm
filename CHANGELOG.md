@@ -19,6 +19,16 @@ history calls and the 2D wind stress arrays, which the raw layer reaches.
 
 ### Added
 
+- Optional result series of `[REPORT] SERIES`, such as RDII by unit hydrograph
+  group and pollutant washoff by land use: `solver.setRunSeries(family)`,
+  `solver.statistics.reportSeries()` and `reportSeriesValues()` while a run
+  goes, and `OutputReader.reportSeries()`, `reportSeriesValues(index, range?)`,
+  `reportSeriesAt(period)` and `hasNodeVariable(code)` on a `.out`.
+- Runs stored in a GeoPackage or an HDF5 file: `gpkg.resultObjects`,
+  `resultVariables`, `resultTimes`, `readResultStep`, `runFacts` and
+  `runSurfaceFile`. `readResultTs` and `readSummary` take a part of an object as
+  their last argument.
+- `compatibilityKey(mod)`.
 - Subcatchments that deliver to 2D cells (`[2D_SUBCATCHMENT_CELL_MAP]`):
   `solver.surface2d.setSubcatchCells`, `clearSubcatchCells`,
   `getSubcatchCells` and `subcatchCellRows`, and `holeCells` (`HoleCells2D`), which finds the cells

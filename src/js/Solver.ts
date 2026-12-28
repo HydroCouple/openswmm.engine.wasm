@@ -487,6 +487,26 @@ export class Solver {
     raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
   }
 
+  /**
+   * Write an optional series family of `[REPORT] SERIES`, for this run only.
+   * The model and its hash stay as they are. Call after the model is open and
+   * before {@link start}; opening a model forgets it.
+   *
+   * @param family `"RDII"` (RDII inflow by unit hydrograph group), `"LANDUSES"`
+   *               (pollutant buildup and washoff by land use), `"INFLOWS"` (parts
+   *               of a node's lateral inflow), `"NODEBALANCE"`, `"STORAGE"`,
+   *               `"SETTINGS"`, `"REGIME"`, `"LINKLOSSES"`, `"LID"`, `"INLETS"`
+   *               or `"SURFACE"`.
+   * @throws {@link LifecycleError} before open, or once the run has started.
+   */
+  setRunSeries(family: string): void {
+    this._refuseBorrowed("setRunSeries()");
+    this._requireIdle();
+    const h = this.handle;
+    const rc = this._raw.swmm_engine_set_run_series(h, family);
+    raiseForCode(rc, rc ? this._raw.swmm_get_last_error_msg(h) : undefined);
+  }
+
   // -------------------------------------------------------------------------
   // Lifecycle
   // -------------------------------------------------------------------------
@@ -1691,6 +1711,15 @@ export function gpuActiveDevice(mod: OpenSwmmWasmModule, backend: string): numbe
 /** The engine's ABI tag, the identity plugins and bindings are checked against. */
 export function abiTag(mod: OpenSwmmWasmModule): string {
   return rawOf(mod).swmm_engine_abi_tag() ?? "";
+}
+
+/**
+ * The engine's stable compatibility key,
+ * `openswmm-engine-compat/1:<api>:<toolchain>`. It stays the same from one
+ * engine version to the next until the public API or the toolchain changes.
+ */
+export function compatibilityKey(mod: OpenSwmmWasmModule): string {
+  return rawOf(mod).swmm_engine_compatibility_key() ?? "";
 }
 
 /** Run a whole simulation from files in the virtual filesystem. */
