@@ -13,7 +13,7 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to 9e4ffb7b. Its Python members have a
+The engine pin moves from 6d1a6f9e to 3faacbba. Its Python members have a
 TypeScript counterpart, apart from a few that only make sense in Python and 84
 that are pending: the newer project history calls and the 2D wind stress arrays,
 which the raw layer reaches.
@@ -29,6 +29,8 @@ which the raw layer reaches.
   `resultVariables`, `resultTimes`, `readResultStep`, `runFacts` and
   `runSurfaceFile`. `readResultTs` and `readSummary` take a part of an object as
   their last argument.
+- Scenario history in an `.h5` project: `GeoPackage` and `History` take a model saved as `.h5`,
+  which keeps its scenarios, revisions and runs inside the one file.
 - `compatibilityKey(mod)`.
 - Groundwater aquifer settings `SIGMA_LAYERS`, `TOP_LAYER`, `GW_SOLVER` and
   `GW_TOLERANCE`.
