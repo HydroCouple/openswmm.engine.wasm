@@ -31,6 +31,7 @@ export default {
     "src/js/HotStart.ts:EntryInput",
     "src/js/Infrastructure.ts:Key",
     "src/js/Results.ts:SeriesKind",
+    "src/js/Results.ts:SeriesSource",
     "src/js/SolverViews.ts:EventInput",
     "src/js/Tables.ts:Owner",
   ],
