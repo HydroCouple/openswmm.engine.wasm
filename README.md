@@ -482,8 +482,8 @@ Notes:
   readers (`Output2DReader` in Python) open it; copy it out with
   `solver.readFile`. Live results come from `surface2d` (copy per call — keep
   the arrays you need).
-- **Groundwater** is available as `surface2d.groundwater` (also
-  `solver.groundwater2d`): `options` (`AquiferOptions`, with
+- **Groundwater** on the 2D mesh, experimental until it has been validated, is
+  available as `surface2d.groundwater` (also `solver.groundwater2d`): `options` (`AquiferOptions`, with
   `setProcessOptions`), aquifer rows, node and link beds (`replaceNodes` for
   compare-and-replace), authored boundaries and their receipts, species,
   concentrations, layer quality, species ledgers, execution status, live SI

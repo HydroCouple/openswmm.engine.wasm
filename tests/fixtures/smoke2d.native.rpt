@@ -43,14 +43,14 @@
   Wet Weather Inflow .......         0.000         0.000
   Groundwater Inflow .......         0.000         0.000
   RDII Inflow ..............         0.000         0.000
-  External Inflow ..........         0.208         2.080
-  External Outflow .........         0.238         2.376
+  External Inflow ..........         0.071         0.709
+  External Outflow .........         0.074         0.743
   Flooding Loss ............         0.000         0.000
   Evaporation Loss .........         0.000         0.000
   Exfiltration Loss ........         0.000         0.000
   Initial Stored Volume ....         0.000         0.000
-  Final Stored Volume ......         0.001         0.007
-  Continuity Error (%) .....       -14.538
+  Final Stored Volume ......         0.000         0.000
+  Continuity Error (%) .....        -4.857
   
   
   **************************        Volume        Volume
@@ -60,27 +60,27 @@
   Rainfall Inflow ..........         0.333         0.000
   1D -> 2D Spill Inflow ....         0.000         0.000
   Outfall Inflow ...........         0.000         0.000
-  Boundary Inflow ..........    513825.211       513.825
-  2D -> 1D Drain Outflow ...      2081.170         2.081
+  Boundary Inflow ..........    427157.286       427.157
+  2D -> 1D Drain Outflow ...       708.341         0.708
   Outfall Withdrawal .......         0.000         0.000
-  Boundary Outflow .........    511634.319       511.634
+  Boundary Outflow .........    426337.729       426.338
   Evaporation Loss .........         0.000         0.000
   Infiltration Loss ........         0.000         0.000
-  Final Stored Volume ......       110.055         0.110
-  Continuity Error (%) .....        -0.000
+  Final Stored Volume ......       111.548         0.112
+  Continuity Error (%) .....         0.000
   
   
   *************************
   2D Solver Statistics
   *************************
-  Internal Steps ...........         96422
-  Face-Kernel Evals ........        771376
-  Avg Internal Step (s) ....        0.2240
-  Last Internal Step (s) ...        0.1940
+  Internal Steps ...........         73371
+  Face-Kernel Evals ........        586968
+  Avg Internal Step (s) ....        0.2944
+  Last Internal Step (s) ...        0.3206
   Active Cells min/mean/max    100.0 /100.0 /100.0  (%)
-  LTS Tier 0 Occupancy (%) .          90.8
-  LTS Tier 1 Occupancy (%) .           8.6
-  LTS Tier 2 Occupancy (%) .           0.6
+  LTS Tier 0 Occupancy (%) .          94.4
+  LTS Tier 1 Occupancy (%) .           5.5
+  LTS Tier 2 Occupancy (%) .           0.0
   LTS Tier 3 Occupancy (%) .           0.0
   
   
@@ -88,8 +88,8 @@
   1D <-> 2D Exchange Reconcil.   hectare-m      10^6 ltr
   **************************     ---------     ---------
   1D -> 2D Spill ...........         0.000         0.000
-  2D -> 1D Drain ...........         0.208         2.081
-  Net 1D -> 2D .............        -0.208        -2.081
+  2D -> 1D Drain ...........         0.071         0.708
+  Net 1D -> 2D .............        -0.071        -0.708
   
   
   
@@ -115,12 +115,12 @@
   *************************
   Routing Time Step Summary
   *************************
-  Minimum Time Step           :     7.56 sec
-  Average Time Step           :    14.97 sec
+  Minimum Time Step           :     5.16 sec
+  Average Time Step           :    14.98 sec
   Maximum Time Step           :    15.00 sec
   % of Time in Steady State   :     0.00
-  Average Iterations per Step :     4.64
-  % of Steps Not Converging   :    42.41
+  Average Iterations per Step :     2.53
+  % of Steps Not Converging   :     8.11
   Time Step Frequencies       :
      15.000 -  7.597 sec      :    99.93 %
       7.597 -  3.848 sec      :     0.07 %
@@ -142,8 +142,8 @@
                                    Depth    Depth      HGL   Occurrence   Max Depth
   Node                 Type       Meters   Meters   Meters  days hr:min      Meters
   ---------------------------------------------------------------------------------
-  J1                   JUNCTION     0.58     1.50   100.50     0  00:01        1.34
-  OUT1                 OUTFALL      0.25     0.28    98.28     0  01:16        0.28
+  J1                   JUNCTION     0.14     1.50   100.50     0  02:07        1.08
+  OUT1                 OUTFALL      0.08     0.28    98.28     0  02:10        0.27
   OUT2                 OUTFALL      0.00     0.00    98.00     0  00:00        0.00
   ST1                  STORAGE      0.00     0.00    99.50     0  00:00        0.00
   
@@ -158,8 +158,8 @@
                                    Inflow   Inflow   Occurrence      Volume      Volume       Error    Error Volume        Time
   Node                 Type           CMS      CMS  days hr:min    10^6 ltr    10^6 ltr     Percent        10^6 ltr     Percent
   -----------------------------------------------------------------------------------------------------------------------------
-  J1                   JUNCTION     0.580    0.580     0  01:16        2.08        2.08     -12.518          -0.298        0.49
-  OUT1                 OUTFALL      0.000    0.145     0  01:16           0        2.38       0.000               0        0.00
+  J1                   JUNCTION     0.453    0.453     0  02:16       0.709       0.709      -4.632         -0.0344        0.14
+  OUT1                 OUTFALL      0.000    0.143     0  02:10           0       0.743       0.000               0        0.00
   OUT2                 OUTFALL      0.000    0.000     0  00:00           0           0       0.000 ltr           0        0.00
   ST1                  STORAGE      0.000    0.000     0  00:00           0           0       0.000 ltr           0        0.00
   
@@ -174,21 +174,14 @@
                                    Hours       Above Crown    Below Rim
   Node                 Type      Surcharged         Meters       Meters
   ---------------------------------------------------------------------
-  J1                   JUNCTION        5.90          1.200        0.000
+  J1                   JUNCTION        1.81          1.200        0.000
   
   
   *********************
   Node Flooding Summary
   *********************
-
-  Flooding refers to all water that overflows a node, whether it ponds or not.
-  --------------------------------------------------------------------------
-                                                             Total   Maximum
-                                 Maximum   Time of Max       Flood    Ponded
-                        Hours       Rate    Occurrence      Volume     Depth
-  Node                 Flooded       CMS   days hr:min    10^6 ltr    Meters
-  --------------------------------------------------------------------------
-  J1                      0.01     0.069      0  00:01       0.002     0.000
+  
+  No nodes were flooded.
   
   
   **********************
@@ -212,10 +205,10 @@
                          Freq      Flow      Flow      Volume 
   Outfall Node           Pcnt       CMS       CMS    10^6 ltr 
   -----------------------------------------------------------
-  OUT1                  99.79     0.110     0.145       2.376
+  OUT1                  36.41     0.094     0.143       0.743
   OUT2                   0.00     0.000     0.000       0.000 
   -----------------------------------------------------------
-  System                49.90     0.110     0.145       2.376
+  System                18.20     0.094     0.143       0.743
   
   
   ********************
@@ -227,7 +220,7 @@
                                   |Flow|   Occurrence   |Veloc|    Full    Full    Critical Instability
   Link                 Type          CMS  days hr:min     m/sec    Flow   Depth     Percent       Index
   -----------------------------------------------------------------------------------------------------
-  C1                   CONDUIT     0.145     0  01:16      2.08    1.50    0.97        0.00          59
+  C1                   CONDUIT     0.143     0  02:10      2.05    1.48    0.96        0.00           6
   C2                   CONDUIT     0.000     0  00:00      0.00    0.00    0.00        0.00           0
   
   
@@ -240,7 +233,7 @@
                        /Actual         Up    Down  Sub   Sup   Up    Down  Norm  Inlet 
   Conduit               Length    Dry  Dry   Dry   Crit  Crit  Crit  Crit  Ltd   Ctrl  
   -------------------------------------------------------------------------------------
-  C1                      1.00   0.00  0.00  0.00  0.99  0.00  0.00  0.00  0.00  0.00
+  C1                      1.00   0.33  0.00  0.00  0.59  0.07  0.00  0.00  0.02  0.00
   C2                      1.00   1.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00
   
   *************************
@@ -252,10 +245,10 @@
                          --------- Hours Full --------   Above Full   Capacity
   Conduit                Both Ends  Upstream  Dnstream   Normal Flow   Limited
   ----------------------------------------------------------------------------
-  C1                          0.01      4.89      0.01      5.98         0.01
+  C1                          0.01      1.78      0.01      1.86         0.01
   
   
 
-  Analysis begun on:  Mon Dec 28 08:09:10 2026
-  Analysis ended on:  Mon Dec 28 08:09:10 2026
+  Analysis begun on:  Fri Jan  1 14:38:23 2027
+  Analysis ended on:  Fri Jan  1 14:38:23 2027
   Total elapsed time: < 1 sec

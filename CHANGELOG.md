@@ -13,10 +13,13 @@ Entries can be drafted with [git-cliff](https://git-cliff.org) (config: `cliff.t
 
 ## [Unreleased]
 
-The engine pin moves from 6d1a6f9e to 3faacbba. Its Python members have a
+The engine pin moves from 6d1a6f9e to e9f0a267. Its Python members have a
 TypeScript counterpart, apart from a few that only make sense in Python and 84
 that are pending: the newer project history calls and the 2D wind stress arrays,
 which the raw layer reaches.
+
+Groundwater on the 2D mesh is experimental until it has been validated: check its
+results against measurements or another model before relying on them.
 
 ### Added
 
@@ -32,8 +35,10 @@ which the raw layer reaches.
 - Scenario history in an `.h5` project: `GeoPackage` and `History` take a model saved as `.h5`,
   which keeps its scenarios, revisions and runs inside the one file.
 - `compatibilityKey(mod)`.
-- Groundwater aquifer settings `SIGMA_LAYERS`, `TOP_LAYER`, `GW_SOLVER` and
-  `GW_TOLERANCE`.
+- `FilePathRole.LID_REPORT_ALL`, the one detailed report file that `[REPORT] LID_REPORT`
+  names for every LID unit (HydroCouple/openswmm.engine#127).
+- Groundwater aquifer settings `SIGMA_LAYERS`, `TOP_LAYER`, `GW_SOLVER`,
+  `GW_TOLERANCE`, `GW_CHECK_MARGIN` and `ZONE_CLOCKS`.
 - Subcatchments that deliver to 2D cells (`[2D_SUBCATCHMENT_CELL_MAP]`):
   `solver.surface2d.setSubcatchCells`, `clearSubcatchCells`,
   `getSubcatchCells` and `subcatchCellRows`, and `holeCells` (`HoleCells2D`), which finds the cells
@@ -110,6 +115,8 @@ which the raw layer reaches.
 
 ### Changed
 
+- `massBalance.qualityContinuityError` returns the pollutant continuity error the
+  report prints (HydroCouple/openswmm.engine#488).
 - `SWMM_ERR_GEOMETRY` throws `GeometryError`, a subclass of `EngineError`,
   instead of `EngineError` itself, and `CrossSection.geomLabels` names the
   parameters of a `POLYGON` section.

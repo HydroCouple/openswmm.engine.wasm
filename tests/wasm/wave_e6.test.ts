@@ -36,7 +36,7 @@ describe.skipIf(!built)(title("real module: wave E part 6 (groundwater)"), () =>
       const gw = solver.groundwater2d;
       expect(gw).toBe(solver.surface2d.groundwater);
       evidence.options = Object.fromEntries([...gw.options].map((k) => [k, gw.options.get(k)]));
-      expect(gw.options.length).toBe(22);
+      expect(gw.options.length).toBe(24);
       expect(() => gw.options.delete("MODE")).toThrow(TypeError);
       gw.addRow({ scope: CellScope.GLOBAL, ks: 36, zs: 0.5, thetaS: 0.45, thetaR: 0.1, alpha: 2 });
       expect(() => gw.options.setProcessOptions({ et: "OFF", link: "OFF" })).toThrow(
